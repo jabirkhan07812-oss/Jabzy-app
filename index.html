@@ -15123,6 +15123,11 @@ async function openJabzyReelComments(reelId){
   const {data,error}=await db.from("reel_comments").select("id,user_id,comment,created_at").eq("reel_id",reelId).order("created_at",{ascending:true}).limit(100);
   if(error){appStatus(error.message);return;}
   const comments=data||[];
+  const commentIds=comments.map(x=>x.id);
+  const {data:commentLikes,error:commentLikesError}=commentIds.length?await db.from("reel_comment_likes").select("comment_id,user_id").in("comment_id",commentIds):{data:[],error:null};
+  if(commentLikesError)console.warn("Reel comment likes:",commentLikesError.message);
+  const commentLikeCounts={},likedCommentIds=new Set();
+  (commentLikes||[]).forEach(x=>{commentLikeCounts[x.comment_id]=(commentLikeCounts[x.comment_id]||0)+1;if(x.user_id===me.id)likedCommentIds.add(x.comment_id);});
   const userIds=[...new Set([me.id,...comments.map(x=>x.user_id).filter(Boolean)])];
   const {data:profiles,error:profileError}=await db.from("profiles").select("id,username,photo_url").in("id",userIds);
   if(profileError)console.warn("Reel comment profiles:",profileError.message);
@@ -15150,12 +15155,15 @@ async function openJabzyReelComments(reelId){
     const message=document.createElement("p");message.textContent=item.comment||"";
     const reply=document.createElement("button");reply.type="button";reply.className="jabzy-comment-reply";reply.textContent="Reply";reply.onclick=()=>{input.value="@"+(p.username||"")+" ";input.focus();};
     body.append(meta,message,reply);
-    const heart=document.createElement("span");heart.className="jabzy-comment-heart";heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
+    const heart=document.createElement("button");heart.type="button";heart.className="jabzy-comment-heart"+(likedCommentIds.has(item.id)?" liked":"");heart.setAttribute("aria-label",likedCommentIds.has(item.id)?"Unlike comment":"Like comment");
+    const heartIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
+    const likeCount=document.createElement("small");likeCount.className="jabzy-comment-like-count";likeCount.textContent=String(commentLikeCounts[item.id]||0);heart.append(heartIcon,likeCount);
+    heart.onclick=async()=>{if(heart.dataset.busy==="1")return;heart.dataset.busy="1";const wasLiked=heart.classList.contains("liked");const oldCount=Number(likeCount.textContent)||0;heart.classList.toggle("liked",!wasLiked);heart.setAttribute("aria-label",wasLiked?"Like comment":"Unlike comment");likeCount.textContent=String(Math.max(0,oldCount+(wasLiked?-1:1)));try{if(wasLiked){const {error:deleteError}=await db.from("reel_comment_likes").delete().eq("comment_id",item.id).eq("user_id",me.id);if(deleteError)throw deleteError;}else{const {error:insertError}=await db.from("reel_comment_likes").insert({comment_id:item.id,user_id:me.id});if(insertError)throw insertError;}}catch(err){heart.classList.toggle("liked",wasLiked);heart.setAttribute("aria-label",wasLiked?"Unlike comment":"Like comment");likeCount.textContent=String(oldCount);appStatus(err.message||"Comment like update nahi hua.");}finally{heart.dataset.busy="0";}};
     row.append(body,heart);list.appendChild(row);
   });
   const composer=document.createElement("div");composer.className="jabzy-comments-composer";
   const emojiBar=document.createElement("div");emojiBar.className="jabzy-comments-emojis";
-  ["❤️","🙌","🔥","👏","😍"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.onclick=()=>{input.value+=emoji;input.focus();};emojiBar.appendChild(b);});
+  ["❤️","🙌","🔥","👏","😍"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.onclick=()=>{input.value+=emoji;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();};emojiBar.appendChild(b);});
   const inputRow=document.createElement("div");inputRow.className="jabzy-comments-input-row";
   inputRow.appendChild(avatar(myProfile.photo_url,myProfile.username));
   const input=document.createElement("input");input.type="text";input.maxLength=1000;input.placeholder="Add a comment...";input.setAttribute("aria-label","Add a comment");
@@ -15500,8 +15508,12 @@ body.light-theme .jabzy-reel-editor{background:#fff;color:#21172a}
 .jabzy-comment-meta time{font-size:10px;color:#aaa4b0}
 .jabzy-comment-body p{font-size:13px;line-height:1.4;margin:0 0 5px;overflow-wrap:anywhere;color:#f4f1f6}
 .jabzy-comment-reply{width:auto;margin:0;padding:0;background:transparent;color:#aaa4b0;font-size:10px;font-weight:700}
-.jabzy-comment-heart{width:20px;height:22px;flex:0 0 20px;display:grid;place-items:center;color:#aaa4b0;margin-top:5px}
-.jabzy-comment-heart svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.jabzy-comment-heart{width:26px;min-width:26px;flex:0 0 26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;margin:3px 0 0;padding:0;border:0;background:transparent;color:#aaa4b0}
+.jabzy-comment-heart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease,color .16s ease}
+.jabzy-comment-heart:active svg{transform:scale(1.22)}
+.jabzy-comment-heart.liked{color:#ff3b67}
+.jabzy-comment-heart.liked svg{fill:#ff3b67;stroke:#ff3b67}
+.jabzy-comment-like-count{font-size:9px;line-height:1;color:inherit}
 .jabzy-comments-empty{padding:35px 15px;text-align:center;color:#b9b3c0;font-size:13px}
 .jabzy-comments-composer{flex:0 0 auto;padding:8px 12px 10px;border-top:1px solid rgba(255,255,255,.1);background:#26232b}
 .jabzy-comments-emojis{display:flex;justify-content:space-around;padding:0 2px 9px}
