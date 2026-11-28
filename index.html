@@ -418,7 +418,7 @@ font-size:12px;
 .jabzy-profile-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff17;}
 .jabzy-profile-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0!important;padding:10px 4px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:#a99ab7!important;}
 .jabzy-profile-tabs button span{font-size:21px;line-height:1.1;}
-.jabzy-profile-tabs button small{font-size:9px;letter-spacing:.7px;}
+.jabzy-profile-tabs button{min-height:44px;justify-content:center;}.jabzy-profile-tabs button span{font-size:24px;line-height:1;}.jabzy-profile-tabs button small{display:none;}.jabzy-profile-view-count{position:absolute;left:7px;bottom:7px;z-index:2;display:flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000;} .jabzy-profile-view-count svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;}
 .jabzy-profile-tabs button.active{color:#fff!important;border-bottom-color:#d66aff!important;}
 .jabzy-profile-tabs button:disabled{opacity:.42;}
 .jabzy-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-top:2px;}
@@ -2081,10 +2081,10 @@ body.light-theme .jabzy-reel-skeleton-card span:after,body.light-theme .jabzy-re
     <button type="button" onclick="openEditProfile()">✏️ Edit Profile</button>
     <button type="button" onclick="shareMyProfile()">↗ Share Profile</button>
   </div>
-  <div class="jabzy-profile-tabs" aria-label="Profile posts">
-    <button type="button" class="active" aria-label="Posts"><span>▦</span><small>POSTS</small></button>
-    <button type="button" disabled aria-label="Videos coming soon"><span>▣</span><small>VIDEOS</small></button>
-    <button type="button" disabled aria-label="Tagged coming soon"><span>♙</span><small>TAGGED</small></button>
+  <div class="jabzy-profile-tabs" role="tablist" aria-label="Profile media">
+    <button type="button" class="active" role="tab" aria-selected="true" aria-label="Posts" title="Posts" onclick="switchMyProfileTab('posts')"><span aria-hidden="true">▦</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-label="Videos" title="Videos" onclick="switchMyProfileTab('videos')"><span aria-hidden="true">▣</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-label="Tagged" title="Tagged" onclick="switchMyProfileTab('tagged')"><span aria-hidden="true">♙</span></button>
   </div>
   <div id="myProfilePosts" class="jabzy-profile-grid">
     <div class="jabzy-profile-empty">Your posts will appear here.</div>
@@ -5340,6 +5340,40 @@ async function loadMyProfilePosts(){
   });
 }
 
+let jabzyMyProfileActiveTab="posts";
+function switchMyProfileTab(tab){
+  if(!["posts","videos","tagged"].includes(tab))return;
+  jabzyMyProfileActiveTab=tab;
+  document.querySelectorAll("#profileView .jabzy-profile-tabs button").forEach((button,index)=>{
+    const active=["posts","videos","tagged"][index]===tab;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-selected",active?"true":"false");
+  });
+  if(tab==="posts")loadMyProfilePosts();
+  else loadMyProfileReels(tab);
+}
+async function loadMyProfileReels(mode){
+  const box=document.getElementById("myProfilePosts");if(!box||!me)return;
+  box.innerHTML='<div class="jabzy-profile-empty">Loading videos...</div>';
+  let query=db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,created_at,tagged_user_ids").eq("status","published").order("created_at",{ascending:false});
+  query=mode==="videos"?query.eq("user_id",me.id):query.contains("tagged_user_ids",[me.id]).neq("audience","only_me");
+  const {data:reels,error}=await query;
+  if(error){console.warn("Profile Reels:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
+  box.replaceChildren();
+  if(!reels?.length){box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
+  const {data:viewRows,error:viewError}=await db.from("reel_views").select("reel_id").in("reel_id",reels.map(reel=>reel.id));
+  if(viewError)console.warn("Profile Reel view counts:",viewError.message);
+  const counts={};(viewRows||[]).forEach(row=>counts[row.reel_id]=(counts[row.reel_id]||0)+1);
+  reels.forEach(reel=>{
+    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.setAttribute("role","button");tile.tabIndex=0;
+    const video=document.createElement("video");video.src=reel.media_url;video.poster=reel.thumbnail_url||"";video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",reel.caption||"JABZY Reel");
+    const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
+    const views=document.createElement("span");views.className="jabzy-profile-view-count";views.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';views.querySelector("span").textContent=(counts[reel.id]||0).toLocaleString("en-IN");
+    const open=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};
+    tile.onclick=open;tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
+    tile.append(video,play,views);box.appendChild(tile);
+  });
+}
 async function loadPublicProfilePosts(userId){
   const box=document.getElementById("publicProfilePosts");if(!box||!userId)return;
   box.innerHTML='<div class="jabzy-profile-empty">Loading posts...</div>';
