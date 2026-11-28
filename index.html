@@ -15174,7 +15174,7 @@ async function openJabzyReelComments(reelId){
   inputRow.append(input,post);composer.append(emojiBar,inputRow);
   sheet.append(handle,header,list,composer);overlay.appendChild(sheet);document.body.appendChild(overlay);
   const closeSheet=()=>overlay.remove();close.onclick=closeSheet;overlay.addEventListener("click",e=>{if(e.target===overlay)closeSheet();});
-  let dragStart=0,dragCurrent=0;handle.addEventListener("touchstart",e=>{dragStart=e.touches[0].clientY;dragCurrent=dragStart;},{passive:true});handle.addEventListener("touchmove",e=>{dragCurrent=e.touches[0].clientY;sheet.style.transform="translateY("+Math.max(0,dragCurrent-dragStart)+"px)";},{passive:true});handle.addEventListener("touchend",()=>{if(dragCurrent-dragStart>90)closeSheet();else sheet.style.transform="";});
+  let dragStart=0,dragCurrent=0;handle.setAttribute("role","button");handle.setAttribute("tabindex","0");handle.setAttribute("aria-label","Swipe up to expand comments, swipe down to collapse or close");const setExpanded=expanded=>{sheet.classList.toggle("is-expanded",expanded);handle.setAttribute("aria-label",expanded?"Swipe down to collapse comments":"Swipe up to expand comments");};const handleGesture=delta=>{if(delta<-45){setExpanded(true);}else if(delta>45){if(sheet.classList.contains("is-expanded"))setExpanded(false);else closeSheet();}};handle.addEventListener("touchstart",e=>{dragStart=e.touches[0].clientY;dragCurrent=dragStart;},{passive:true});handle.addEventListener("touchmove",e=>{dragCurrent=e.touches[0].clientY;},{passive:true});handle.addEventListener("touchend",()=>handleGesture(dragCurrent-dragStart));handle.addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();setExpanded(true);}else if(e.key==="ArrowDown"){e.preventDefault();if(sheet.classList.contains("is-expanded"))setExpanded(false);else closeSheet();}});
   const esc=e=>{if(e.key==="Escape"){closeSheet();document.removeEventListener("keydown",esc);}};document.addEventListener("keydown",esc);
 }
 let jabzyReelShareState={reel:null,friends:[],selected:new Set(),expanded:false,busy:false};
@@ -15494,6 +15494,7 @@ body.light-theme .jabzy-reel-editor{background:#fff;color:#21172a}
 /* Instagram-style JABZY Reels comments sheet */
 .jabzy-comments-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .jabzy-comments-sheet{width:100%;max-width:620px;height:70vh;height:70dvh;max-height:82dvh;min-height:360px;display:flex;flex-direction:column;overflow:hidden;background:#26232b;color:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 35px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom);animation:jabzyCommentsUp .22s ease-out;transition:transform .18s ease}
+.jabzy-comments-sheet.is-expanded{height:94vh;height:94dvh;max-height:96dvh;min-height:0}
 @keyframes jabzyCommentsUp{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
 .jabzy-comments-handle{width:42px;height:4px;border-radius:8px;background:#85818a;margin:9px auto 8px;flex:0 0 auto;touch-action:pan-y}
 .jabzy-comments-header{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
