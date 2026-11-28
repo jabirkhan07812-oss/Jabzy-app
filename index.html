@@ -15622,3 +15622,59 @@ body.light-theme .jabzy-reel-selected-chip{background:#f2eafa;color:#7541a0}
 @keyframes jabzyDoubleHeartPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}42%{transform:translate(-50%,-50%) scale(.94)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
 
 </style>
+<style id="jabzy-light-mode-comments-and-reels-nav-fix">
+/* Home post comments: use the light palette only when light theme is active. */
+body.light-theme .jabzy-home-post-comment-sheet{
+  background:#fff!important;
+  color:#30233b!important;
+  border-color:#e5d9ec!important;
+  box-shadow:0 -8px 30px rgba(50,25,70,.12)!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet strong,
+body.light-theme .jabzy-home-post-comment-sheet small{
+  color:#30233b!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet [style*="border-bottom"]{
+  border-bottom-color:#e9e0ef!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet button[aria-label="Close comments"]{
+  background:#f2eafa!important;
+  color:#594568!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet input{
+  background:#f7f4fa!important;
+  color:#30233b!important;
+  border-color:#dfd2e9!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet input::placeholder{
+  color:#8b7b96!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet div[style*="background:#171222"]{
+  background:#f5f1f8!important;
+  color:#30233b!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet span{
+  color:#594568!important;
+}
+body.light-theme .jabzy-home-post-comment-sheet small{
+  color:#81738b!important;
+}
+/* Reels keeps its dark video canvas, but the bottom navigation follows light mode. */
+body.light-theme.jabzy-reels-active .bottom-nav{
+  background:rgba(255,255,255,.98)!important;
+  border-top:1px solid #e5d9ec!important;
+  box-shadow:0 -5px 18px rgba(50,25,70,.10)!important;
+}
+body.light-theme.jabzy-reels-active .bottom-nav button,
+body.light-theme.jabzy-reels-active .bottom-nav .nav-icon,
+body.light-theme.jabzy-reels-active .bottom-nav .nav-label{
+  color:#594568!important;
+}
+body.light-theme.jabzy-reels-active .bottom-nav button.active{
+  color:#9b3fc0!important;
+}
+body.light-theme.jabzy-reels-active .bottom-nav .nav-icon svg{
+  stroke:currentColor!important;
+  fill:none!important;
+}
+</style>
