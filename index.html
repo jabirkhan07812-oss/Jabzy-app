@@ -3171,9 +3171,26 @@ box-sizing:border-box;
 <button type="button" class="jabzy-reel-cover-button" onclick="document.getElementById('jabzyReelCoverFile').click()">Edit Cover</button>
 <textarea id="jabzyReelCaption" maxlength="2200" rows="3" placeholder="Write a caption…"></textarea>
 <div class="jabzy-reel-hashtags"><button type="button" onclick="jabzyInsertReelTag('#jabzy')">#jabzy</button><button type="button" onclick="jabzyInsertReelTag('#trending')">#trending</button></div>
-<label class="jabzy-reel-option"><span>⌖　Add Location</span><input id="jabzyReelLocation" maxlength="120" placeholder="Add location" /></label>
-<label class="jabzy-reel-option"><span>＠　Tag People</span><input id="jabzyReelTags" placeholder="Search usernames, comma separated" /></label>
-<label class="jabzy-reel-option"><span>◉　Audience</span><select id="jabzyReelAudience"><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="only_me">Only me</option></select></label>
+<section class="jabzy-reel-settings" aria-label="Reel settings">
+<label class="jabzy-reel-option">
+<span class="jabzy-reel-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+<span class="jabzy-reel-option-copy"><b>Add Location</b><small>Add a place to your Reel</small></span>
+<input id="jabzyReelLocation" maxlength="120" placeholder="Add" aria-label="Add location" />
+<span class="jabzy-reel-option-chevron">›</span>
+</label>
+<label class="jabzy-reel-option">
+<span class="jabzy-reel-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg></span>
+<span class="jabzy-reel-option-copy"><b>Tag People</b><small>Let people know who’s in your Reel</small></span>
+<input id="jabzyReelTags" placeholder="@username" aria-label="Tag people, enter usernames separated by commas" />
+<span class="jabzy-reel-option-chevron">›</span>
+</label>
+<label class="jabzy-reel-option">
+<span class="jabzy-reel-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+<span class="jabzy-reel-option-copy"><b>Audience</b><small>Who can watch this Reel?</small></span>
+<select id="jabzyReelAudience" aria-label="Choose Reel audience"><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="only_me">Only me</option></select>
+<span class="jabzy-reel-option-chevron">⌄</span>
+</label>
+</section>
 <div id="jabzyReelUploadStatus" class="jabzy-reel-upload-status" aria-live="polite"></div>
 </main><footer class="jabzy-reel-editor-footer"><button type="button" id="jabzyReelPublish" class="jabzy-reel-publish" onclick="publishJabzyReel()">Share</button></footer></div>
 <div class="bottom-nav">
@@ -15183,4 +15200,42 @@ body.light-theme .jabzy-reel-modal-card input[type=file],body.light-theme .jabzy
 .jabzy-reel-audio{margin-top:9px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;animation:jabzyReelAudioMove 9s linear infinite}
 @keyframes jabzyReelAudioMove{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(7px)}}
 body.light-theme .jabzy-reel-editor{background:#fff;color:#21172a}
+
+/* Professional New Reel settings — preserves the existing preview, caption and hashtag UI */
+.jabzy-reel-editor{background:#100d15;color:#f7f2fa}
+.jabzy-reel-editor-head{border-bottom-color:rgba(255,255,255,.1)}
+.jabzy-reel-editor-head b{font-size:17px;font-weight:750;letter-spacing:-.2px}
+.jabzy-reel-editor-head button{color:#f7f2fa}
+.jabzy-reel-editor .jabzy-reel-cover-button{color:#c18aff}
+.jabzy-reel-editor textarea{color:#f7f2fa!important}
+.jabzy-reel-editor .jabzy-reel-hashtags button{background:#30223d;color:#d7a9ff;border:1px solid #49345a}
+.jabzy-reel-settings{margin-top:7px;border-top:1px solid rgba(255,255,255,.1)}
+.jabzy-reel-editor .jabzy-reel-option{position:relative;display:flex;align-items:center;gap:12px;min-height:68px;padding:9px 2px;border-top:0;border-bottom:1px solid rgba(255,255,255,.1);box-sizing:border-box;color:#f7f2fa}
+.jabzy-reel-option-icon{width:39px;height:39px;flex:0 0 39px;border-radius:13px;display:grid;place-items:center;background:#28202f;color:#e7c7ff}
+.jabzy-reel-option-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.jabzy-reel-option-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.jabzy-reel-option-copy b{font-size:13px;font-weight:750;letter-spacing:.05px}
+.jabzy-reel-option-copy small{font-size:10.5px;font-weight:450;color:#a99bb4;line-height:1.35}
+.jabzy-reel-editor .jabzy-reel-option input,.jabzy-reel-editor .jabzy-reel-option select{width:auto;max-width:34%;min-width:58px;flex:0 1 auto;padding:7px 0;color:#e5d7ee;text-align:right;font-size:11px;background:transparent}
+.jabzy-reel-editor .jabzy-reel-option input::placeholder{color:#a99bb4;opacity:1}
+.jabzy-reel-option-chevron{color:#8f819a;font-size:23px;line-height:1;flex:0 0 auto}
+.jabzy-reel-editor-footer{padding:11px 16px calc(11px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1);background:rgba(16,13,21,.97)}
+.jabzy-reel-editor .jabzy-reel-publish{min-height:46px;border-radius:13px;font-size:14px;letter-spacing:.1px;box-shadow:0 7px 20px rgba(190,65,173,.22)}
+.jabzy-reel-editor .jabzy-reel-upload-status{color:#ffadd7}
+body.light-theme .jabzy-reel-editor{background:#fff;color:#21172a}
+body.light-theme .jabzy-reel-editor-head{border-bottom-color:#eee7f2}
+body.light-theme .jabzy-reel-editor-head button{color:#24172e}
+body.light-theme .jabzy-reel-editor textarea{color:#21172a!important}
+body.light-theme .jabzy-reel-editor .jabzy-reel-hashtags button{background:#f2eafa;color:#7b43ae;border-color:#eadcf4}
+body.light-theme .jabzy-reel-settings{border-top-color:#eee7f2}
+body.light-theme .jabzy-reel-editor .jabzy-reel-option{color:#24172e;border-bottom-color:#eee7f2}
+body.light-theme .jabzy-reel-option-icon{background:#f4edf8;color:#8d4bb8}
+body.light-theme .jabzy-reel-option-copy small{color:#81738b}
+body.light-theme .jabzy-reel-editor .jabzy-reel-option input,body.light-theme .jabzy-reel-editor .jabzy-reel-option select{color:#594a63}
+body.light-theme .jabzy-reel-editor .jabzy-reel-option input::placeholder{color:#95899d}
+body.light-theme .jabzy-reel-option-chevron{color:#a093aa}
+body.light-theme .jabzy-reel-editor-footer{background:rgba(255,255,255,.98);border-top-color:#eee7f2}
+body.light-theme .jabzy-reel-editor .jabzy-reel-upload-status{color:#bd246f}
+@media(max-width:360px){.jabzy-reel-editor .jabzy-reel-option{gap:9px}.jabzy-reel-option-icon{width:35px;height:35px;flex-basis:35px}.jabzy-reel-option-copy small{font-size:9.5px}.jabzy-reel-editor .jabzy-reel-option input,.jabzy-reel-editor .jabzy-reel-option select{max-width:29%;font-size:10px}}
+
 </style>
