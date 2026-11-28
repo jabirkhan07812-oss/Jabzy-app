@@ -15123,13 +15123,51 @@ async function openJabzyReelComments(reelId){
   const {data,error}=await db.from("reel_comments").select("id,user_id,comment,created_at").eq("reel_id",reelId).order("created_at",{ascending:true}).limit(100);
   if(error){appStatus(error.message);return;}
   const comments=data||[];
-  let textLines=comments.map(x=>"• "+x.comment).join("\n");
-  const value=prompt("Reel comments (latest list):\n"+(textLines||"No comments yet.")+"\n\nApna comment likhein (Cancel to close):","");
-  if(value===null)return;
-  const comment=value.trim();if(!comment)return;
-  const {error:insertError}=await db.from("reel_comments").insert({reel_id:reelId,user_id:me.id,comment:comment.slice(0,1000)});
-  if(insertError){appStatus(insertError.message);return;}
-  await loadJabzyReels(true);
+  const userIds=[...new Set([me.id,...comments.map(x=>x.user_id).filter(Boolean)])];
+  const {data:profiles,error:profileError}=await db.from("profiles").select("id,username,photo_url").in("id",userIds);
+  if(profileError)console.warn("Reel comment profiles:",profileError.message);
+  const profileMap={};(profiles||[]).forEach(p=>profileMap[p.id]=p);
+  const myProfile=profileMap[me.id]||{};
+  const old=document.getElementById("jabzyReelCommentsSheet");if(old)old.remove();
+  const overlay=document.createElement("div");overlay.id="jabzyReelCommentsSheet";overlay.className="jabzy-comments-overlay";
+  const sheet=document.createElement("section");sheet.className="jabzy-comments-sheet";sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.setAttribute("aria-label","Comments");
+  const handle=document.createElement("div");handle.className="jabzy-comments-handle";
+  const header=document.createElement("div");header.className="jabzy-comments-header";
+  const heading=document.createElement("strong");heading.textContent="Comments";
+  const close=document.createElement("button");close.type="button";close.className="jabzy-comments-close";close.setAttribute("aria-label","Close comments");close.innerHTML="&times;";
+  header.append(heading,close);
+  const list=document.createElement("div");list.className="jabzy-comments-list";
+  const avatar=(url,name)=>{const wrap=document.createElement("div");wrap.className="jabzy-comment-avatar";if(url){const img=document.createElement("img");img.src=url;img.alt="";img.onerror=()=>img.remove();wrap.appendChild(img);}if(!wrap.firstChild)wrap.textContent=(name||"J").trim().charAt(0).toUpperCase();return wrap;};
+  if(!comments.length){const empty=document.createElement("div");empty.className="jabzy-comments-empty";empty.textContent="No comments yet. Be the first to comment!";list.appendChild(empty);}
+  comments.forEach(item=>{
+    const p=profileMap[item.user_id]||{};const row=document.createElement("article");row.className="jabzy-comment-row";
+    row.appendChild(avatar(p.photo_url,p.username));
+    const body=document.createElement("div");body.className="jabzy-comment-body";
+    const meta=document.createElement("div");meta.className="jabzy-comment-meta";
+    const username=document.createElement("b");username.textContent=p.username||"JABZY Member";
+    const time=document.createElement("time");const dt=item.created_at?new Date(item.created_at):null;time.textContent=dt&&!isNaN(dt)?new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).format(dt):"";
+    meta.append(username,time);
+    const message=document.createElement("p");message.textContent=item.comment||"";
+    const reply=document.createElement("button");reply.type="button";reply.className="jabzy-comment-reply";reply.textContent="Reply";reply.onclick=()=>{input.value="@"+(p.username||"")+" ";input.focus();};
+    body.append(meta,message,reply);
+    const heart=document.createElement("span");heart.className="jabzy-comment-heart";heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
+    row.append(body,heart);list.appendChild(row);
+  });
+  const composer=document.createElement("div");composer.className="jabzy-comments-composer";
+  const emojiBar=document.createElement("div");emojiBar.className="jabzy-comments-emojis";
+  ["❤️","🙌","🔥","👏","😍"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.onclick=()=>{input.value+=emoji;input.focus();};emojiBar.appendChild(b);});
+  const inputRow=document.createElement("div");inputRow.className="jabzy-comments-input-row";
+  inputRow.appendChild(avatar(myProfile.photo_url,myProfile.username));
+  const input=document.createElement("input");input.type="text";input.maxLength=1000;input.placeholder="Add a comment...";input.setAttribute("aria-label","Add a comment");
+  const post=document.createElement("button");post.type="button";post.className="jabzy-comments-post";post.textContent="Post";post.disabled=true;
+  input.addEventListener("input",()=>{post.disabled=!input.value.trim();});
+  const submit=async()=>{const value=input.value.trim();if(!value||post.disabled)return;post.disabled=true;post.textContent="...";const {error:insertError}=await db.from("reel_comments").insert({reel_id:reelId,user_id:me.id,comment:value.slice(0,1000)});if(insertError){appStatus(insertError.message);post.textContent="Post";post.disabled=false;return;}input.value="";await openJabzyReelComments(reelId);await loadJabzyReels(true);};
+  post.onclick=submit;input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit();}});
+  inputRow.append(input,post);composer.append(emojiBar,inputRow);
+  sheet.append(handle,header,list,composer);overlay.appendChild(sheet);document.body.appendChild(overlay);
+  const closeSheet=()=>overlay.remove();close.onclick=closeSheet;overlay.addEventListener("click",e=>{if(e.target===overlay)closeSheet();});
+  let dragStart=0,dragCurrent=0;handle.addEventListener("touchstart",e=>{dragStart=e.touches[0].clientY;dragCurrent=dragStart;},{passive:true});handle.addEventListener("touchmove",e=>{dragCurrent=e.touches[0].clientY;sheet.style.transform="translateY("+Math.max(0,dragCurrent-dragStart)+"px)";},{passive:true});handle.addEventListener("touchend",()=>{if(dragCurrent-dragStart>90)closeSheet();else sheet.style.transform="";});
+  const esc=e=>{if(e.key==="Escape"){closeSheet();document.removeEventListener("keydown",esc);}};document.addEventListener("keydown",esc);
 }
 let jabzyReelShareState={reel:null,friends:[],selected:new Set(),expanded:false,busy:false};
 function jabzyReelShareUrl(reel){return location.origin+location.pathname+"#reel="+encodeURIComponent(reel.id);}
@@ -15443,6 +15481,47 @@ body.light-theme .jabzy-reel-modal-card input[type=file],body.light-theme .jabzy
 .jabzy-reel-audio{margin-top:9px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;animation:jabzyReelAudioMove 9s linear infinite}
 @keyframes jabzyReelAudioMove{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(7px)}}
 body.light-theme .jabzy-reel-editor{background:#fff;color:#21172a}
+
+
+/* Instagram-style JABZY Reels comments sheet */
+.jabzy-comments-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.jabzy-comments-sheet{width:100%;max-width:620px;height:70vh;height:70dvh;max-height:82dvh;min-height:360px;display:flex;flex-direction:column;overflow:hidden;background:#26232b;color:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 35px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom);animation:jabzyCommentsUp .22s ease-out;transition:transform .18s ease}
+@keyframes jabzyCommentsUp{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.jabzy-comments-handle{width:42px;height:4px;border-radius:8px;background:#85818a;margin:9px auto 8px;flex:0 0 auto;touch-action:pan-y}
+.jabzy-comments-header{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.jabzy-comments-close{position:absolute;right:12px;top:4px;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent;color:inherit;font-size:25px;line-height:1}
+.jabzy-comments-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 10px}
+.jabzy-comment-row{display:flex;align-items:flex-start;gap:10px;margin:0 0 18px}
+.jabzy-comment-avatar{width:34px;height:34px;min-width:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#a94dd5,#ec559e);color:#fff;font-size:13px;font-weight:800}
+.jabzy-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.jabzy-comment-body{flex:1;min-width:0}
+.jabzy-comment-meta{display:flex;align-items:center;gap:8px;margin:1px 0 4px}
+.jabzy-comment-meta b{font-size:12px;font-weight:800}
+.jabzy-comment-meta time{font-size:10px;color:#aaa4b0}
+.jabzy-comment-body p{font-size:13px;line-height:1.4;margin:0 0 5px;overflow-wrap:anywhere;color:#f4f1f6}
+.jabzy-comment-reply{width:auto;margin:0;padding:0;background:transparent;color:#aaa4b0;font-size:10px;font-weight:700}
+.jabzy-comment-heart{width:20px;height:22px;flex:0 0 20px;display:grid;place-items:center;color:#aaa4b0;margin-top:5px}
+.jabzy-comment-heart svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.jabzy-comments-empty{padding:35px 15px;text-align:center;color:#b9b3c0;font-size:13px}
+.jabzy-comments-composer{flex:0 0 auto;padding:8px 12px 10px;border-top:1px solid rgba(255,255,255,.1);background:#26232b}
+.jabzy-comments-emojis{display:flex;justify-content:space-around;padding:0 2px 9px}
+.jabzy-comments-emojis button{width:38px;height:34px;padding:0;margin:0;background:transparent;font-size:22px}
+.jabzy-comments-input-row{display:flex;align-items:center;gap:9px}
+.jabzy-comments-input-row .jabzy-comment-avatar{width:32px;height:32px;min-width:32px;flex-basis:32px}
+.jabzy-comments-input-row input{flex:1;min-width:0;width:0;margin:0;padding:10px 13px;border:1px solid #514b58;border-radius:22px;background:#302c35;color:#fff;font-size:13px;outline:none}
+.jabzy-comments-input-row input::placeholder{color:#aaa4b0}
+.jabzy-comments-post{width:auto;min-width:42px;margin:0;padding:8px 5px;background:transparent;color:#4da8ff;font-size:13px;font-weight:800}
+.jabzy-comments-post:disabled{opacity:.38}
+body.light-theme .jabzy-comments-sheet,body.light-theme .jabzy-comments-composer{background:#fff;color:#30213b}
+body.light-theme .jabzy-comments-header,body.light-theme .jabzy-comments-composer{border-color:#eee6f2}
+body.light-theme .jabzy-comments-close{color:#30213b}
+body.light-theme .jabzy-comment-meta time,body.light-theme .jabzy-comment-reply{color:#887b91}
+body.light-theme .jabzy-comment-body p{color:#352941}
+body.light-theme .jabzy-comment-heart{color:#94879c}
+body.light-theme .jabzy-comments-empty{color:#887b91}
+body.light-theme .jabzy-comments-input-row input{background:#f7f3fa;border-color:#e5dbea;color:#30213b}
+body.light-theme .jabzy-comments-input-row input::placeholder{color:#95899d}
+@media(max-width:380px){.jabzy-comments-sheet{min-height:330px}.jabzy-comments-list{padding-left:11px;padding-right:11px}}
 
 /* Professional New Reel settings — preserves the existing preview, caption and hashtag UI */
 .jabzy-reel-editor{background:#100d15;color:#f7f2fa}
