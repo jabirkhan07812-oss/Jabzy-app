@@ -4827,7 +4827,7 @@ async function loadHomePosts(){
     commentArea.style.cssText="display:none;position:fixed;inset:0;z-index:100300;background:rgba(8,4,14,.72);align-items:flex-end;justify-content:center;";
     const commentSheet=document.createElement("div");
     commentSheet.className="jabzy-home-post-comment-sheet";commentSheet.style.cssText="width:100%;max-width:620px;height:94dvh;max-height:96dvh;min-height:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 14px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#21152f;color:#f5eaff;border:1px solid #49315d;box-shadow:0 -8px 30px #0006;transform:translate3d(0,24dvh,0);will-change:transform;transition:transform .28s cubic-bezier(.22,.75,.2,1);";
-    const commentHandle=document.createElement("div");commentHandle.className="jabzy-home-post-comment-handle";commentHandle.style.cssText="width:42px;height:4px;flex:0 0 4px;border-radius:8px;background:#85818a;margin:2px auto 10px;touch-action:none;cursor:grab;";
+    if(document.body.classList.contains("light-theme")){commentSheet.style.background="#ffffff";commentSheet.style.color="#30213b";commentSheet.style.borderColor="#eee6f2";commentSheet.style.boxShadow="0 -8px 30px rgba(40,20,55,.12)";commentTop.style.borderBottomColor="#eee6f2";commentHeading.style.color="#30213b";commentClose.style.background="#f2edf6";commentClose.style.color="#49345a";commentInput.style.background="#f7f3fa";commentInput.style.color="#30213b";commentInput.style.borderColor="#e5dbea";commentComposer.style.background="#ffffff";commentComposer.style.borderTop="1px solid #eee6f2";}\n    const commentHandle=document.createElement("div");commentHandle.className="jabzy-home-post-comment-handle";commentHandle.style.cssText="width:42px;height:4px;flex:0 0 4px;border-radius:8px;background:#85818a;margin:2px auto 10px;touch-action:none;cursor:grab;";
     const commentTop=document.createElement("div");commentTop.style.cssText="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #49315d;";
     const commentHeading=document.createElement("strong");commentHeading.textContent="Comments";commentHeading.style.cssText="font-size:16px;";
     const commentClose=document.createElement("button");commentClose.type="button";commentClose.textContent="✕";commentClose.setAttribute("aria-label","Close comments");commentClose.style.cssText="width:34px;height:34px;margin:0;padding:0;border-radius:50%;background:#382447;color:#fff;";
@@ -4849,10 +4849,10 @@ async function loadHomePosts(){
       commentSend.disabled=false;
       if(error){appStatus(error.message);return;}
       commentInput.value="";
-      const item=document.createElement("div");item.style.cssText="padding:9px 10px;margin:6px 0;border-radius:10px;background:#171222;font-size:12px;";
+      const item=document.createElement("div");item.className="jabzy-home-post-comment-item";item.style.cssText="padding:9px 10px;margin:6px 0;border-radius:10px;background:#171222;font-size:12px;";if(document.body.classList.contains("light-theme"))item.style.cssText+="background:#f7f3fa;color:#30213b;";
       const author=document.createElement("strong");author.textContent=map.get(me.id)?.username||"You";
-      const message=document.createElement("span");message.textContent=" "+value;message.style.cssText="color:#e8dcef;overflow-wrap:anywhere;";
-      const stamp=document.createElement("small");stamp.textContent=" · "+new Date(newComment?.created_at||Date.now()).toLocaleString();stamp.style.cssText="display:block;color:#a997b8;font-size:10px;margin-top:3px;";
+      const message=document.createElement("span");message.textContent=" "+value;message.style.cssText="color:#e8dcef;overflow-wrap:anywhere;";if(document.body.classList.contains("light-theme"))message.style.color="#493b55";
+      const stamp=document.createElement("small");stamp.textContent=" · "+new Date(newComment?.created_at||Date.now()).toLocaleString();stamp.style.cssText="display:block;color:#a997b8;font-size:10px;margin-top:3px;";if(document.body.classList.contains("light-theme"))stamp.style.color="#887b91";
       item.append(author,message,stamp);commentsList.appendChild(item);commentsList.scrollTop=commentsList.scrollHeight;
       commentCountValue++;commentButton.textContent="💬 Comment "+commentCountValue;
     };
@@ -4866,10 +4866,10 @@ async function loadHomePosts(){
       if(loadToken!==jabzyHomePostsLoadToken)return;
       const commentNames=new Map((commentProfiles||[]).map(row=>[row.id,row.username||"JABZY User"]));
       commentRows.forEach(row=>{
-        const item=document.createElement("div");item.style.cssText="padding:8px 10px;margin:5px 0;border-radius:10px;background:#171222;font-size:12px;";
+        const item=document.createElement("div");item.className="jabzy-home-post-comment-item";item.style.cssText="padding:8px 10px;margin:5px 0;border-radius:10px;background:#171222;font-size:12px;";if(document.body.classList.contains("light-theme"))item.style.cssText+="background:#f7f3fa;color:#30213b;";
         const author=document.createElement("strong");author.textContent=commentNames.get(row.user_id)||"JABZY User";
-        const message=document.createElement("span");message.textContent=" "+row.comment;message.style.cssText="color:#e8dcef;overflow-wrap:anywhere;";
-        const stamp=document.createElement("small");stamp.textContent=" · "+new Date(row.created_at).toLocaleString();stamp.style.cssText="display:block;color:#a997b8;font-size:10px;margin-top:3px;";
+        const message=document.createElement("span");message.textContent=" "+row.comment;message.style.cssText="color:#e8dcef;overflow-wrap:anywhere;";if(document.body.classList.contains("light-theme"))message.style.color="#493b55";
+        const stamp=document.createElement("small");stamp.textContent=" · "+new Date(row.created_at).toLocaleString();stamp.style.cssText="display:block;color:#a997b8;font-size:10px;margin-top:3px;";if(document.body.classList.contains("light-theme"))stamp.style.color="#887b91";
         item.append(author,message,stamp);commentsList.appendChild(item);
       });
     }else{
