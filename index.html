@@ -15011,14 +15011,26 @@ async function jabzyDoubleTapLike(reelId,card){
 }
 async function toggleJabzyReelLike(reelId,button){
   if(!me){appStatus("Please login to like Reels.");return;}
-  button.disabled=true;
+  if(!button||button.dataset.likeBusy==="1")return;
+  button.dataset.likeBusy="1";button.disabled=true;
+  const wasLiked=button.classList.contains("liked");
+  const countEl=button.querySelector("small");
+  const oldCount=Math.max(0,parseInt(countEl?.textContent||"0",10)||0);
+  const nextLiked=!wasLiked,nextCount=Math.max(0,oldCount+(nextLiked?1:-1));
+  button.classList.toggle("liked",nextLiked);
+  if(countEl)countEl.textContent=String(nextCount);
+  button.setAttribute("aria-label",String(nextCount));
   try{
     const {data:existing,error:findError}=await db.from("reel_likes").select("id").eq("reel_id",reelId).eq("user_id",me.id).maybeSingle();
     if(findError)throw findError;
-    if(existing){const {error}=await db.from("reel_likes").delete().eq("id",existing.id);if(error)throw error;}
-    else{const {error}=await db.from("reel_likes").insert({reel_id:reelId,user_id:me.id});if(error)throw error;}
-    await loadJabzyReels(true);
-  }catch(error){console.error("Reel like failed:",error);appStatus(error.message||"Like update nahi hua.");button.disabled=false;}
+    if(nextLiked&&!existing){const {error}=await db.from("reel_likes").insert({reel_id:reelId,user_id:me.id});if(error)throw error;}
+    else if(!nextLiked&&existing){const {error}=await db.from("reel_likes").delete().eq("id",existing.id);if(error)throw error;}
+  }catch(error){
+    button.classList.toggle("liked",wasLiked);
+    if(countEl)countEl.textContent=String(oldCount);
+    button.setAttribute("aria-label",String(oldCount));
+    console.error("Reel like failed:",error);appStatus(error.message||"Like update nahi hua.");
+  }finally{button.dataset.likeBusy="0";button.disabled=false;}
 }
 async function openJabzyReelComments(reelId){
   if(!me){appStatus("Please login to comment.");return;}
