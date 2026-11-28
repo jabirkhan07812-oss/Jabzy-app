@@ -1375,10 +1375,23 @@ body.light-theme .room-gift-tabs button.active{background:linear-gradient(90deg,
 #roomGiftAnimation .room-gift-animation-value{text-shadow:0 2px 12px #000b}\n
 /* Reels bottom navigation must follow the selected theme */
 body.light-theme.jabzy-reels-active .bottom-nav{
-  background:rgba(255,255,255,.98)!important;
-  border-top:1px solid #e5d9ec!important;
-  box-shadow:0 -6px 24px rgba(55,30,75,.09)!important;
+  background:rgba(241,233,248,.72)!important;
+  border-top:1px solid rgba(210,194,224,.55)!important;
+  box-shadow:0 -4px 16px rgba(55,30,75,.06)!important;
+  backdrop-filter:blur(14px)!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;
 }
+body.light-theme.jabzy-reels-active .bottom-nav .nav-label{display:none!important;}
+body.light-theme.jabzy-reels-active .bottom-nav button{
+  min-height:42px!important;padding:8px 4px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;
+}
+body.light-theme.jabzy-reels-active .bottom-nav .nav-icon{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:24px!important;height:24px!important;
+}
+body.light-theme.jabzy-reels-active .bottom-nav .nav-icon svg{width:22px!important;height:22px!important;}
 body.light-theme.jabzy-reels-active .bottom-nav button{
   background:transparent!important;
   color:#594568!important;
