@@ -14895,7 +14895,18 @@ async function loadJabzyReels(force=false){
     rows.forEach(reel=>{
       const card=document.createElement("article");card.className="jabzy-reel-card";card.dataset.reelId=reel.id;
       const video=document.createElement("video");video.className="jabzy-reel-video";video.src=reel.media_url;video.poster=reel.thumbnail_url||"";video.playsInline=true;video.loop=true;video.muted=true;video.preload="metadata";video.setAttribute("playsinline","");
-      video.addEventListener("click",()=>{video.muted=!video.muted;});
+      let reelTapTimer=null,reelLastTapAt=0;
+      video.addEventListener("click",event=>{
+        if(event.detail>1)return;
+        const now=Date.now();
+        if(now-reelLastTapAt<320){
+          reelLastTapAt=0;if(reelTapTimer){clearTimeout(reelTapTimer);reelTapTimer=null;}
+          jabzyDoubleTapLike(reel.id,card);return;
+        }
+        reelLastTapAt=now;
+        reelTapTimer=setTimeout(()=>{video.muted=!video.muted;reelTapTimer=null;reelLastTapAt=0;},320);
+      });
+      video.addEventListener("dblclick",event=>{event.preventDefault();if(reelTapTimer){clearTimeout(reelTapTimer);reelTapTimer=null;}reelLastTapAt=0;jabzyDoubleTapLike(reel.id,card);});
       const shade=document.createElement("div");shade.className="jabzy-reel-shade";
       const info=document.createElement("div");info.className="jabzy-reel-info";
       const profile=profiles[reel.user_id]||{};
@@ -14952,6 +14963,17 @@ async function recordJabzyReelView(reelId){
   if(!me||!reelId)return;
   const {error}=await db.from("reel_views").upsert({reel_id:reelId,viewer_id:me.id,watch_seconds:0,first_viewed_at:new Date().toISOString(),last_viewed_at:new Date().toISOString()},{onConflict:"reel_id,viewer_id"});
   if(error)console.warn("Reel view tracking:",error.message);
+}
+async function jabzyDoubleTapLike(reelId,card){
+ if(!me){appStatus("Please login to like Reels.");return;}
+ const likeButton=card?.querySelector(".jabzy-reel-action.liked")||card?.querySelector(".jabzy-reel-action");
+ const heart=document.createElement("div");heart.className="jabzy-reel-double-heart";heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>';card.appendChild(heart);setTimeout(()=>heart.remove(),850);
+ const current=card?.querySelector(".jabzy-reel-action.liked");
+ if(current)return;
+ const button=card?.querySelector(".jabzy-reel-actions .jabzy-reel-action");
+ const all=card?.querySelectorAll(".jabzy-reel-action")||[];
+ const actualLike=Array.from(all).find(x=>x.getAttribute("aria-label")==="0"||x.querySelector("svg path")?.getAttribute("d")?.startsWith("M20.8"));
+ if(actualLike)await toggleJabzyReelLike(reelId,actualLike);
 }
 async function toggleJabzyReelLike(reelId,button){
   if(!me){appStatus("Please login to like Reels.");return;}
@@ -15359,5 +15381,10 @@ body.light-theme .jabzy-reel-picker-row-copy small{color:#81738b}
 body.light-theme .jabzy-reel-picker-tick{border-color:#c9bdcf}
 body.light-theme .jabzy-reel-picker-tick.selected{background:#2798ed;border-color:#2798ed}
 body.light-theme .jabzy-reel-selected-chip{background:#f2eafa;color:#7541a0}
+
+
+.jabzy-reel-double-heart{position:absolute;z-index:8;left:50%;top:50%;width:112px;height:112px;display:grid;place-items:center;pointer-events:none;transform:translate(-50%,-50%);animation:jabzyDoubleHeartPop .85s ease-out forwards;filter:drop-shadow(0 5px 15px rgba(0,0,0,.3))}
+.jabzy-reel-double-heart svg{width:100%;height:100%;fill:#ff315d;stroke:#fff;stroke-width:1.15;stroke-linejoin:round}
+@keyframes jabzyDoubleHeartPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}42%{transform:translate(-50%,-50%) scale(.94)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
 
 </style>
