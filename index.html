@@ -10982,7 +10982,7 @@ async function openRoomInvitePicker(){
   overlay.style.cssText =
     "position:fixed;inset:0;z-index:10005;" +
     "background:#100b1c;padding:20px;" +
-    "color:white;overflow-y:auto;";
+    "color:white;overflow-y:auto;box-sizing:border-box;";
 
   const header = document.createElement("div");
   header.style.cssText =
@@ -11070,8 +11070,9 @@ async function openRoomInvitePicker(){
     const btn = document.createElement("button");
     btn.textContent = "Invite";
     btn.style.cssText =
+      "width:auto;min-width:0;max-width:none;min-height:0;margin:0;" +
       "background:transparent;border:0;color:#c16aff;" +
-      "padding:4px 2px;font-size:13px;min-width:auto;";
+      "padding:4px 8px;font-size:12px;line-height:1.2;border-radius:8px;";
 
     btn.onclick = async () => {
       btn.disabled = true;
@@ -11141,7 +11142,7 @@ async function openRoomInvitePicker(){
           behavior:"smooth"
         });
       } else if(action === "invite"){
-        alert("Invite Members feature agle step mein connect karenge.");
+        openRoomInvitePicker();
       } else if(action === "settings"){
         alert("Room Settings agle step mein connect karenge.");
       } else if(action === "report"){
@@ -15073,12 +15074,12 @@ body:not(.light-theme) #roomsScreen #communityGroupsSection #createCommunityGrou
   display:inline-flex!important;
   align-items:center!important;
   justify-content:center!important;
-  flex:0 0 40px!important;
-  width:40px!important;
-  min-width:40px!important;
-  max-width:40px!important;
-  height:40px!important;
-  min-height:40px!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
   padding:0!important;
   margin:0!important;
   box-sizing:border-box!important;
