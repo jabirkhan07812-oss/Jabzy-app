@@ -4632,6 +4632,8 @@ function openJabzyPostCaptionStep(file){
   document.getElementById("jabzyPostCaptionTopic").value=document.getElementById("homePostTopic").value||"";
   const publishButton=document.getElementById("jabzyPostPublishButton");if(publishButton){publishButton.disabled=false;publishButton.textContent="Publish Post ➤";}
   const captionStatus=document.getElementById("jabzyPostCaptionStatus");if(captionStatus)captionStatus.textContent="";
+  const backButton=document.getElementById("jabzyPostCaptionBack");
+  if(backButton)backButton.onclick=(event)=>{event.preventDefault();event.stopPropagation();const caption=document.getElementById("jabzyPostCaptionStep");if(caption)caption.style.display="none";const storyModal=document.getElementById("storyUploadModal");if(storyModal)storyModal.style.display="none";const homeModal=document.getElementById("homePostModal");if(homeModal)homeModal.style.display="none";document.body.style.overflow="";jabzyStoryEditorMode="story";jabzyPendingPostEditedFile=null;const video=document.getElementById("storyPreviewVideo");if(video)video.pause();const publishButton=document.getElementById("jabzyPostPublishButton");if(publishButton){publishButton.disabled=false;publishButton.textContent="Publish Post ➤";}};
   const modal=document.getElementById("storyUploadModal");
   modal.style.display="block";
   document.getElementById("storyEditorStage").style.display="none";
