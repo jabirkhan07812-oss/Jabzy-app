@@ -4630,7 +4630,11 @@ function openJabzyPostCaptionStep(file){
   document.getElementById("jabzyPostCaptionText").value=document.getElementById("homePostText").value||"";
   document.getElementById("jabzyPostCaptionAudience").value=document.getElementById("homePostAudience").value||"public";
   document.getElementById("jabzyPostCaptionTopic").value=document.getElementById("homePostTopic").value||"";
-  document.getElementById("storyEditorStage").style.display="none";step.style.display="block";
+  const modal=document.getElementById("storyUploadModal");
+  modal.style.display="block";
+  document.getElementById("storyEditorStage").style.display="none";
+  document.body.style.overflow="hidden";
+  step.style.display="block";
 }
 let jabzyHomePostPreviewUrl=null;
 function clearHomePostInlinePreview(){
