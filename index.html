@@ -8644,8 +8644,8 @@ if(roomInviteError){
     card.dataset.createdAt = invite.created_at;
     card.dataset.inviteId = String(invite.room_id);
     card.style.cssText=
-      "display:flex;flex-direction:column;gap:6px;width:fit-content;max-width:76%;" +
-      "padding:11px 13px;margin:8px 0 8px "+(isOutgoing?"auto":"0")+
+      "display:flex;flex-direction:column;gap:3px;width:fit-content;max-width:68%;" +
+      "padding:7px 10px;margin:5px 0 5px "+(isOutgoing?"auto":"0")+
       ";border-radius:"+(isOutgoing?"16px 5px 16px 16px":"5px 16px 16px 16px")+
       ";box-sizing:border-box;text-align:left;"+
       (isOutgoing
@@ -8656,22 +8656,22 @@ if(roomInviteError){
 
     const title=document.createElement("b");
     title.textContent="🎵 Room Invitation";
-    title.style.cssText="font-size:13px;font-weight:800;";
+    title.style.cssText="font-size:11px;font-weight:800;";
 
     const message=document.createElement("span");
     message.textContent=isOutgoing?"You invited your friend to join":"Your friend invited you to join";
-    message.style.cssText="font-size:11px;opacity:.86;";
+    message.style.cssText="font-size:10px;opacity:.86;";
 
     const roomName=document.createElement("strong");
     roomName.textContent="🎧 "+invite.room_name;
-    roomName.style.cssText="font-size:14px;overflow-wrap:anywhere;";
+    roomName.style.cssText="font-size:12px;overflow-wrap:anywhere;";
 
     const info=document.createElement("span");
     info.textContent=(invite.category||"Music")+" · JABZY Room";
-    info.style.cssText="font-size:11px;opacity:.82;";
+    info.style.cssText="font-size:10px;opacity:.82;";
 
     const footer=document.createElement("div");
-    footer.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;";
+    footer.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:1px;";
     const time=document.createElement("small");
     time.textContent=new Date(invite.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     time.style.cssText="font-size:10px;opacity:.72;";
@@ -8719,7 +8719,7 @@ if(roomInviteError){
     const mutedText=outgoing?"#e4d5f1":(isLight?"#776d80":"#bdb4c7");
     const statusColor=missed?(outgoing?"#ff8b94":"#e04455"):(connected?"#37c77b":mutedText);
     const iconBg=missed?"#a92d3d":"#24734e";
-    card.style.cssText="align-self:"+(outgoing?"flex-end":"flex-start")+";width:70%;max-width:70%;min-width:190px;box-sizing:border-box;margin:7px 0;padding:10px 11px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
+    card.style.cssText="align-self:"+(outgoing?"flex-end":"flex-start")+";width:fit-content;max-width:68%;min-width:170px;box-sizing:border-box;margin:7px 0;padding:8px 10px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
     const top=document.createElement("div");
     top.style.cssText="display:flex;align-items:center;gap:10px;";
     const icon=document.createElement("div");
@@ -10997,11 +10997,18 @@ async function shareJoinedRoom(){
 }
 
   
-async function openRoomInvitePicker(){
-  if(!currentJoinedRoom) return;
+async async function openRoomInvitePicker(){
+  if(!currentJoinedRoom || !me) return;
 
-  if(currentJoinedRoom.created_by !== me.id){
-    alert("Sirf Room Owner friends ko invite kar sakta hai.");
+  const {data:membership,error:membershipError}=await db
+    .from("live_room_members")
+    .select("id")
+    .eq("room_id",currentJoinedRoom.id)
+    .eq("user_id",me.id)
+    .maybeSingle();
+
+  if(membershipError || !membership){
+    appStatus("Sirf room ke members apne friends ko invite kar sakte hain.");
     return;
   }
 
@@ -11126,6 +11133,7 @@ async function openRoomInvitePicker(){
 
       btn.textContent = "Sent ✓";
       btn.disabled = true;
+      appStatus("Invite sent successfully ✓");
       if(selected===friend.id && document.getElementById("chatWindow")?.style.display!=="none"){
         await loadMessages(true);
       }
