@@ -5498,6 +5498,13 @@ async function setupJabzyGlobalDataRealtime(){
     if(jabzyElementVisible("profileScreen"))scheduleJabzyRealtimeRefresh("profile-follows",()=>loadProfile(),350);
     if(jabzyElementVisible("friendsScreen"))scheduleJabzyRealtimeRefresh("friends-follows",()=>loadMyFriends(true),350);
   });
+  channel.on("postgres_changes",{event:"*",schema:"public",table:"voice_calls"},payload=>{
+    const call=payload.new||payload.old||{};
+    if(selected&&(call.caller_id===selected||call.callee_id===selected)&&jabzyElementVisible("chatWindow")){
+      scheduleJabzyRealtimeRefresh("chat-call-history",()=>loadMessages(),250);
+    }
+    if(jabzyElementVisible("chatsScreen"))scheduleJabzyRealtimeRefresh("chat-call-list",()=>loadChatList(),400);
+  });
   channel.on("postgres_changes",{event:"*",schema:"public",table:"chat_gifts"},()=>{
     if(selected&&jabzyElementVisible("chatWindow"))scheduleJabzyRealtimeRefresh("chat-gifts",()=>loadMessages(),350);
     if(jabzyElementVisible("chatsScreen"))scheduleJabzyRealtimeRefresh("chat-list-gifts",()=>loadChatList(),450);
