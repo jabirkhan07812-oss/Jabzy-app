@@ -7482,24 +7482,63 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
     panel.id="jabzyVoiceCallPanel";
     document.body.appendChild(panel);
   }
-  panel.style.cssText="position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:99999;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24px 22px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,#49305f 0%,#171020 50%,#09070e 100%);overflow:auto;";
+  if(panel._jabzyTimer){clearInterval(panel._jabzyTimer);panel._jabzyTimer=null;}
+  const light=document.body.classList.contains("light-theme");
+  const bg=light?"#f5f6f6":"#101b21";
+  const fg=light?"#172126":"#f1f5f6";
+  const muted=light?"#66777d":"#aebac1";
+  panel.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(34px + env(safe-area-inset-top)) 24px calc(34px + env(safe-area-inset-bottom));background:"+bg+";color:"+fg+";overflow:hidden;font-family:Arial,sans-serif;";
   panel.innerHTML="";
-  const card=document.createElement("div");
-  card.style.cssText="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;width:100%;max-width:440px;min-height:min(720px,calc(100dvh - 52px));box-sizing:border-box;background:linear-gradient(155deg,#30213f 0%,#171321 75%);border:1px solid #a77ac455;border-radius:34px;padding:42px 24px 34px;text-align:center;color:#fff;box-shadow:0 25px 80px #000a,inset 0 1px #ffffff18;";
-  const glow=document.createElement("div");glow.style.cssText="width:112px;height:112px;border-radius:50%;margin:0 auto 18px;background:radial-gradient(circle,#b78ad8 0%,#704a91 48%,#39264c 72%);box-shadow:0 0 0 12px #a77ac414,0 0 55px #a77ac455;display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden;border:2px solid #d9b9f0;";
-  if(profilePhoto){const photo=document.createElement("img");photo.src=profilePhoto;photo.alt="Caller profile photo";photo.style.cssText="width:100%;height:100%;object-fit:cover;";photo.onerror=()=>{photo.remove();glow.textContent="☎";};glow.appendChild(photo);}else{glow.textContent="☎";}
-  const brand=document.createElement("div");brand.textContent="J A B Z Y";brand.style.cssText="font-size:10px;letter-spacing:5px;color:#c9a9e4;font-weight:800;margin-bottom:13px;";
-  const heading=document.createElement("div");heading.style.cssText="font-size:25px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px";heading.textContent=title;
-  const name=document.createElement("div");name.style.cssText="font-size:19px;font-weight:750;color:#fff;margin:0 auto 9px;";name.textContent=displayName;
-  const detail=document.createElement("div");detail.style.cssText="font-size:14px;line-height:1.5;color:#d5c9df;margin:0 auto 28px;max-width:260px";detail.textContent=subtitle;
-  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;justify-content:center;flex-wrap:wrap";
-  card.append(glow,brand,heading);if(displayName)card.append(name);card.append(detail,actions);
+  const top=document.createElement("div");
+  top.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12px;";
+  const label=document.createElement("div");
+  label.textContent="JABZY CALL";
+  label.style.cssText="font-size:11px;font-weight:800;letter-spacing:3px;color:"+muted+";margin-bottom:42px;";
+  const avatar=document.createElement("div");
+  avatar.style.cssText="width:126px;height:126px;border-radius:50%;overflow:hidden;background:#34434a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:42px;font-weight:700;box-shadow:0 5px 25px #0003;margin-bottom:25px;";
+  if(profilePhoto){
+    const photo=document.createElement("img");
+    photo.src=profilePhoto;photo.alt="Profile photo";
+    photo.style.cssText="width:100%;height:100%;object-fit:cover;";
+    photo.onerror=()=>{photo.remove();avatar.textContent=(displayName||"J").trim().charAt(0).toUpperCase();};
+    avatar.appendChild(photo);
+  }else{avatar.textContent=(displayName||"J").trim().charAt(0).toUpperCase();}
+  const name=document.createElement("div");
+  name.textContent=displayName||"JABZY user";
+  name.style.cssText="font-size:25px;font-weight:700;line-height:1.25;text-align:center;max-width:90%;overflow-wrap:anywhere;color:"+fg+";";
+  const state=document.createElement("div");
+  state.textContent=subtitle||title;
+  state.style.cssText="font-size:14px;color:"+muted+";margin-top:12px;text-align:center;line-height:1.5;";
+  const duration=document.createElement("div");
+  duration.style.cssText="font-size:13px;color:"+muted+";margin-top:8px;font-variant-numeric:tabular-nums;";
+  top.append(label,avatar,name,state,duration);
+  const controls=document.createElement("div");
+  controls.style.cssText="width:100%;max-width:360px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:28px;";
   buttons.forEach(item=>{
-    const b=document.createElement("button");b.type="button";b.textContent=item.label;
-    b.style.cssText="border:1px solid #ffffff18;border-radius:16px;padding:14px 20px;background:"+item.color+";color:white;font-size:14px;font-weight:800;min-width:125px;box-shadow:0 8px 22px #0004;";
-    b.onclick=item.onClick;actions.appendChild(b);
+    const wrap=document.createElement("div");
+    wrap.style.cssText="display:flex;flex-direction:column;align-items:center;gap:9px;min-width:76px;";
+    const b=document.createElement("button");
+    b.type="button";b.textContent=item.icon||item.label;
+    b.setAttribute("aria-label",item.label);
+    const danger=/end|cancel|reject/i.test(item.label);
+    const accept=/accept/i.test(item.label);
+    b.style.cssText="width:66px;height:66px;min-width:66px;padding:0;margin:0;border:0;border-radius:50%;background:"+(danger?"#e5394f":accept?"#20b86a":(light?"#e5e9eb":"#26363d"))+";color:"+(danger||accept?"#fff":(light?"#172126":"#f4f7f8"))+";font-size:23px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #0002;";
+    b.textContent=item.icon||(danger?"×":accept?"✓":"•");
+    b.onclick=item.onClick;
+    const caption=document.createElement("span");
+    caption.textContent=item.label;
+    caption.style.cssText="font-size:12px;color:"+muted+";font-weight:600;text-align:center;white-space:nowrap;";
+    wrap.append(b,caption);controls.appendChild(wrap);
   });
-  panel.appendChild(card);
+  panel.append(top,controls);
+  if(jabzyVoiceCall?.connectedAt){
+    const update=()=>{
+      if(!document.getElementById("jabzyVoiceCallPanel"))return;
+      const seconds=Math.max(0,Math.floor((Date.now()-jabzyVoiceCall.connectedAt)/1000));
+      duration.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    };
+    update();panel._jabzyTimer=setInterval(update,1000);
+  }
 }
 function closeVoiceCallPanel(){
   document.getElementById("jabzyVoiceCallPanel")?.remove();
@@ -7515,9 +7554,9 @@ async function setupVoiceCallListener(){
       if(error||!call||call.status!=="ringing"||call.callee_id!==me.id)return;
       const {data:callerProfile}=await db.from("profiles").select("username,photo_url").eq("id",payload.callerId).maybeSingle();
       jabzyVoiceIncomingCall={...payload,callerName:callerProfile?.username||payload.callerName||"JABZY user",callerPhoto:callerProfile?.photo_url||null};
-      voiceCallPanel("Incoming voice call","Aapko JABZY par voice call aa rahi hai",[
-        {label:"✓  Accept",color:"linear-gradient(135deg,#19a86b,#087a50)",onClick:()=>acceptVoiceCall()},
-        {label:"✕  Reject",color:"linear-gradient(135deg,#e34b68,#a91f43)",onClick:()=>rejectVoiceCall()}
+      voiceCallPanel("Incoming voice call","Incoming voice call",[
+        {label:"Accept",icon:"✓",onClick:()=>acceptVoiceCall()},
+        {label:"Decline",icon:"×",onClick:()=>rejectVoiceCall()}
       ],jabzyVoiceIncomingCall.callerPhoto,jabzyVoiceIncomingCall.callerName);
       startIncomingCallAlert();
     })
@@ -7544,10 +7583,10 @@ async function startVoiceCall(){
     }
     const call={id:callRow.call_id};
     const channel=db.channel("jabzy-voice-call:"+call.id,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:call.id,peerId:calleeId,channel,pc:null,stream:null,role:"caller",connected:false};
-    voiceCallPanel("Calling…","Waiting for the other user to answer",[
-      {label:"Cancel call",color:"#b83255",onClick:()=>endVoiceCall("ended")}
-    ]);
+    jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,channel,pc:null,stream:null,role:"caller",connected:false};
+    voiceCallPanel("Calling…","Calling…",[
+      {label:"Cancel",icon:"×",onClick:()=>endVoiceCall("ended")}
+    ],profile?.photo_url||null,profile?.username||"JABZY user");
     channel.on("broadcast",{event:"signal"},({payload})=>handleVoiceCallSignal(payload));
     const status=await new Promise(resolve=>{
       const timer=setTimeout(()=>resolve("TIMEOUT"),12000);
@@ -7592,11 +7631,11 @@ async function acceptVoiceCall(){
     const {error}=await db.rpc("set_voice_call_status",{p_call_id:incoming.callId,p_status:"accepted"});
     if(error)throw error;
     const channel=db.channel("jabzy-voice-call:"+incoming.callId,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,channel,pc:null,stream:null,role:"callee",connected:false};
+    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,peerName:incoming.callerName||"JABZY user",peerPhoto:incoming.callerPhoto||null,channel,pc:null,stream:null,role:"callee",connected:false};
     jabzyVoiceIncomingCall=null;
-    voiceCallPanel("Connecting…","Starting secure microphone connection",[
-      {label:"End call",color:"#b83255",onClick:()=>endVoiceCall("ended")}
-    ]);
+    voiceCallPanel("Connecting…","Connecting…",[
+      {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+    ],incoming.callerPhoto,incoming.callerName);
     channel.on("broadcast",{event:"signal"},({payload})=>handleVoiceCallSignal(payload));
     const status=await new Promise(resolve=>{
       const timer=setTimeout(()=>resolve("TIMEOUT"),12000);
@@ -7669,14 +7708,14 @@ async function prepareVoicePeer(makeOffer){
   pc.onconnectionstatechange=()=>{
     if(!jabzyVoiceCall||jabzyVoiceCall.id!==call.id)return;
     if(pc.connectionState==="connected"){
-      call.connected=true;voiceCallPanel("Voice call connected","Aapki call chal rahi hai",[
-        {label:"Mute",color:"#76518c",onClick:toggleVoiceCallMute},
-        {label:"End call",color:"#b83255",onClick:()=>endVoiceCall("ended")}
-      ]);
+      call.connected=true;call.connectedAt=Date.now();voiceCallPanel("Voice call connected","Voice call",[
+        {label:"Mute",icon:"🎙",onClick:toggleVoiceCallMute},
+        {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+      ],call.peerPhoto,call.peerName);
     }else if(["failed","disconnected"].includes(pc.connectionState)){
       voiceCallPanel("Call connection lost","Network check karein",[
-        {label:"End call",color:"#b83255",onClick:()=>endVoiceCall("ended")}
-      ]);
+        {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+      ],call.peerPhoto,call.peerName);
     }
   };
   if(makeOffer){
@@ -7704,10 +7743,10 @@ function toggleVoiceCallMute(){
   if(!jabzyVoiceCall?.stream)return;
   jabzyVoiceMuted=!jabzyVoiceMuted;
   jabzyVoiceCall.stream.getAudioTracks().forEach(track=>track.enabled=!jabzyVoiceMuted);
-  voiceCallPanel("Voice call connected",jabzyVoiceMuted?"Microphone muted":"Aapki call chal rahi hai",[
-    {label:jabzyVoiceMuted?"Unmute":"Mute",color:"#76518c",onClick:toggleVoiceCallMute},
-    {label:"End call",color:"#b83255",onClick:()=>endVoiceCall("ended")}
-  ]);
+  voiceCallPanel("Voice call connected",jabzyVoiceMuted?"Microphone muted":"Voice call",[
+    {label:jabzyVoiceMuted?"Unmute":"Mute",icon:jabzyVoiceMuted?"🎙":"🔇",onClick:toggleVoiceCallMute},
+    {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+  ],jabzyVoiceCall.peerPhoto,jabzyVoiceCall.peerName);
 }
 async function endVoiceCall(status="ended",updateServer=true){
   stopIncomingCallAlert();
