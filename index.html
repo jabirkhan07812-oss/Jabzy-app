@@ -7489,6 +7489,7 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
   const muted=light?"#66777d":"#aebac1";
   panel.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(34px + env(safe-area-inset-top)) 24px calc(34px + env(safe-area-inset-bottom));background:"+bg+";color:"+fg+";overflow:hidden;font-family:Arial,sans-serif;";
   panel.innerHTML="";
+  const videoMode=jabzyVoiceCall?.mediaType==="video";
   const top=document.createElement("div");
   top.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12px;";
   const label=document.createElement("div");
@@ -7512,6 +7513,18 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
   const duration=document.createElement("div");
   duration.style.cssText="font-size:13px;color:"+muted+";margin-top:8px;font-variant-numeric:tabular-nums;";
   top.append(label,avatar,name,state,duration);
+  if(videoMode){
+    avatar.style.display="none";
+    const stage=document.createElement("div");
+    stage.style.cssText="position:absolute;inset:0;z-index:1;background:#080d10;overflow:hidden;";
+    const remoteVideo=document.createElement("video");remoteVideo.id="jabzyVideoRemote";remoteVideo.autoplay=true;remoteVideo.playsInline=true;remoteVideo.style.cssText="width:100%;height:100%;object-fit:cover;";
+    if(jabzyVoiceCall.remoteStream)remoteVideo.srcObject=jabzyVoiceCall.remoteStream;
+    const localVideo=document.createElement("video");localVideo.id="jabzyVideoLocal";localVideo.autoplay=true;localVideo.playsInline=true;localVideo.muted=true;localVideo.style.cssText="position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));width:104px;height:148px;object-fit:cover;border-radius:14px;border:2px solid #fff;background:#263238;";
+    if(jabzyVoiceCall.stream)localVideo.srcObject=jabzyVoiceCall.stream;
+    stage.append(remoteVideo,localVideo);panel.appendChild(stage);
+    top.style.position="relative";top.style.zIndex="2";top.style.paddingTop="4px";
+    name.style.textShadow="0 2px 8px #000";state.style.color="#fff";state.style.textShadow="0 2px 8px #000";
+  }
   const controls=document.createElement("div");
   controls.style.cssText="width:100%;max-width:360px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:28px;";
   buttons.forEach(item=>{
@@ -7530,6 +7543,7 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
     caption.style.cssText="font-size:12px;color:"+muted+";font-weight:600;text-align:center;white-space:nowrap;";
     wrap.append(b,caption);controls.appendChild(wrap);
   });
+  top.style.zIndex="2";controls.style.position="relative";controls.style.zIndex="3";
   panel.append(top,controls);
   if(jabzyVoiceCall?.connectedAt){
     const update=()=>{
@@ -7684,7 +7698,12 @@ async function prepareVoicePeer(makeOffer){
     iceCandidatePoolSize:4
   });
   call.pc=pc;
-  call.stream.getAudioTracks().forEach(track=>{
+  call.stream.getTracks().forEach(track=>{
+    if(track.kind==="video"){
+      track.contentHint="motion";
+      const vs=pc.addTrack(track,call.stream);
+      try{const p=vs.getParameters();p.encodings=p.encodings||[{}];p.encodings[0].maxBitrate=900000;vs.setParameters(p).catch(()=>{});}catch(e){}
+    }else{
     track.contentHint="speech";
     const sender=pc.addTrack(track,call.stream);
     try{
@@ -7695,8 +7714,16 @@ async function prepareVoicePeer(makeOffer){
       params.encodings[0].networkPriority="high";
       sender.setParameters(params).catch(error=>console.warn("Voice audio tuning unavailable:",error));
     }catch(error){console.warn("Voice audio tuning unavailable:",error);}
+    }
   });
   pc.ontrack=event=>{
+    if(event.track.kind==="video"){
+      call.remoteStream=event.streams?.[0]||call.remoteStream||new MediaStream();
+      if(!event.streams?.[0])call.remoteStream.addTrack(event.track);
+      const rv=document.getElementById("jabzyVideoRemote");
+      if(rv){rv.srcObject=call.remoteStream;rv.play().catch(()=>{});}
+      return;
+    }
     let audio=document.getElementById("jabzyVoiceRemoteAudio");
     if(!audio){audio=document.createElement("audio");audio.id="jabzyVoiceRemoteAudio";audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);}
     audio.srcObject=event.streams?.[0]||new MediaStream([event.track]);
@@ -7740,6 +7767,16 @@ async function handleVoiceCallSignal(payload){
 }
 async function startVoiceCall(){return startCall("audio");}
 async function startVideoCall(){return startCall("video");}
+let jabzyVideoCameraOff=false;
+function toggleVideoCallCamera(){
+  const call=jabzyVoiceCall;if(!call?.stream)return;
+  jabzyVideoCameraOff=!jabzyVideoCameraOff;
+  call.stream.getVideoTracks().forEach(track=>track.enabled=!jabzyVideoCameraOff);
+  voiceCallPanel("Video call",jabzyVideoCameraOff?"Camera off":"Video call",[
+    {label:jabzyVideoCameraOff?"Camera on":"Camera off",icon:"▣",onClick:toggleVideoCallCamera},
+    {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+  ],call.peerPhoto,call.peerName);
+}
 let jabzyVoiceMuted=false;
 function toggleVoiceCallMute(){
   if(!jabzyVoiceCall?.stream)return;
@@ -7760,6 +7797,7 @@ async function endVoiceCall(status="ended",updateServer=true){
     try{call.pc?.close();}catch(e){}
     call.stream?.getTracks().forEach(track=>track.stop());
     const audio=document.getElementById("jabzyVoiceRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
+    ["jabzyVideoRemote","jabzyVideoLocal"].forEach(id=>{const v=document.getElementById(id);if(v){v.pause();v.srcObject=null;}});
     if(updateServer)await db.rpc("set_voice_call_status",{p_call_id:call.id,p_status:status});
     try{await db.removeChannel(call.channel);}catch(e){}
   }
