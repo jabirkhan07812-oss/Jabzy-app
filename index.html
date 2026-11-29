@@ -7678,6 +7678,39 @@ async function rejectVoiceCall(){
   jabzyVoiceIncomingCall=null;closeVoiceCallPanel();
   if(incoming)await db.rpc("set_voice_call_status",{p_call_id:incoming.callId,p_status:"rejected"});
 }
+async function adaptJabzyVideoQuality(call){
+  if(!call?.pc||!call.videoSender||call.adaptingVideo)return;
+  call.adaptingVideo=true;
+  try{
+    const stats=await call.pc.getStats();
+    let available=0,loss=0;
+    stats.forEach(report=>{
+      if(report.type==="candidate-pair"&&report.state==="succeeded"&&report.nominated&&report.availableOutgoingBitrate)available=Math.max(available,report.availableOutgoingBitrate);
+      if(report.type==="remote-inbound-rtp"&&report.kind==="video"&&Number.isFinite(report.fractionLost))loss=Math.max(loss,report.fractionLost);
+    });
+    let tier="medium";
+    if((available>0&&available<220000)||loss>0.12)tier="low";
+    else if(available>=650000&&loss<0.04)tier="high";
+    const settings={low:{bitrate:140000,scale:3,frames:12},medium:{bitrate:280000,scale:2,frames:18},high:{bitrate:550000,scale:1.5,frames:24}}[tier];
+    if(call.lastVideoTier!==tier){
+      const params=call.videoSender.getParameters();
+      params.encodings=params.encodings?.length?params.encodings:[{}];
+      params.encodings[0].maxBitrate=settings.bitrate;
+      params.encodings[0].scaleResolutionDownBy=settings.scale;
+      params.encodings[0].maxFramerate=settings.frames;
+      params.degradationPreference="maintain-framerate";
+      await call.videoSender.setParameters(params);
+      call.lastVideoTier=tier;
+      call.networkTier=tier;
+    }
+  }catch(error){console.warn("JABZY adaptive video:",error);}
+  finally{call.adaptingVideo=false;}
+}
+function startJabzyVideoAdaptation(call){
+  if(!call||call.mediaType!=="video"||call.statsTimer)return;
+  adaptJabzyVideoQuality(call);
+  call.statsTimer=setInterval(()=>{if(jabzyVoiceCall?.id===call.id)adaptJabzyVideoQuality(call);else clearInterval(call.statsTimer);},4000);
+}
 async function prepareVoicePeer(makeOffer){
   const call=jabzyVoiceCall;if(!call)return;
   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw new Error("Is device/browser mein voice calling supported nahi hai.");
@@ -7690,7 +7723,7 @@ async function prepareVoicePeer(makeOffer){
       sampleRate:{ideal:48000},
       sampleSize:{ideal:16}
     },
-    video:call.mediaType==="video"?{facingMode:"user",width:{ideal:1280},height:{ideal:720}}:false
+    video:call.mediaType==="video"?{facingMode:"user",width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:20,max:24}}:false
   });
   const pc=new RTCPeerConnection({
     iceServers:[{urls:"stun:stun.l.google.com:19302"}],
@@ -7701,8 +7734,8 @@ async function prepareVoicePeer(makeOffer){
   call.stream.getTracks().forEach(track=>{
     if(track.kind==="video"){
       track.contentHint="motion";
-      const vs=pc.addTrack(track,call.stream);
-      try{const p=vs.getParameters();p.encodings=p.encodings||[{}];p.encodings[0].maxBitrate=900000;vs.setParameters(p).catch(()=>{});}catch(e){}
+      const vs=pc.addTrack(track,call.stream);call.videoSender=vs;
+      try{const p=vs.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=350000;p.encodings[0].scaleResolutionDownBy=2;p.encodings[0].maxFramerate=20;p.degradationPreference="maintain-framerate";vs.setParameters(p).catch(()=>{});}catch(e){}
     }else{
     track.contentHint="speech";
     const sender=pc.addTrack(track,call.stream);
@@ -7746,6 +7779,7 @@ async function prepareVoicePeer(makeOffer){
       ],call.peerPhoto,call.peerName);
     }
   };
+  if(call.mediaType==="video")startJabzyVideoAdaptation(call);
   if(makeOffer){
     const offer=await pc.createOffer();await pc.setLocalDescription(offer);
     await call.channel.send({type:"broadcast",event:"signal",payload:{kind:"description",description:pc.localDescription}});
@@ -7796,6 +7830,7 @@ async function endVoiceCall(status="ended",updateServer=true){
   if(call){
     if(call.ringTimer)clearInterval(call.ringTimer);
     if(call.statusTimer)clearInterval(call.statusTimer);
+    if(call.statsTimer)clearInterval(call.statsTimer);
     try{call.pc?.close();}catch(e){}
     call.stream?.getTracks().forEach(track=>track.stop());
     const audio=document.getElementById("jabzyVoiceRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
