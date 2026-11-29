@@ -1806,6 +1806,26 @@ body.light-theme .jabzy-reel-skeleton-card span:not(.jabzy-reel-skeleton-video),
 body.light-theme .jabzy-reel-skeleton-card span:after,body.light-theme .jabzy-reel-skeleton-actions i:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
 @media(prefers-reduced-motion:reduce){.jabzy-reel-skeleton-card span:after,.jabzy-reel-skeleton-actions i:after{animation:none}}
 </style>
+<style id="jabzy-reel-options-sheet-style">
+.jabzy-reel-options-overlay{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.jabzy-reel-options-panel{width:100%;max-width:620px;padding:0 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;background:#26232b;color:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 35px #0006;transform:translate3d(0,0,0);transition:transform .22s ease;animation:jabzyReelOptionsUp .2s ease-out}
+@keyframes jabzyReelOptionsUp{from{transform:translate3d(0,35px,0);opacity:.7}to{transform:translate3d(0,0,0);opacity:1}}
+.jabzy-reel-options-handle{height:25px;display:flex;justify-content:center;align-items:center;touch-action:pan-y}
+.jabzy-reel-options-handle i{width:42px;height:4px;border-radius:8px;background:#85818a}
+.jabzy-reel-options-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:7px 0 17px;border-bottom:1px solid rgba(255,255,255,.12)}
+.jabzy-reel-options-shortcuts button{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0;padding:0;background:transparent;color:inherit}
+.jabzy-reel-options-shortcuts button span{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;background:#403a46;font-size:22px}
+.jabzy-reel-options-shortcuts button small{font-size:11px;font-weight:700}
+.jabzy-reel-options-list{padding-top:7px}
+.jabzy-reel-options-list button{width:100%;display:flex;align-items:center;gap:14px;margin:0;padding:15px 3px;background:transparent;color:inherit;text-align:left;font-size:14px;font-weight:650;border-radius:0}
+.jabzy-reel-options-list button span{width:24px;text-align:center;font-size:19px}
+.jabzy-reel-options-list button.is-report{color:#ff5268}
+.jabzy-reel-options-list button:disabled{opacity:.55}
+body.light-theme .jabzy-reel-options-panel{background:#fff;color:#30213b}
+body.light-theme .jabzy-reel-options-shortcuts{border-color:#eee6f2}
+body.light-theme .jabzy-reel-options-shortcuts button span{background:#f0eaf4}
+body.light-theme .jabzy-reel-options-handle i{background:#c7bdce}
+</style>
 </head>
 <body>
   
@@ -15058,7 +15078,7 @@ async function loadJabzyReels(force=false){
       let savedIds=[];try{savedIds=JSON.parse(localStorage.getItem(savedKey)||"[]");if(!Array.isArray(savedIds))savedIds=[];}catch(_){savedIds=[];}
       const save=makeAction("save","Save",()=>{let ids=[];try{ids=JSON.parse(localStorage.getItem(savedKey)||"[]");if(!Array.isArray(ids))ids=[];}catch(_){ids=[];}const isSaved=ids.includes(String(reel.id));ids=isSaved?ids.filter(x=>x!==String(reel.id)):[...ids,String(reel.id)];try{localStorage.setItem(savedKey,JSON.stringify(ids));}catch(e){appStatus("Save storage unavailable on this device.");return;}save.classList.toggle("saved",!isSaved);save.querySelector("small").textContent=!isSaved?"Saved":"Save";});
       if(savedIds.includes(String(reel.id))){save.classList.add("saved");save.querySelector("small").textContent="Saved";}
-      const more=makeAction("more","More",()=>{const choice=prompt("Reel options: type report to report this Reel, or cancel to close.","");if(choice&&choice.trim().toLowerCase()==="report")appStatus("Report feature is not connected yet.");});
+      const more=makeAction("more","More",()=>openJabzyReelOptions(reel,save,video));
       actions.append(like,comment,share,save,more);
       const playback=document.createElement("div");playback.className="jabzy-reel-playback-controls";
       playback.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;";
@@ -15263,6 +15283,37 @@ async function jabzyLoadReelShareFriends(){
     if(friendError)throw friendError;
     jabzyReelShareState.friends=friends||[];jabzyRenderReelShareFriends();
   }catch(error){grid.innerHTML="";const fail=document.createElement("div");fail.className="jabzy-reel-share-empty";fail.textContent="Friends load nahi ho paaye: "+(error.message||"Try again");grid.appendChild(fail);}
+}
+function jabzyReelMenuToast(message){
+  let toast=document.getElementById("jabzyReelMenuToast");
+  if(!toast){toast=document.createElement("div");toast.id="jabzyReelMenuToast";toast.style.cssText="position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:2147483647;max-width:88%;padding:10px 16px;border-radius:24px;background:#292330;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 22px #0007;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s";document.body.appendChild(toast);}
+  toast.textContent=message;toast.style.opacity="1";toast.style.transform="translate(-50%,0)";
+  clearTimeout(window.jabzyReelMenuToastTimer);window.jabzyReelMenuToastTimer=setTimeout(()=>{toast.style.opacity="0";toast.style.transform="translate(-50%,12px)";},1900);
+}
+function closeJabzyReelOptions(){
+  const overlay=document.getElementById("jabzyReelOptionsSheet");if(!overlay)return;
+  overlay.classList.add("is-closing");const panel=overlay.querySelector(".jabzy-reel-options-panel");if(panel)panel.style.transform="translate3d(0,100%,0)";
+  setTimeout(()=>overlay.remove(),220);
+}
+function openJabzyReelOptions(reel,saveButton,video){
+  closeJabzyReelOptions();
+  const overlay=document.createElement("div");overlay.id="jabzyReelOptionsSheet";overlay.className="jabzy-reel-options-overlay";
+  overlay.innerHTML='<section class="jabzy-reel-options-panel" role="dialog" aria-modal="true" aria-label="Reel options"><div class="jabzy-reel-options-handle"><i></i></div><div class="jabzy-reel-options-shortcuts"><button type="button" data-option="save"><span>▣</span><small>Save</small></button><button type="button" data-option="copy"><span>⧉</span><small>Copy Link</small></button><button type="button" data-option="share"><span>↗</span><small>Share</small></button></div><div class="jabzy-reel-options-list"><button type="button" data-option="interest"><span>◉</span>Not Interested</button><button type="button" data-option="download"><span>↓</span>Download</button><button type="button" data-option="report" class="is-report"><span>⚑</span>Report</button></div></section>';
+  document.body.appendChild(overlay);
+  const panel=overlay.querySelector(".jabzy-reel-options-panel");
+  overlay.addEventListener("click",e=>{if(e.target===overlay)closeJabzyReelOptions();});
+  let startY=null,deltaY=0;const handle=overlay.querySelector(".jabzy-reel-options-handle");
+  handle.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;deltaY=0;panel.style.transition="none";},{passive:true});
+  handle.addEventListener("touchmove",e=>{if(startY===null)return;deltaY=Math.max(0,e.touches[0].clientY-startY);panel.style.transform="translate3d(0,"+deltaY+"px,0)";},{passive:true});
+  const finish=()=>{if(startY===null)return;panel.style.transition="transform .22s ease";if(deltaY>65)closeJabzyReelOptions();else panel.style.transform="translate3d(0,0,0)";startY=null;deltaY=0;};
+  handle.addEventListener("touchend",finish,{passive:true});handle.addEventListener("touchcancel",finish,{passive:true});
+  const esc=e=>{if(e.key==="Escape"){closeJabzyReelOptions();document.removeEventListener("keydown",esc);}};document.addEventListener("keydown",esc);
+  overlay.querySelector('[data-option="save"]').onclick=()=>{let ids=[];const key="jabzy_saved_reels_"+(me?.id||"guest");try{ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];}catch(_){ids=[];}const saved=ids.includes(String(reel.id));ids=saved?ids.filter(x=>x!==String(reel.id)):[...ids,String(reel.id)];try{localStorage.setItem(key,JSON.stringify(ids));}catch(_){closeJabzyReelOptions();jabzyReelMenuToast("Save nahi ho paya");return;}if(saveButton){saveButton.classList.toggle("saved",!saved);const label=saveButton.querySelector("small");if(label)label.textContent=saved?"Save":"Saved";}closeJabzyReelOptions();jabzyReelMenuToast(saved?"Removed from Saved":"Reel Saved ✓");};
+  overlay.querySelector('[data-option="copy"]').onclick=async()=>{const url=location.origin+location.pathname+"#reel="+encodeURIComponent(reel.id);try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else{const field=document.createElement("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}closeJabzyReelOptions();jabzyReelMenuToast("Link Copied ✓");}catch(_){closeJabzyReelOptions();jabzyReelMenuToast("Link copy nahi ho paya");}};
+  overlay.querySelector('[data-option="share"]').onclick=()=>{closeJabzyReelOptions();shareJabzyReel(reel);};
+  overlay.querySelector('[data-option="interest"]').onclick=()=>{try{const key="jabzy_not_interested_reels_"+(me?.id||"guest");let ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];if(!ids.includes(String(reel.id)))localStorage.setItem(key,JSON.stringify([...ids,String(reel.id)]));}catch(_){}if(video){video.pause();const slide=video.closest(".jabzy-reel-slide");if(slide)slide.style.display="none";}closeJabzyReelOptions();jabzyReelMenuToast("We'll show you fewer Reels like this");};
+  overlay.querySelector('[data-option="download"]').onclick=async()=>{closeJabzyReelOptions();try{const response=await fetch(reel.media_url);if(!response.ok)throw new Error("Download unavailable");const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="JABZY-Reel-"+reel.id+".mp4";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);jabzyReelMenuToast("Download started");}catch(_){jabzyReelMenuToast("Download nahi ho paya");}};
+  overlay.querySelector('[data-option="report"]').onclick=async()=>{if(!me){closeJabzyReelOptions();jabzyReelMenuToast("Please login first");return;}const button=overlay.querySelector('[data-option="report"]');button.disabled=true;try{const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:reel.user_id,reason:"Reel reported"});if(error)throw error;closeJabzyReelOptions();jabzyReelMenuToast("Reel Reported ✓");}catch(error){button.disabled=false;jabzyReelMenuToast("Report nahi ho payi: "+(error.message||"Try again"));}};
 }
 async function jabzyCopyReelLink(){
   const reel=jabzyReelShareState.reel;if(!reel)return;const url=jabzyReelShareUrl(reel);
