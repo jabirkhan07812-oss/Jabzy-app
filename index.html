@@ -7327,9 +7327,8 @@ function searchInChat(){
   const next=document.createElement("button");next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
   const status=document.createElement("span");status.className="jabzy-chat-inline-status";
   inputWrap.append(searchIcon,input,counter,prev,next,status);
-  titleWrap.appendChild(inputWrap);
+  titleWrap.insertBefore(inputWrap,info.nextSibling);
   const original={title:title.style.display,info:info.style.display,online:online.style.display,typing:typing.style.display};
-  info.style.display="none";online.style.display="none";typing.style.display="none";
   const close=document.createElement("button");
   close.type="button";close.className="jabzy-chat-inline-close";close.textContent="×";close.setAttribute("aria-label","Close message search");
   close.onclick=closeChatSearch;
