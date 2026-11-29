@@ -4576,10 +4576,15 @@ function renderJabzyTextBackgroundOptions(){
  JABZY_TEXT_POST_STYLES.forEach(style=>{const tile=document.createElement("button");tile.type="button";tile.style.cssText="height:76px;margin:0;padding:5px;border:2px solid "+(jabzySelectedTextPostStyle===style.id?"#35bfff":"#ffffff35")+";border-radius:13px;background:"+style.bg+";color:white;font-size:11px;font-weight:800;display:flex;align-items:end;justify-content:center;position:relative;";tile.textContent=style.label;if(jabzySelectedTextPostStyle===style.id){const mark=document.createElement("span");mark.textContent="✓";mark.style.cssText="position:absolute;top:5px;right:7px;width:21px;height:21px;border-radius:50%;background:#fff;color:#171126;display:grid;place-items:center;";tile.appendChild(mark);}tile.onclick=()=>{jabzySelectedTextPostStyle=style.id;renderJabzyTextBackgroundOptions();updateJabzyTextPostPreview();};box.appendChild(tile);});
 }
 function updateJabzyTextPostPreview(){
- const preview=document.getElementById("jabzyTextPostPreview"),field=document.getElementById("homePostText");if(!preview||!field)return;
- const text=field.value.trim(),style=JABZY_TEXT_POST_STYLES.find(item=>item.id===jabzySelectedTextPostStyle);
- preview.style.display=style&&style.id!=="none"&&text?"flex":"none";
- if(style&&style.id!=="none"&&text){preview.style.background=style.bg;preview.style.color=["sky","mint"].includes(style.id)?"#21152f":"#fff";preview.textContent=text;}
+ const preview=document.getElementById("jabzyTextPostPreview"),field=document.getElementById("homePostText");if(!field)return;
+ const style=JABZY_TEXT_POST_STYLES.find(item=>item.id===jabzySelectedTextPostStyle),active=!!style&&style.id!=="none";
+ if(preview)preview.style.display="none";
+ if(active){
+  field.style.height="180px";field.style.minHeight="180px";field.style.padding="24px 18px";field.style.borderRadius="16px";field.style.background=style.bg;field.style.color=["sky","mint"].includes(style.id)?"#21152f":"#fff";field.style.textAlign="center";field.style.fontSize="25px";field.style.fontWeight="800";field.style.lineHeight="1.3";field.style.display="flex";field.style.alignContent="center";field.style.boxSizing="border-box";field.style.whiteSpace="pre-wrap";field.style.overflowY="auto";
+ }else{
+  field.style.height="34px";field.style.minHeight="30px";field.style.padding="0";field.style.borderRadius="0";field.style.background="none";field.style.color="#fff";field.style.textAlign="left";field.style.fontSize="19px";field.style.fontWeight="400";field.style.lineHeight="1.5";field.style.display="block";field.style.alignContent="initial";field.style.boxSizing="border-box";field.style.whiteSpace="pre-wrap";field.style.overflowY="hidden";
+  autoResizeHomePostCaption(field);
+ }
 }
 function ensureJabzyPostCaptionStep(){
   let step=document.getElementById("jabzyPostCaptionStep");
