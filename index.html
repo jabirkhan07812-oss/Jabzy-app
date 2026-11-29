@@ -4619,6 +4619,18 @@ function ensureJabzyPostCaptionStep(){
   document.getElementById("jabzyPostPublishButton").onclick=publishJabzyEditedPost;
   return step;
 }
+function closeJabzyPostCaptionAndReturnHome(){
+  const caption=document.getElementById("jabzyPostCaptionStep");if(caption)caption.style.display="none";
+  const storyModal=document.getElementById("storyUploadModal");if(storyModal)storyModal.style.display="none";
+  const homeModal=document.getElementById("homePostModal");if(homeModal)homeModal.style.display="none";
+  const video=document.getElementById("storyPreviewVideo");if(video){try{video.pause();}catch(error){}}
+  document.body.style.overflow="";
+  jabzyStoryEditorMode="story";jabzyPendingPostEditedFile=null;
+  const publishButton=document.getElementById("jabzyPostPublishButton");if(publishButton){publishButton.disabled=false;publishButton.textContent="Publish Post ➤";}
+  const status=document.getElementById("jabzyPostCaptionStatus");if(status)status.textContent="";
+  const nav=document.querySelector(".bottom-nav");if(nav)nav.style.display="flex";
+  return true;
+}
 function openJabzyPostCaptionStep(file){
   const step=ensureJabzyPostCaptionStep(),holder=document.getElementById("jabzyPostCaptionMedia");
   holder.replaceChildren();
@@ -4633,7 +4645,7 @@ function openJabzyPostCaptionStep(file){
   const publishButton=document.getElementById("jabzyPostPublishButton");if(publishButton){publishButton.disabled=false;publishButton.textContent="Publish Post ➤";}
   const captionStatus=document.getElementById("jabzyPostCaptionStatus");if(captionStatus)captionStatus.textContent="";
   const backButton=document.getElementById("jabzyPostCaptionBack");
-  if(backButton)backButton.onclick=(event)=>{event.preventDefault();event.stopPropagation();const caption=document.getElementById("jabzyPostCaptionStep");if(caption)caption.style.display="none";const storyModal=document.getElementById("storyUploadModal");if(storyModal)storyModal.style.display="none";const homeModal=document.getElementById("homePostModal");if(homeModal)homeModal.style.display="none";document.body.style.overflow="";jabzyStoryEditorMode="story";jabzyPendingPostEditedFile=null;const video=document.getElementById("storyPreviewVideo");if(video)video.pause();const publishButton=document.getElementById("jabzyPostPublishButton");if(publishButton){publishButton.disabled=false;publishButton.textContent="Publish Post ➤";}};
+  if(backButton)backButton.onclick=(event)=>{event.preventDefault();event.stopPropagation();closeJabzyPostCaptionAndReturnHome();};
   const modal=document.getElementById("storyUploadModal");
   modal.style.display="block";
   document.getElementById("storyEditorStage").style.display="none";
@@ -13459,6 +13471,7 @@ function handleJabzyAndroidBack(){
   if(visible("jabzySearchScreen")){ jabzyBackPressAt=0; closeJabzySearch(); return true; }
   if(visible("dailyRewardsScreen")){ jabzyBackPressAt=0; closeDailyRewards(); return true; }
   if(visible("storyViewerModal")){ jabzyBackPressAt=0; closeJabzyStory(); return true; }
+  if(visible("jabzyPostCaptionStep")){jabzyBackPressAt=0;return closeJabzyPostCaptionAndReturnHome();}
   if(visible("storyUploadModal")){ jabzyBackPressAt=0; closeStoryUpload(); return true; }
   if(visible("chatPhotoPreview")){ jabzyBackPressAt=0; cancelChatPhotoPreview(); return true; }
   if(visible("followListModal")){ jabzyBackPressAt=0; closeFollowList(); return true; }
