@@ -4829,7 +4829,7 @@ async function loadHomePosts(){
     if(me){
       const menuWrap=document.createElement("div");menuWrap.style.cssText="position:relative;margin-left:auto;flex:0 0 auto;";
       const menuButton=document.createElement("button");menuButton.type="button";menuButton.textContent="⋮";menuButton.setAttribute("aria-label","Post options");menuButton.title="Post options";menuButton.style.cssText="width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:25px;line-height:1;cursor:pointer;";
-      const menu=document.createElement("div");const menuLight=document.body.classList.contains("light-theme");menu.style.cssText="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:190px;max-height:72vh;overflow-y:auto;padding:6px;border:1px solid "+(menuLight?"#e4d8ec":"#624477")+";border-radius:14px;background:"+(menuLight?"#ffffff":"#21152f")+";color:"+(menuLight?"#30213b":"#f5eaff")+";box-shadow:0 8px 24px #0007;";
+      const menu=document.createElement("div");const menuLight=document.body.classList.contains("light-theme");menu.style.cssText="display:none;position:fixed;inset:0;z-index:100500;align-items:flex-end;justify-content:center;padding:0;background:rgba(5,3,10,.62);backdrop-filter:blur(5px);";const menuSheet=document.createElement("div");menuSheet.style.cssText="width:100%;max-width:560px;max-height:84dvh;overflow-y:auto;box-sizing:border-box;padding:9px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border:1px solid "+(menuLight?"#e6ddec":"#4b3a58")+";background:"+(menuLight?"#fbf9fd":"#211e27")+";color:"+(menuLight?"#30213b":"#f5efff")+";box-shadow:0 -12px 40px #0006;transform:translateY(0);";const menuHandle=document.createElement("div");menuHandle.style.cssText="width:42px;height:4px;border-radius:9px;background:#92909a;margin:0 auto 13px;";const menuHeading=document.createElement("div");menuHeading.textContent="Post options";menuHeading.style.cssText="font-size:15px;font-weight:800;text-align:center;margin:0 0 13px;";menuSheet.append(menuHandle,menuHeading);const menuCard=(heading)=>{const wrap=document.createElement("section");wrap.style.cssText="padding:7px;margin:0 0 10px;border:1px solid "+(menuLight?"#eee8f3":"#403747")+";border-radius:17px;background:"+(menuLight?"#ffffff":"#292630")+";";if(heading){const h=document.createElement("div");h.textContent=heading;h.style.cssText="padding:4px 9px 7px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;opacity:.55;";wrap.appendChild(h);}menuSheet.appendChild(wrap);return wrap;};const saveCard=menuCard("");const editCard=menuCard("");const shareCard=menuCard("");const otherCard=menuCard("");
       const makeMenuItem=(label,color)=>{const item=document.createElement("button");item.type="button";item.textContent=label;item.style.cssText="display:block;width:100%;margin:0;padding:10px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:"+color+";font-size:13px;";item.onmouseenter=()=>item.style.background="#382447";item.onmouseleave=()=>item.style.background="transparent";return item;};
       const editPostButton=makeMenuItem("✏️  Edit Post","inherit");
       editPostButton.onclick=()=>{
@@ -4896,14 +4896,14 @@ async function loadHomePosts(){
       const isPostOwner=post.user_id===me.id;
       editPostButton.hidden=!isPostOwner;
       deletePostButton.hidden=!isPostOwner;
-      menu.append(editPostButton,copyCaptionButton,deletePostButton);
+      editCard.append(editPostButton,copyCaptionButton);shareCard.append(deletePostButton);
       const addMenuAction=(label,color,handler)=>{
         const item=makeMenuItem(label,color||"inherit");
         item.style.borderRadius="10px";item.style.padding="11px 12px";item.style.margin="2px 0";
         item.onmouseenter=()=>item.style.background=document.body.classList.contains("light-theme")?"#f1e8f8":"#382447";
         item.onmouseleave=()=>item.style.background="transparent";
         item.onclick=async()=>{menu.style.display="none";await handler();};
-        menu.appendChild(item);return item;
+        const target=label.includes("Save Post")||label.includes("Remove from Saved")?saveCard:(label.includes("Share Post")||label.includes("Copy Post Link")||label.includes("Report Post")?shareCard:(label.includes("Hide Post")||label.includes("Interested")||label.includes("Mute User")?otherCard:editCard));target.appendChild(item);return item;
       };
       const copyPostLink=async()=>{
         const link=window.location.origin+window.location.pathname+"#post-"+post.id;
@@ -4923,7 +4923,8 @@ async function loadHomePosts(){
           appStatus("Post Insights · Likes: "+(likesResult.count||0)+" · Comments: "+(commentsResult.count||0));
         });
       }else{
-        addMenuAction("🙈  Hide Post",null,()=>{
+        addMenuAction("◉  Interested",null,()=>{const key="jabzy_interested_posts_"+me.id;const ids=new Set(JSON.parse(localStorage.getItem(key)||"[]"));ids.add(String(post.id));localStorage.setItem(key,JSON.stringify([...ids]));const ignoredKey="jabzy_not_interested_posts_"+me.id;const ignored=new Set(JSON.parse(localStorage.getItem(ignoredKey)||"[]"));ignored.delete(String(post.id));localStorage.setItem(ignoredKey,JSON.stringify([...ignored]));appStatus("Post ko Interested mark kar diya.");});
+        addMenuAction("◉  Hide Post",null,()=>{
           const key="jabzy_hidden_posts_"+me.id;const ids=new Set(JSON.parse(localStorage.getItem(key)||"[]"));ids.add(String(post.id));localStorage.setItem(key,JSON.stringify([...ids]));card.remove();appStatus("Post aapki feed se hide kar di gayi.");
         });
         addMenuAction("💜  Not Interested",null,()=>{
@@ -4960,9 +4961,9 @@ async function loadHomePosts(){
           buttons.append(cancel,submit);panel.append(title,subtitle,choices,details,buttons);overlay.appendChild(panel);document.body.appendChild(overlay);
         });
       }
-      menuButton.onclick=event=>{event.stopPropagation();menu.style.display=menu.style.display==="none"?"block":"none";};
+      menu.appendChild(menuSheet);menu.addEventListener("click",event=>{if(event.target===menu)menu.style.display="none";});let menuTouchStart=0;menuHandle.addEventListener("touchstart",event=>{menuTouchStart=event.touches[0].clientY;},{passive:true});menuHandle.addEventListener("touchend",event=>{if(event.changedTouches[0].clientY-menuTouchStart>55)menu.style.display="none";},{passive:true});menuButton.onclick=event=>{event.stopPropagation();menu.style.display=menu.style.display==="none"?"flex":"none";};
       document.addEventListener("click",event=>{if(!menuWrap.contains(event.target))menu.style.display="none";},{once:false});
-      menuWrap.append(menuButton,menu);header.appendChild(menuWrap);
+      menuWrap.append(menuButton);header.appendChild(menuWrap);document.body.appendChild(menu);
     }
     card.appendChild(actions);
 
