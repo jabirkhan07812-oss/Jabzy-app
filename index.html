@@ -4682,7 +4682,7 @@ function showJabzyFeedUploadLine(message){
   let line=document.getElementById("jabzyFeedUploadLine");
   const feed=document.getElementById("homeFeed");
   if(!line){line=document.createElement("div");line.id="jabzyFeedUploadLine";line.style.cssText="display:none;position:relative;margin:0 0 7px;padding:7px 10px 8px;background:rgba(125,75,160,.10);border-radius:9px;overflow:hidden;color:var(--text-color,#eee);font-size:11px;line-height:1.2;";if(feed&&feed.parentNode)feed.parentNode.insertBefore(line,feed);}
-  line.innerHTML='<div style="display:flex;align-items:center;gap:7px;"><span style="width:6px;height:6px;border-radius:50%;background:#b86cff;flex:0 0 6px;"></span><span id="jabzyFeedUploadLabel"></span><span style="margin-left:auto;opacity:.7;">Please wait</span></div><div style="height:2px;background:rgba(180,130,220,.18);border-radius:5px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:38%;border-radius:5px;background:linear-gradient(90deg,#ff55a8,#a76bff);animation:jabzyFeedUploadMove 1.1s ease-in-out infinite alternate;"></div></div>';
+  line.innerHTML='<div style="display:flex;align-items:center;gap:7px;"><span style="width:6px;height:6px;border-radius:50%;background:#b86cff;flex:0 0 6px;"></span><span id="jabzyFeedUploadLabel" style="font-weight:700;"></span><span id="jabzyFeedUploadState" style="margin-left:auto;opacity:.72;">In progress</span></div><div style="height:3px;background:rgba(180,130,220,.18);border-radius:5px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:38%;border-radius:5px;background:linear-gradient(90deg,#ff55a8,#a76bff);animation:jabzyFeedUploadMove 1.1s ease-in-out infinite alternate;"></div></div>';
   let style=document.getElementById("jabzyFeedUploadStyle");
   if(!style){style=document.createElement("style");style.id="jabzyFeedUploadStyle";style.textContent="@keyframes jabzyFeedUploadMove{from{transform:translateX(-5%)}to{transform:translateX(170%)}}";document.head.appendChild(style);}
   const label=document.getElementById("jabzyFeedUploadLabel");if(label)label.textContent=message||"Your post is uploading…";
@@ -4707,6 +4707,7 @@ async function publishJabzyEditedPost(){
       uploadedPath=me.id+"/"+Date.now()+"_post."+ext;
       const {error:uploadError}=await db.storage.from("posts").upload(uploadedPath,file,{contentType:file.type,upsert:false});
       if(uploadError)throw uploadError;
+      showJabzyFeedUploadLine("Media uploaded. Publishing your post…");
       const {data:publicData}=db.storage.from("posts").getPublicUrl(uploadedPath);mediaUrl=publicData.publicUrl;
       mediaType=file.type.startsWith("video/")?"video":"image";
     }
