@@ -5437,6 +5437,14 @@ async function setupJabzyGlobalDataRealtime(){
       case "community_group_invites":
         if(jabzyElementVisible("communityGroupsSection"))scheduleJabzyRealtimeRefresh("group-invites",()=>loadCommunityGroups(),350);
         break;
+      case "room_invites":
+        if(payload.new?.invited_user_id===me?.id || payload.new?.invited_by===me?.id){
+          if(selected && document.getElementById("chatWindow")?.style.display!=="none"){
+            scheduleJabzyRealtimeRefresh("room-chat-invites",()=>loadMessages(),250);
+          }
+          scheduleJabzyRealtimeRefresh("room-chat-list",()=>loadChatList(),350);
+        }
+        break;
       case "community_groups":
       case "community_group_members":
         if(jabzyElementVisible("communityGroupsSection"))scheduleJabzyRealtimeRefresh("groups-list",()=>loadCommunityGroups(),350);
@@ -5476,6 +5484,8 @@ async function setupJabzyGlobalDataRealtime(){
     }
   });
   ["banned_users","coin_transactions","daily_reward_claims","jabzy_ads","reel_views","reports","saved_posts","user_warnings","creator_applications","creators"].forEach(table=>listen(table));
+  listen("room_invites");
+
   ["user_coins","user_settings","user_interests","user_chat_clears","user_chat_clears_per_chat","user_private"].forEach(table=>channel.on("postgres_changes",{event:"*",schema:"public",table,filter:"user_id=eq."+me.id},payload=>{
     const isAdmin=me?.email==="jabirkhanmewati01@gmail.com";
     switch(table){
@@ -8629,37 +8639,58 @@ if(roomInviteError){
 
     if(incremental && existingInviteIds.has(String(invite.room_id))) return;
 
+    const isOutgoing=invite.invited_by===me.id;
     const card=document.createElement("div");
     card.dataset.createdAt = invite.created_at;
     card.dataset.inviteId = String(invite.room_id);
     card.style.cssText=
-      "background:#241632;padding:14px;margin:12px;border-radius:12px;text-align:center;";
+      "display:flex;flex-direction:column;gap:6px;width:fit-content;max-width:76%;" +
+      "padding:11px 13px;margin:8px 0 8px "+(isOutgoing?"auto":"0")+
+      ";border-radius:"+(isOutgoing?"16px 5px 16px 16px":"5px 16px 16px 16px")+
+      ";box-sizing:border-box;text-align:left;"+
+      (isOutgoing
+        ?"background:linear-gradient(135deg,#9850c5,#7041a6);color:#fff;border:1px solid #b98bdd55;"
+        :(document.body.classList.contains("light-theme")
+          ?"background:#f1eaf7;color:#30213b;border:1px solid #e2d5eb;"
+          :"background:#30263d;color:#fff;border:1px solid #59466b;"));
 
     const title=document.createElement("b");
-    title.textContent="🎮 Room Invitation";
+    title.textContent="🎵 Room Invitation";
+    title.style.cssText="font-size:13px;font-weight:800;";
 
-    const message=document.createElement("p");
-    message.textContent="आपके दोस्त ने आपको एक Room में बुलाया है।";
+    const message=document.createElement("span");
+    message.textContent=isOutgoing?"You invited your friend to join":"Your friend invited you to join";
+    message.style.cssText="font-size:11px;opacity:.86;";
 
-    const roomName=document.createElement("p");
-    roomName.textContent="🎮 "+invite.room_name;
+    const roomName=document.createElement("strong");
+    roomName.textContent="🎧 "+invite.room_name;
+    roomName.style.cssText="font-size:14px;overflow-wrap:anywhere;";
 
-    const info=document.createElement("p");
-    info.textContent=invite.category+" · Room";
+    const info=document.createElement("span");
+    info.textContent=(invite.category||"Music")+" · JABZY Room";
+    info.style.cssText="font-size:11px;opacity:.82;";
 
-    card.append(title,message,roomName,info);
+    const footer=document.createElement("div");
+    footer.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;";
+    const time=document.createElement("small");
+    time.textContent=new Date(invite.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    time.style.cssText="font-size:10px;opacity:.72;";
+    footer.appendChild(time);
 
     if(invite.invited_user_id===me.id){
       const joinBtn=document.createElement("button");
-      joinBtn.textContent="Join";
+      joinBtn.textContent="Join Room";
+      joinBtn.style.cssText="width:auto;min-width:76px;margin:0;padding:6px 12px;border:0;border-radius:16px;background:#8d4bc1;color:#fff;font-size:11px;font-weight:800;";
       joinBtn.onclick=()=>acceptPrivateRoomInvite(invite.room_id);
-      card.appendChild(joinBtn);
+      footer.appendChild(joinBtn);
     } else {
-      const sent=document.createElement("p");
-      sent.textContent="Invitation sent";
-      card.appendChild(sent);
+      const sent=document.createElement("small");
+      sent.textContent="Sent ✓";
+      sent.style.cssText="font-size:10px;font-weight:700;opacity:.85;";
+      footer.appendChild(sent);
     }
 
+    card.append(title,message,roomName,info,footer);
     fragment.appendChild(card);
   });
 }
@@ -11093,8 +11124,12 @@ async function openRoomInvitePicker(){
         return;
       }
 
-      btn.textContent = "Sent";
+      btn.textContent = "Sent ✓";
       btn.disabled = true;
+      if(selected===friend.id && document.getElementById("chatWindow")?.style.display!=="none"){
+        await loadMessages(true);
+      }
+      loadChatList();
     };
 
     row.append(name, btn);
