@@ -8672,21 +8672,57 @@ if(roomInviteError){
   (callHistory||[]).forEach(call=>{
     if(incremental&&Array.from(box.children).some(x=>x.dataset.callId===String(call.id)))return;
     if(clearData?.cleared_at&&new Date(call.created_at)<=new Date(clearData.cleared_at))return;
-    const card=document.createElement("div");
-    card.dataset.callId=String(call.id);card.dataset.createdAt=call.created_at;
-    card.style.cssText="align-self:center;max-width:88%;margin:9px auto;padding:9px 14px;border-radius:14px;background:#30243c;color:#fff;border:1px solid #6d4b82;text-align:center;font-size:12px;line-height:1.5;";
-    if(document.body.classList.contains("light-theme"))card.style.cssText+="background:#f5edf9;color:#35233f;border-color:#e2d3eb;";
     const outgoing=call.caller_id===me.id;
     const missed=call.status==="missed"||call.status==="rejected";
-    const connected=!!call.connected_at||(call.status==="ended"&&Number(call.duration_seconds)>0);
-    const title=document.createElement("div");title.style.fontWeight="800";
-    title.textContent=missed?(outgoing?"↗ No answer · Missed call":"↙ Missed voice call"):(connected?(outgoing?"↗ Outgoing voice call":"↙ Incoming voice call"):(outgoing?"↗ Outgoing call":"↙ Incoming call"));
+    const connected=!!call.connected_at||Number(call.duration_seconds)>0;
+    const cancelled=outgoing&&call.status==="ended"&&!connected;
+    const card=document.createElement("div");
+    card.dataset.callId=String(call.id);
+    card.dataset.createdAt=call.created_at;
+    card.setAttribute("role","button");
+    card.setAttribute("tabindex","0");
+    card.setAttribute("aria-label","Voice call. Tap to call back.");
+    const isLight=document.body.classList.contains("light-theme");
+    const bubbleBg=outgoing?"#58318b":(isLight?"#f0edf3":"#302b37");
+    const bubbleText=outgoing?"#ffffff":(isLight?"#30243a":"#f5f0f8");
+    const mutedText=outgoing?"#e4d5f1":(isLight?"#776d80":"#bdb4c7");
+    const statusColor=missed?(outgoing?"#ff8b94":"#e04455"):(connected?"#37c77b":mutedText);
+    const iconBg=missed?"#a92d3d":"#24734e";
+    card.style.cssText="align-self:"+(outgoing?"flex-end":"flex-start")+";width:70%;max-width:70%;min-width:190px;box-sizing:border-box;margin:7px 0;padding:10px 11px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
+    const top=document.createElement("div");
+    top.style.cssText="display:flex;align-items:center;gap:10px;";
+    const icon=document.createElement("div");
+    icon.textContent="☎";
+    icon.style.cssText="width:36px;height:36px;min-width:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:"+iconBg+";color:#fff;font-size:19px;";
+    const info=document.createElement("div");
+    info.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;";
+    const title=document.createElement("div");
+    title.textContent="Voice call";
+    title.style.cssText="font-size:14px;font-weight:750;color:"+bubbleText+";";
     const detail=document.createElement("div");
     const seconds=Math.max(0,Number(call.duration_seconds)||0);
-    const duration=seconds?Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"):"";
-    const when=new Date(call.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
-    detail.textContent=[when,duration].filter(Boolean).join(" · ");
-    card.append(title,detail);fragment.appendChild(card);
+    const duration=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    detail.textContent=connected?duration:(missed?(outgoing?"No answer":"Missed voice call"):(cancelled?"Cancelled":(outgoing?"Calling…":"Incoming call")));
+    detail.style.cssText="font-size:12px;font-weight:"+(missed?"650":"450")+";color:"+(missed?"#ff6675":mutedText)+";";
+    info.append(title,detail);
+    top.append(icon,info);
+    const footer=document.createElement("div");
+    footer.style.cssText="display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:5px;";
+    const when=new Date(call.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
+    const time=document.createElement("span");
+    time.textContent=when;
+    time.style.cssText="font-size:10px;color:"+mutedText+";";
+    footer.appendChild(time);
+    card.append(top,footer);
+    const callback=()=>{
+      if(selected!==chatUserId){appStatus("Pehle isi chat ko kholein.");return;}
+      startVoiceCall();
+    };
+    card.addEventListener("click",callback);
+    card.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){event.preventDefault();callback();}
+    });
+    fragment.appendChild(card);
   });
   const timelineItems=Array.from(fragment.children);
 
