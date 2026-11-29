@@ -3394,6 +3394,8 @@ let me=null;
 let selected=null;
 let replyingTo=null;
 let chatSendInProgress=false;
+let jabzyLastChatSendStartedAt=0;
+function jabzyChatSendCooldown(){const now=Date.now();if(now-jabzyLastChatSendStartedAt<1200)return false;jabzyLastChatSendStartedAt=now;return true;}
 let chatChannel=null;
 let globalRoomRealtimeChannel = null;
 let globalRoomRealtimeUserId = null;
@@ -9077,6 +9079,7 @@ if(error)appStatus(error.message);
   
 async function sendChatPhoto(){
   if(chatSendInProgress)return;
+  if(!jabzyChatSendCooldown())return;
   if(!me){
     appStatus("Login session nahi mili. Dobara login karein.");
     return;
@@ -9246,6 +9249,8 @@ function previewChatPhotos(input){
     }
 
 async function sendMessage(){
+if(chatSendInProgress)return;
+if(!jabzyChatSendCooldown())return;
 const photoInput=document.getElementById("chatPhotoFile");
 
 if(photoInput && photoInput.files.length>0){
