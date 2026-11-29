@@ -7298,70 +7298,43 @@ function searchInChat(){
   if(!chatUserId||!chatWindow)return;
   document.getElementById("chatOptionsMenu").style.display="none";
   closeChatSearch();
-  const title=document.getElementById("chatTitle");
-  const infofunction searchInChat(){
-  const chatWindow=document.getElementById("chatWindow");
-  const chatUserId=selected;
-  if(!chatUserId||!chatWindow)return;
-  document.getElementById("chatOptionsMenu").style.display="none";
-  closeChatSearch();
   const topbar=document.querySelector("#chatWindow .jabzy-chat-topbar");
   if(!topbar)return;
   const inputWrap=document.createElement("div");
   inputWrap.className="jabzy-chat-inline-search";
-  const searchIcon=document.createElement("span");
-  searchIcon.className="jabzy-chat-inline-search-icon";
-  searchIcon.textContent="⌕";
-  const input=document.createElement("input");
-  input.type="search";
-  input.placeholder="Search messages...";
-  input.autocomplete="off";
-  input.setAttribute("aria-label","Search messages");
-  const counter=document.createElement("span");
-  counter.className="jabzy-chat-inline-count";
-  const prev=document.createElement("button");
-  prev.type="button";prev.textContent="↑";prev.setAttribute("aria-label","Previous result");
-  const next=document.createElement("button");
-  next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
-  const status=document.createElement("span");
-  status.className="jabzy-chat-inline-status";
-  const close=document.createElement("button");
-  close.type="button";close.className="jabzy-chat-inline-close";
-  close.textContent="×";close.setAttribute("aria-label","Close message search");
-  close.onclick=closeChatSearch;
+  const searchIcon=document.createElement("span");searchIcon.className="jabzy-chat-inline-search-icon";searchIcon.textContent="⌕";
+  const input=document.createElement("input");input.type="search";input.placeholder="Search messages...";input.autocomplete="off";input.setAttribute("aria-label","Search messages");
+  const counter=document.createElement("span");counter.className="jabzy-chat-inline-count";
+  const prev=document.createElement("button");prev.type="button";prev.textContent="↑";prev.setAttribute("aria-label","Previous result");
+  const next=document.createElement("button");next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
+  const close=document.createElement("button");close.type="button";close.className="jabzy-chat-inline-close";close.textContent="×";close.setAttribute("aria-label","Close message search");close.onclick=closeChatSearch;
+  const status=document.createElement("span");status.className="jabzy-chat-inline-status";
   inputWrap.append(searchIcon,input,counter,prev,next,close,status);
   topbar.insertAdjacentElement("afterend",inputWrap);
   const state={chatUserId,inputWrap,input,counter,status,matches:[],index:0,timer:null};
   chatWindow._jabzyInlineSearch=state;
-  const navigate=direction=>{
-    if(!state.matches.length)return;
-    state.index=(state.index+direction+state.matches.length)%state.matches.length;
-    counter.textContent=(state.index+1)+"/"+state.matches.length;
-    jumpToChatSearchMatch(state.matches[state.index],state);
-  };
-  prev.onclick=()=>navigate(-1);
-  next.onclick=()=>navigate(1);
-  input.addEventListener("input",()=>{
-    clearTimeout(state.timer);
-    const term=input.value.trim();
-    if(!term){state.matches=[];counter.textContent="";status.textContent="";return;}
-    status.textContent="Searching...";
-    state.timer=setTimeout(()=>runChatSearch(term,state),300);
-  });
-  input.addEventListener("keydown",e=>{
-    if(e.key==="Enter"){
-      e.preventDefault();clearTimeout(state.timer);
-      const term=input.value.trim();
-      if(term)runChatSearch(term,state);
-    }else if(e.key==="Escape"){e.preventDefault();closeChatSearch();}
-  });
+  const navigate=direction=>{if(!state.matches.length)return;state.index=(state.index+direction+state.matches.length)%state.matches.length;counter.textContent=(state.index+1)+"/"+state.matches.length;jumpToChatSearchMatch(state.matches[state.index],state);};
+  prev.onclick=()=>navigate(-1);next.onclick=()=>navigate(1);
+  input.addEventListener("input",()=>{clearTimeout(state.timer);const term=input.value.trim();if(!term){state.matches=[];counter.textContent="";status.textContent="";return;}status.textContent="Searching...";state.timer=setTimeout(()=>runChatSearch(term,state),300);});
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(state.timer);const term=input.value.trim();if(term)runChatSearch(term,state);}else if(e.key==="Escape"){e.preventDefault();closeChatSearch();}});
   setTimeout(()=>input.focus(),80);
-}("chatTitle").innerText;
+}
+
+function chatBlockCurrent(){
+  if(!selected)return;
+  const name=document.getElementById("chatTitle").innerText;
+  document.getElementById("chatOptionsMenu").style.display="none";
+  blockUser(selected,name);
+}
+
+function chatReportCurrent(){
+  if(!selected)return;
+  const name=document.getElementById("chatTitle").innerText;
   document.getElementById("chatOptionsMenu").style.display="none";
   reportUser(selected,name);
-  }
+}
 
-  async function clearCurrentChatForMe(){
+async function clearCurrentChatForMe(){
   if(!selected)return;
 
   const name=document.getElementById("chatTitle").innerText||"this user";
