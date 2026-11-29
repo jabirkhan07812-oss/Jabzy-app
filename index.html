@@ -1914,6 +1914,40 @@ body.light-theme .jabzy-chat-inline-search{background:#075e54;border-bottom-colo
 @media(max-width:360px){.jabzy-chat-inline-search{gap:5px;padding-left:8px;padding-right:8px}.jabzy-chat-inline-search button{flex-basis:26px;width:26px;height:26px}.jabzy-chat-inline-count{font-size:9px}}
 </style>
 
+<style id="jabzy-edit-profile-premium">
+/* JABZY premium Edit Profile page */
+#profileEdit{padding:0 16px 28px!important;margin:0!important;min-height:100vh;border:0!important;border-radius:0!important;background:linear-gradient(160deg,#100b19,#1c102b 58%,#100b19)!important;box-shadow:none!important;color:#fff;font-family:Arial,Roboto,sans-serif;}
+.jabzy-edit-profile-header{height:58px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.09);margin:0 -16px;padding:0 14px;}
+.jabzy-edit-profile-header h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:0!important;color:#fff!important;font-size:17px;font-weight:750;letter-spacing:.1px;white-space:nowrap;}
+.jabzy-edit-profile-header h3 svg{width:17px;height:17px;fill:none;stroke:#d78aff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#profileEdit .jabzy-edit-icon-btn{width:40px!important;height:40px!important;display:grid;place-items:center;margin:0!important;padding:0!important;border:1px solid #493653!important;border-radius:13px!important;background:#21172d!important;color:#fff!important;box-shadow:none!important;}
+#profileEdit .jabzy-edit-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+#profileEdit .jabzy-edit-save-btn{background:linear-gradient(135deg,#e34b9d,#8954e8)!important;border:0!important;box-shadow:0 5px 15px #a83fd044!important;}
+.jabzy-edit-photo-area{display:flex;flex-direction:column;align-items:center;padding:28px 0 24px;gap:10px;}
+.jabzy-edit-avatar-wrap{position:relative;width:112px;height:112px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#ff55a8,#9657e8,#43d8ed);box-shadow:0 7px 24px #a34bd733;}
+.jabzy-edit-avatar-wrap>img,.jabzy-edit-avatar-wrap>#editPhotoFallback{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#30213e;color:#f3d9ff;}
+.jabzy-edit-avatar-wrap>#editPhotoFallback{display:grid;place-items:center;font-size:31px;font-weight:800;letter-spacing:1px;}
+#profileEdit .jabzy-edit-camera{position:absolute;right:-2px;bottom:1px;width:35px!important;height:35px!important;display:grid;place-items:center;margin:0!important;padding:0!important;border:3px solid #171020!important;border-radius:50%!important;background:linear-gradient(135deg,#e34b9d,#8954e8)!important;box-shadow:none!important;}
+.jabzy-edit-camera svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#profileEdit .jabzy-change-photo-link{width:auto!important;margin:0!important;padding:5px 8px!important;background:transparent!important;color:#d78aff!important;font-size:13px!important;font-weight:700!important;box-shadow:none!important;}
+.jabzy-edit-fields{display:flex;flex-direction:column;gap:7px;}
+.jabzy-edit-fields>label{margin:7px 2px 0;color:#bcb4c8;font-size:12px;font-weight:650;letter-spacing:.2px;}
+#profileEdit .jabzy-edit-fields>input,#profileEdit .jabzy-edit-bio-wrap textarea{width:100%;box-sizing:border-box;margin:0!important;padding:13px 14px!important;border:1px solid #393345!important;border-radius:12px!important;background:#1e1e2e!important;color:#fff!important;font-family:Arial,Roboto,sans-serif!important;font-size:15px!important;line-height:1.4;outline:none;box-shadow:none!important;}
+#profileEdit .jabzy-edit-fields>input:focus,#profileEdit .jabzy-edit-bio-wrap textarea:focus{border-color:#a85bd1!important;box-shadow:0 0 0 2px #a85bd122!important;}
+#profileEdit .jabzy-edit-fields input::placeholder,#profileEdit .jabzy-edit-bio-wrap textarea::placeholder{color:#81798e!important;opacity:1;}
+.jabzy-edit-bio-wrap{position:relative;}
+#profileEdit .jabzy-edit-bio-wrap textarea{min-height:112px;resize:vertical;padding-bottom:31px!important;}
+#profileEdit #bioCount{position:absolute;right:12px;bottom:9px;color:#aaa2b5;font-size:11px;font-family:Arial,Roboto,sans-serif;}
+body.light-theme #profileEdit{background:linear-gradient(160deg,#fff,#f5edf9)!important;color:#30233b;}
+body.light-theme .jabzy-edit-profile-header{border-color:#e9deef;}
+body.light-theme .jabzy-edit-profile-header h3{color:#30233b!important;}
+body.light-theme #profileEdit .jabzy-edit-icon-btn:not(.jabzy-edit-save-btn){background:#f5eef9!important;border-color:#e4d7eb!important;color:#493653!important;}
+body.light-theme .jabzy-edit-avatar-wrap>img,body.light-theme .jabzy-edit-avatar-wrap>#editPhotoFallback{background:#eee3f5;color:#68417e;}
+body.light-theme #profileEdit .jabzy-edit-fields>label{color:#766681;}
+body.light-theme #profileEdit .jabzy-edit-fields>input,body.light-theme #profileEdit .jabzy-edit-bio-wrap textarea{background:#fff!important;border-color:#e1d6e8!important;color:#30233b!important;}
+body.light-theme #profileEdit .jabzy-edit-fields input::placeholder,body.light-theme #profileEdit .jabzy-edit-bio-wrap textarea::placeholder{color:#988ba0!important;}
+body.light-theme #profileEdit #bioCount{color:#82738c;}
+</style>
 </head>
 <body>
   
@@ -2245,19 +2279,37 @@ body.light-theme .jabzy-chat-inline-search{background:#075e54;border-bottom-colo
 </div> 
 
 <div id="profileEdit" style="display:none">
-<h3>Edit Profile ✏️</h3>
-
-<input id="photoFile" type="file"
-accept="image/jpeg,image/png,image/webp">
-
-<button onclick="uploadPhoto()">Upload Photo</button>
-
-<input id="username" placeholder="Your name">
-<input id="age" type="number" placeholder="Your age (18+)">
-<textarea id="bio" maxlength="100" placeholder="About yourself (max 100 characters)" oninput="this.nextElementSibling.textContent=this.value.length+'/100'"></textarea><small>0/100</small>
-
-<button onclick="saveProfile()">Save Profile</button>
-<button onclick="cancelEditProfile()">Cancel</button>
+  <div class="jabzy-edit-profile-header">
+    <button type="button" class="jabzy-edit-icon-btn" onclick="cancelEditProfile()" aria-label="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg> Edit Profile</h3>
+    <button type="button" class="jabzy-edit-icon-btn jabzy-edit-save-btn" onclick="saveProfile()" aria-label="Save profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+    </button>
+  </div>
+  <div class="jabzy-edit-photo-area">
+    <div class="jabzy-edit-avatar-wrap">
+      <div id="editPhotoFallback">JK</div>
+      <img id="editPhotoPreview" alt="Profile photo preview" style="display:none">
+      <button type="button" class="jabzy-edit-camera" onclick="document.getElementById('photoFile').click()" aria-label="Change profile photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H8L6.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.5L16 4Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+    </div>
+    <button type="button" class="jabzy-change-photo-link" onclick="document.getElementById('photoFile').click()">Change Profile Photo</button>
+    <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadPhoto()" hidden>
+  </div>
+  <div class="jabzy-edit-fields">
+    <label for="username">Full Name</label>
+    <input id="username" placeholder="Enter your name" autocomplete="name">
+    <label for="age">Age</label>
+    <input id="age" type="number" placeholder="18+" inputmode="numeric">
+    <label for="bio">Bio</label>
+    <div class="jabzy-edit-bio-wrap">
+      <textarea id="bio" maxlength="100" placeholder="Write something about yourself..." oninput="document.getElementById('bioCount').textContent=this.value.length+'/100'"></textarea>
+      <small id="bioCount">0/100</small>
+    </div>
+  </div>
 </div>
 
 <div style="margin:0;padding:0;border:0;background:transparent;">
@@ -5574,6 +5626,20 @@ async function loadNotificationCount(){
 function openEditProfile(){
 document.getElementById("profileView").style.display="none";
 document.getElementById("profileEdit").style.display="block";
+const currentPhoto=document.getElementById("myPhoto");
+const preview=document.getElementById("editPhotoPreview");
+const fallback=document.getElementById("editPhotoFallback");
+if(currentPhoto&&!currentPhoto.classList.contains("hidden")&&currentPhoto.src){
+  preview.src=currentPhoto.src;
+  preview.style.display="block";
+  fallback.style.display="none";
+}else{
+  preview.removeAttribute("src");
+  preview.style.display="none";
+  fallback.textContent=(document.getElementById("username").value.trim().slice(0,2)||"JK").toUpperCase();
+  fallback.style.display="grid";
+}
+document.getElementById("bioCount").textContent=document.getElementById("bio").value.length+"/100";
 }
 
 function cancelEditProfile(){
@@ -6361,6 +6427,10 @@ if(saveError){appStatus(saveError.message);return}
 const img=document.getElementById("myPhoto");
 img.src=data.publicUrl;
 img.classList.remove("hidden");
+const editPreview=document.getElementById("editPhotoPreview");
+const editFallback=document.getElementById("editPhotoFallback");
+if(editPreview){editPreview.src=data.publicUrl;editPreview.style.display="block";}
+if(editFallback)editFallback.style.display="none";
 document.getElementById("photoFile").value="";
 appStatus("Profile photo uploaded!");
 await loadPeople();
