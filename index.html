@@ -15587,6 +15587,8 @@ let jabzyReelViewTimers=new WeakMap();
 let jabzyReelCoverObjectUrl=null;
 let jabzyReelPreviewObjectUrl=null;
 function jabzyReelStatus(message){const el=document.getElementById("jabzyReelUploadStatus");if(el)el.textContent=message||"";}
+function showJabzyReelUploadLine(){let line=document.getElementById("jabzyReelUploadLine");if(!line){line=document.createElement("div");line.id="jabzyReelUploadLine";line.setAttribute("aria-label","Reel uploading");line.style.cssText="position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));height:2px;z-index:100005;overflow:hidden;background:rgba(180,130,220,.16);pointer-events:none;";line.innerHTML='<span style="display:block;width:34%;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff55a8,#a76bff);animation:jabzyReelUploadLineMove 1.15s ease-in-out infinite alternate;"></span>';document.body.appendChild(line);const style=document.createElement("style");style.id="jabzyReelUploadLineStyle";style.textContent="@keyframes jabzyReelUploadLineMove{from{transform:translateX(-105%)}to{transform:translateX(300%)}}";document.head.appendChild(style);}line.style.display="block";}
+function hideJabzyReelUploadLine(){const line=document.getElementById("jabzyReelUploadLine");if(line)line.style.display="none";}
 function openJabzyReelUpload(){if(!me){appStatus("Please login to create a Reel.");return;}const file=document.getElementById("jabzyReelFile");if(file){file.value="";file.click();}}
 function closeJabzyReelUpload(){
 const modal=document.getElementById("jabzyReelUploadModal");if(modal)modal.style.display="none";
@@ -15682,7 +15684,7 @@ const input=document.getElementById("jabzyReelFile"),captionEl=document.getEleme
 const file=input?.files?.[0],caption=(captionEl?.value||"").trim(),coverFile=document.getElementById("jabzyReelCoverFile")?.files?.[0];
 const locationValue=(document.getElementById("jabzyReelLocation")?.value||"").trim(),tagsValue=(document.getElementById("jabzyReelTags")?.value||"").trim(),audience=document.getElementById("jabzyReelAudience")?.value||"everyone";
 if(!file){jabzyReelStatus("Pehle video select karein.");return;}if(!file.type.startsWith("video/")){jabzyReelStatus("Valid video select karein.");return;}if(file.size>50*1024*1024){jabzyReelStatus("Video 50 MB se chhoti honi chahiye.");return;}
-jabzyReelUploadBusy=true;if(button){button.disabled=true;button.textContent="Sharing…";}let storagePath=null,coverPath=null;
+jabzyReelUploadBusy=true;if(button){button.disabled=true;button.textContent="Sharing…";}closeJabzyReelUpload();showJabzyReelUploadLine();let storagePath=null,coverPath=null;
 try{
 const duration=await jabzyGetVideoDuration(file);if(!Number.isFinite(duration)||duration<=0||duration>180)throw new Error("Reel ki length 3 minutes se zyada nahi ho sakti.");
 const unique=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2),ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
@@ -15691,8 +15693,8 @@ const mediaUrl=db.storage.from("reels").getPublicUrl(storagePath).data?.publicUr
 let thumbnailUrl=null;if(coverFile){if(coverFile.size>5*1024*1024)throw new Error("Cover image 5 MB se chhoti honi chahiye.");const ce=(coverFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";coverPath=me.id+"/"+unique()+"-cover."+ce;const {error}=await db.storage.from("reels").upload(coverPath,coverFile,{cacheControl:"3600",upsert:false,contentType:coverFile.type});if(error)throw error;thumbnailUrl=db.storage.from("reels").getPublicUrl(coverPath).data?.publicUrl||null;}
 let taggedIds=[];if(tagsValue){const names=tagsValue.split(",").map(x=>x.trim().replace(/^@/,"")).filter(Boolean).slice(0,10);const {data:tagged,error}=await db.from("profiles").select("id,username").in("username",names);if(error)throw error;const found=new Map((tagged||[]).map(x=>[x.username.toLowerCase(),x.id]));const missing=names.filter(x=>!found.has(x.toLowerCase()));if(missing.length)throw new Error("Username nahi mila: "+missing.join(", "));taggedIds=[...new Set(names.map(x=>found.get(x.toLowerCase())))];}
 const {error:insertError}=await db.from("reels").insert({user_id:me.id,caption,media_url:mediaUrl,media_path:storagePath,thumbnail_url:thumbnailUrl,duration_seconds:Math.round(duration),status:"published",location:locationValue||null,tagged_user_ids:taggedIds,audience});if(insertError)throw insertError;
-closeJabzyReelUpload();await loadJabzyReels(true);appStatus("Your Reel is shared!");
-}catch(error){console.error("JABZY Reel upload failed:",error);const paths=[storagePath,coverPath].filter(Boolean);if(paths.length){try{await db.storage.from("reels").remove(paths);}catch(cleanupError){console.warn("Reel media cleanup:",cleanupError);}}jabzyReelStatus(error.message||"Reel upload nahi ho payi. Dobara try karein.");}
+closeJabzyReelUpload();await loadJabzyReels(true);hideJabzyReelUploadLine();appStatus("Your Reel is shared!");
+}catch(error){hideJabzyReelUploadLine();console.error("JABZY Reel upload failed:",error);const paths=[storagePath,coverPath].filter(Boolean);if(paths.length){try{await db.storage.from("reels").remove(paths);}catch(cleanupError){console.warn("Reel media cleanup:",cleanupError);}}jabzyReelStatus(error.message||"Reel upload nahi ho payi. Dobara try karein.");}
 finally{jabzyReelUploadBusy=false;if(button){button.disabled=false;button.textContent="Share";}}
 }
 async function loadJabzyReels(force=false){
