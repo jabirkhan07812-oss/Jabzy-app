@@ -8722,7 +8722,7 @@ if(roomInviteError){
     const mutedText=outgoing?"#e4d5f1":(isLight?"#776d80":"#bdb4c7");
     const statusColor=missed?(outgoing?"#ff8b94":"#e04455"):(connected?"#37c77b":mutedText);
     const iconBg=missed?"#a92d3d":"#24734e";
-    card.style.cssText="align-self:"+(outgoing?"flex-end":"flex-start")+";width:fit-content;max-width:68%;min-width:170px;box-sizing:border-box;margin:7px 0;padding:8px 10px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
+    card.style.cssText="display:block;width:fit-content;max-width:68%;min-width:170px;box-sizing:border-box;margin:7px 0 7px "+(outgoing?"auto":"0")+";padding:8px 10px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
     const top=document.createElement("div");
     top.style.cssText="display:flex;align-items:center;gap:10px;";
     const icon=document.createElement("div");
