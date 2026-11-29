@@ -4596,7 +4596,8 @@ function updateJabzyTextPostPreview(){
  const style=JABZY_TEXT_POST_STYLES.find(item=>item.id===jabzySelectedTextPostStyle),active=!!style&&style.id!=="none";
  if(preview)preview.style.display="none";
  if(active){
-  field.style.height="180px";field.style.minHeight="180px";field.style.padding="24px 18px";field.style.borderRadius="16px";field.style.background=style.bg;field.style.color=["sky","mint"].includes(style.id)?"#21152f":"#fff";field.style.textAlign="center";field.style.fontSize="25px";field.style.fontWeight="800";field.style.lineHeight="1.3";field.style.display="flex";field.style.alignContent="center";field.style.boxSizing="border-box";field.style.whiteSpace="pre-wrap";field.style.overflowY="auto";
+  field.style.minHeight="180px";field.style.height="auto";field.style.padding="24px 18px";field.style.borderRadius="16px";field.style.background=style.bg;field.style.color=["sky","mint"].includes(style.id)?"#21152f":"#fff";field.style.textAlign="center";field.style.fontSize="25px";field.style.fontWeight="800";field.style.lineHeight="1.3";field.style.display="block";field.style.alignContent="initial";field.style.boxSizing="border-box";field.style.whiteSpace="pre-wrap";field.style.overflowY="hidden";
+  field.style.height=Math.max(180,field.scrollHeight)+"px";
  }else{
   field.style.height="34px";field.style.minHeight="30px";field.style.padding="0";field.style.borderRadius="0";field.style.background="none";field.style.color="#fff";field.style.textAlign="left";field.style.fontSize="19px";field.style.fontWeight="400";field.style.lineHeight="1.5";field.style.display="block";field.style.alignContent="initial";field.style.boxSizing="border-box";field.style.whiteSpace="pre-wrap";field.style.overflowY="hidden";
   autoResizeHomePostCaption(field);
