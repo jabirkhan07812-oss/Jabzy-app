@@ -4330,8 +4330,7 @@ const {data:banned,error}=await db
 .maybeSingle();
 
 if(error){
-document.getElementById("status").innerText=error.message;
-return;
+throw error;
 }
 
 if(banned){
@@ -9952,24 +9951,51 @@ document.getElementById("login").classList.add("hidden");
 document.getElementById("signup").classList.add("hidden");
 document.getElementById("app").classList.add("hidden");
 
-db.auth.getSession().then(({data})=>{
-if(data.session){
-me=data.session.user;
-startApp().catch(error=>{
-  console.error("StartApp Error:",error);
-  document.getElementById("app").classList.add("hidden");
-  showAuthScreen("login");
-  status("App Error: "+error.message);
-});
-}else{
-document.getElementById("app").classList.add("hidden");
-showAuthScreen("welcome");
+async function restoreJabzyLoginSession(){
+  const statusBox=document.getElementById("status");
+  let session=null,lastError=null;
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      const result=await db.auth.getSession();
+      if(result.error)throw result.error;
+      session=result.data?.session||null;
+      if(session)break;
+      if(attempt===1){
+        const refreshed=await db.auth.refreshSession();
+        if(refreshed.error)throw refreshed.error;
+        session=refreshed.data?.session||null;
+        if(session)break;
+      }
+    }catch(error){lastError=error;console.warn("JABZY session restore attempt",attempt,error);}
+    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,900*attempt));
+  }
+  if(!session){
+    me=null;
+    document.getElementById("app").classList.add("hidden");
+    showAuthScreen("welcome");
+    if(lastError)status("Login session restore nahi ho saki. Internet check karke dobara try karein.");
+    return;
+  }
+  me=session.user;
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      await startApp();
+      if(!document.getElementById("app").classList.contains("hidden"))return;
+      if(!me)return;
+    }catch(error){
+      console.error("JABZY startApp attempt",attempt,error);
+      if(attempt===3){
+        statusBox.innerText="Aapka login session safe hai. Internet check karke page reload karein; dobara login karne ki zaroorat nahi.";
+        return;
+      }
+      await new Promise(resolve=>setTimeout(resolve,1000*attempt));
+      const refreshed=await db.auth.getSession();
+      if(refreshed.data?.session)me=refreshed.data.session.user;
+      else break;
+    }
+  }
 }
-}).catch(error=>{
-console.error("Session Error:",error);
-document.getElementById("app").classList.add("hidden");
-showAuthScreen("welcome");
-});
+restoreJabzyLoginSession();
   
 async function logout(){
 
