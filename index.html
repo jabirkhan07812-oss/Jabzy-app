@@ -5353,7 +5353,7 @@ async function setupJabzyRealtimeNotifications(){
         const {data}=await db.from("profiles").select("username").eq("id",n.actor_id).maybeSingle();
         if(data&&data.username)actorName=data.username;
       }
-      const labels={like:"liked your content ❤️",match:"It's a Match! 💕",follow:"started following you ➕",message:"sent you a message 💬"};
+      const labels={like:"liked your content ❤️",match:"It's a Match! 💕",follow:"started following you ➕",message:"sent you a message 💬",missed_call:"tried to call you 📞"};
       const body=n.message||((actorName+" "+(labels[n.type]||"sent you an update.")));
       const key=n.type==="message"?"msg:"+n.actor_id+":"+body.slice(0,70):"notification:"+n.id;
       jabzyShowDedupedAlert(key,"JABZY",body,"jabzy-notification-"+(n.id||Date.now()));
@@ -6365,26 +6365,35 @@ return ids;
 }
 
 
+let jabzyPresenceHeartbeat=null;
 async function updateOnlineStatus(){
   if(!me)return;
   await loadJabzyUserSettings();
-  if(jabzyUserSettings.show_online_status===false)return;
-
+  if(jabzyUserSettings.show_online_status===false){
+    if(jabzyPresenceHeartbeat){clearInterval(jabzyPresenceHeartbeat);jabzyPresenceHeartbeat=null;}
+    return;
+  }
   for(let attempt=1;attempt<=2;attempt++){
-    const {error}=await db
-      .from("profiles")
-      .update({last_seen:new Date().toISOString()})
-      .eq("id",me.id);
-
-    if(!error)return;
-
-    console.warn("Last Seen update attempt "+attempt+" failed:",error.message);
-
-    if(attempt===1){
-      await new Promise(resolve=>setTimeout(resolve,1200));
+    const {error}=await db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",me.id);
+    if(!error){
+      if(!jabzyPresenceHeartbeat){
+        jabzyPresenceHeartbeat=setInterval(()=>{
+          if(!document.hidden)db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",me.id)
+            .then(({error})=>{if(error)console.warn("Presence heartbeat:",error.message);});
+        },30000);
+      }
+      return;
     }
+    console.warn("Last Seen update attempt "+attempt+" failed:",error.message);
+    if(attempt===1)await new Promise(resolve=>setTimeout(resolve,1200));
   }
 }
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&me&&jabzyUserSettings.show_online_status!==false){
+    db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",me.id)
+      .then(({error})=>{if(error)console.warn("Presence resume:",error.message);});
+  }
+});
   
 
 async function loadPeople(){
@@ -7506,8 +7515,17 @@ async function startVoiceCall(){
     const blocked=await getBlockedIds();
     if(blocked.has(calleeId)){appStatus("Blocked user ko call nahi kar sakte.");return;}
     const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",me.id).maybeSingle();
-    const {data:call,error}=await db.from("voice_calls").insert({caller_id:me.id,callee_id:calleeId}).select("id").single();
+    const {data:createdCall,error}=await db.rpc("create_voice_call",{p_callee_id:calleeId});
     if(error)throw error;
+    const callRow=Array.isArray(createdCall)?createdCall[0]:createdCall;
+    if(!callRow?.call_id)throw new Error("Call record create nahi hua.");
+    if(callRow.call_status==="missed"){
+      appStatus("User offline hai. Missed call save ho gayi; online aane par call ring nahi karegi.");
+      await loadMessages(true,false);
+      await loadChatList();
+      return;
+    }
+    const call={id:callRow.call_id};
     const channel=db.channel("jabzy-voice-call:"+call.id,{config:{broadcast:{self:false}}});
     jabzyVoiceCall={id:call.id,peerId:calleeId,channel,pc:null,stream:null,role:"caller",connected:false};
     voiceCallPanel("Calling…","Waiting for the other user to answer",[
@@ -8639,6 +8657,30 @@ if(roomInviteError){
   });
 }
 
+  const {data:callHistory,error:callHistoryError}=await db.from("voice_calls")
+    .select("id,caller_id,callee_id,status,created_at,connected_at,ended_at,duration_seconds")
+    .or("and(caller_id.eq."+me.id+",callee_id.eq."+chatUserId+"),and(caller_id.eq."+chatUserId+",callee_id.eq."+me.id+")")
+    .order("created_at",{ascending:true}).limit(100);
+  if(callHistoryError)console.warn("Call history load:",callHistoryError.message);
+  (callHistory||[]).forEach(call=>{
+    if(incremental&&Array.from(box.children).some(x=>x.dataset.callId===String(call.id)))return;
+    if(clearData?.cleared_at&&new Date(call.created_at)<=new Date(clearData.cleared_at))return;
+    const card=document.createElement("div");
+    card.dataset.callId=String(call.id);card.dataset.createdAt=call.created_at;
+    card.style.cssText="align-self:center;max-width:88%;margin:9px auto;padding:9px 14px;border-radius:14px;background:#30243c;color:#fff;border:1px solid #6d4b82;text-align:center;font-size:12px;line-height:1.5;";
+    if(document.body.classList.contains("light-theme"))card.style.cssText+="background:#f5edf9;color:#35233f;border-color:#e2d3eb;";
+    const outgoing=call.caller_id===me.id;
+    const missed=call.status==="missed"||call.status==="rejected";
+    const connected=!!call.connected_at||(call.status==="ended"&&Number(call.duration_seconds)>0);
+    const title=document.createElement("div");title.style.fontWeight="800";
+    title.textContent=missed?(outgoing?"↗ No answer · Missed call":"↙ Missed voice call"):(connected?(outgoing?"↗ Outgoing voice call":"↙ Incoming voice call"):(outgoing?"↗ Outgoing call":"↙ Incoming call"));
+    const detail=document.createElement("div");
+    const seconds=Math.max(0,Number(call.duration_seconds)||0);
+    const duration=seconds?Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"):"";
+    const when=new Date(call.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+    detail.textContent=[when,duration].filter(Boolean).join(" · ");
+    card.append(title,detail);fragment.appendChild(card);
+  });
   const timelineItems=Array.from(fragment.children);
 
 timelineItems.sort((a,b)=>
