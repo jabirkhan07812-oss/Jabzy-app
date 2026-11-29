@@ -415,7 +415,7 @@ font-size:12px;
 .jabzy-profile-actions{display:flex;gap:9px;padding:0 14px 14px;}
 .jabzy-profile-actions button{flex:1;width:auto!important;margin:0!important;padding:10px 6px!important;border:1px solid #8d55b6!important;border-radius:11px!important;background:linear-gradient(110deg,#7138a1,#a33e86)!important;color:#fff!important;font-size:12px!important;font-weight:800;}
 .jabzy-profile-actions button+button{background:#30213f!important;border-color:#634779!important;}
-.jabzy-profile-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff17;}
+.jabzy-profile-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff17;}
 .jabzy-profile-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0!important;padding:10px 4px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:#a99ab7!important;}
 .jabzy-profile-tabs button span{font-size:21px;line-height:1.1;}
 .jabzy-profile-tabs button{min-height:44px;justify-content:center;}.jabzy-profile-tabs button span{font-size:24px;line-height:1;}.jabzy-profile-tabs button small{display:none;}.jabzy-profile-view-count{position:absolute;left:7px;bottom:7px;z-index:2;display:flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000;} .jabzy-profile-view-count svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;}
@@ -2264,7 +2264,6 @@ body.light-theme #profileEdit #bioCount{color:#82738c;}
     </div>
   </section>
   <div class="jabzy-profile-actions">
-    <button type="button" onclick="openSavedPosts()">🔖 Saved</button>
     <button type="button" onclick="openEditProfile()">✏️ Edit Profile</button>
     <button type="button" onclick="shareMyProfile()">↗ Share Profile</button>
   </div>
@@ -2272,6 +2271,7 @@ body.light-theme #profileEdit #bioCount{color:#82738c;}
     <button type="button" class="active" role="tab" aria-selected="true" aria-label="Posts" title="Posts" onclick="switchMyProfileTab('posts')"><span aria-hidden="true">▦</span></button>
     <button type="button" role="tab" aria-selected="false" aria-label="Videos" title="Videos" onclick="switchMyProfileTab('videos')"><span aria-hidden="true">▣</span></button>
     <button type="button" role="tab" aria-selected="false" aria-label="Tagged" title="Tagged" onclick="switchMyProfileTab('tagged')"><span aria-hidden="true">♙</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-label="Saved" title="Saved" onclick="openSavedPosts()"><span aria-hidden="true">🔖</span></button>
   </div>
   <div id="myProfilePosts" class="jabzy-profile-grid">
     <div class="jabzy-profile-empty">Your posts will appear here.</div>
