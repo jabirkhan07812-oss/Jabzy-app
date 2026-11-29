@@ -1842,6 +1842,32 @@ body.light-theme .jabzy-reel-options-list button.is-report{border-color:#f0d6dc;
 body.light-theme .jabzy-reel-options-list button.is-report span{background:#f8dfe4;color:#c83250}
 body.light-theme .jabzy-reel-options-handle i{background:#c7bdce}
 </style>
+<style id="jabzy-reel-report-popup-style">
+.jabzy-reel-report-overlay{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(7,4,13,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:jabzyReportFade .16s ease-out}
+.jabzy-reel-report-card{position:relative;width:100%;max-width:410px;max-height:86dvh;overflow-y:auto;padding:23px 19px 18px;border:1px solid #5b456d;border-radius:25px;background:linear-gradient(155deg,#30223e,#1d1728 72%);color:#fff;box-shadow:0 22px 70px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.08);animation:jabzyReportPop .2s ease-out}
+@keyframes jabzyReportFade{from{opacity:0}to{opacity:1}}@keyframes jabzyReportPop{from{transform:translateY(12px) scale(.97);opacity:.7}to{transform:translateY(0) scale(1);opacity:1}}
+.jabzy-reel-report-mark{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#743e8e,#a33f70);font-size:23px;box-shadow:0 7px 20px #8d3d8e44}
+.jabzy-reel-report-close{position:absolute;right:13px;top:13px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff1c;border-radius:50%;background:#ffffff0c;color:inherit;font-size:23px}
+.jabzy-reel-report-card h3{margin:0;text-align:center;color:#fff;font-size:19px;font-weight:850}
+.jabzy-reel-report-subtitle{margin:6px 0 14px;text-align:center;color:#c6b5d2;font-size:12px}
+.jabzy-reel-report-reasons{display:grid;gap:7px}
+.jabzy-reel-report-reasons label{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 11px;border:1px solid #51415f;border-radius:12px;background:#ffffff08;color:#f3eafa;font-size:12px;font-weight:650}
+.jabzy-reel-report-reasons label:has(input:checked){border-color:#c06ad5;background:linear-gradient(100deg,#60366f66,#a33f7050);box-shadow:inset 0 0 0 1px #c06ad544}
+.jabzy-reel-report-reasons input{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#c05ad6}
+.jabzy-reel-report-details{width:100%;min-height:64px;resize:vertical;margin:12px 0 9px;padding:11px 12px;border:1px solid #51415f;border-radius:12px;background:#17121f;color:#fff;font-size:12px;box-sizing:border-box}
+.jabzy-reel-report-details::placeholder{color:#a99bb4}
+.jabzy-reel-report-submit{width:100%;min-height:45px;margin:0;padding:12px;border:0;border-radius:13px;background:linear-gradient(100deg,#e34b9d,#8c55e8);color:#fff;font-size:13px;font-weight:850;box-shadow:0 7px 18px #a342b344}
+.jabzy-reel-report-submit:disabled{opacity:.42;box-shadow:none}
+.jabzy-reel-report-note{display:block;margin-top:10px;text-align:center;color:#a99bb4;font-size:10px}
+body.light-theme .jabzy-reel-report-card{border-color:#e5d8ec;background:linear-gradient(155deg,#fff,#f7f0fa);color:#30213b;box-shadow:0 22px 60px rgba(55,25,75,.2)}
+body.light-theme .jabzy-reel-report-card h3{color:#30213b}
+body.light-theme .jabzy-reel-report-subtitle,body.light-theme .jabzy-reel-report-note{color:#81718c}
+body.light-theme .jabzy-reel-report-close{border-color:#e7dced;background:#f5eff8;color:#554361}
+body.light-theme .jabzy-reel-report-reasons label{border-color:#e7dced;background:#faf7fc;color:#3b2a47}
+body.light-theme .jabzy-reel-report-reasons label:has(input:checked){border-color:#b66acb;background:#f8edf9}
+body.light-theme .jabzy-reel-report-details{border-color:#e3d7e9;background:#f8f5fa;color:#30213b}
+body.light-theme .jabzy-reel-report-details::placeholder{color:#95899d}
+</style>
 </head>
 <body>
   
@@ -15311,6 +15337,30 @@ function closeJabzyReelOptions(){
   overlay.classList.add("is-closing");const panel=overlay.querySelector(".jabzy-reel-options-panel");if(panel)panel.style.transform="translate3d(0,100%,0)";
   setTimeout(()=>overlay.remove(),220);
 }
+function closeJabzyReelReportPopup(){const popup=document.getElementById("jabzyReelReportPopup");if(popup)popup.remove();}
+function openJabzyReelReportPopup(reel){
+  closeJabzyReelReportPopup();
+  const popup=document.createElement("div");popup.id="jabzyReelReportPopup";popup.className="jabzy-reel-report-overlay";
+  popup.innerHTML='<section class="jabzy-reel-report-card" role="dialog" aria-modal="true" aria-labelledby="jabzyReelReportTitle"><div class="jabzy-reel-report-mark">⚑</div><button type="button" class="jabzy-reel-report-close" aria-label="Close">×</button><h3 id="jabzyReelReportTitle">Report this Reel</h3><p class="jabzy-reel-report-subtitle">Why are you reporting this Reel?</p><div class="jabzy-reel-report-reasons"><label><input type="radio" name="jabzyReelReportReason" value="Spam"><span>Spam</span></label><label><input type="radio" name="jabzyReelReportReason" value="Harassment or bullying"><span>Harassment or bullying</span></label><label><input type="radio" name="jabzyReelReportReason" value="Hate speech"><span>Hate speech</span></label><label><input type="radio" name="jabzyReelReportReason" value="Nudity or sexual content"><span>Nudity or sexual content</span></label><label><input type="radio" name="jabzyReelReportReason" value="Violence or dangerous acts"><span>Violence or dangerous acts</span></label><label><input type="radio" name="jabzyReelReportReason" value="False information"><span>False information</span></label><label><input type="radio" name="jabzyReelReportReason" value="Other"><span>Something else</span></label></div><textarea class="jabzy-reel-report-details" maxlength="500" placeholder="Add details (optional)"></textarea><button type="button" class="jabzy-reel-report-submit" disabled>Submit Report</button><small class="jabzy-reel-report-note">Your report is private. JABZY admins will review it.</small></section>';
+  document.body.appendChild(popup);
+  const submit=popup.querySelector(".jabzy-reel-report-submit"),details=popup.querySelector(".jabzy-reel-report-details");
+  const update=()=>{submit.disabled=!popup.querySelector('input[name="jabzyReelReportReason"]:checked');};
+  popup.querySelectorAll('input[name="jabzyReelReportReason"]').forEach(input=>input.addEventListener("change",update));
+  popup.querySelector(".jabzy-reel-report-close").onclick=closeJabzyReelReportPopup;
+  popup.addEventListener("click",e=>{if(e.target===popup)closeJabzyReelReportPopup();});
+  const esc=e=>{if(e.key==="Escape"){closeJabzyReelReportPopup();document.removeEventListener("keydown",esc);}};document.addEventListener("keydown",esc);
+  submit.onclick=async()=>{
+    const selected=popup.querySelector('input[name="jabzyReelReportReason"]:checked');if(!selected||!me)return;
+    submit.disabled=true;submit.textContent="Submitting...";
+    const extra=details.value.trim();
+    const reason="Reel report | Reel ID: "+String(reel.id)+" | Category: "+selected.value+(extra?" | Details: "+extra:"");
+    try{
+      const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:reel.user_id,reason});
+      if(error)throw error;
+      closeJabzyReelReportPopup();jabzyReelMenuToast("Report submitted ✓ JABZY admins will review it");
+    }catch(error){submit.disabled=false;submit.textContent="Submit Report";jabzyReelMenuToast("Report submit nahi hui: "+(error.message||"Try again"));}
+  };
+}
 function openJabzyReelOptions(reel,saveButton,video){
   closeJabzyReelOptions();
   const overlay=document.createElement("div");overlay.id="jabzyReelOptionsSheet";overlay.className="jabzy-reel-options-overlay";
@@ -15330,7 +15380,7 @@ function openJabzyReelOptions(reel,saveButton,video){
   overlay.querySelector('[data-option="interested"]').onclick=()=>{try{const userKey=me?.id||"guest",key="jabzy_interested_reels_"+userKey,notKey="jabzy_not_interested_reels_"+userKey;let ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];if(!ids.includes(String(reel.id)))localStorage.setItem(key,JSON.stringify([...ids,String(reel.id)]));let notIds=JSON.parse(localStorage.getItem(notKey)||"[]");if(Array.isArray(notIds))localStorage.setItem(notKey,JSON.stringify(notIds.filter(id=>id!==String(reel.id))));}catch(_){}closeJabzyReelOptions();jabzyReelMenuToast("Marked as Interested ✓");};
   overlay.querySelector('[data-option="not-interested"]').onclick=()=>{try{const key="jabzy_not_interested_reels_"+(me?.id||"guest");let ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];if(!ids.includes(String(reel.id)))localStorage.setItem(key,JSON.stringify([...ids,String(reel.id)]));}catch(_){}if(video){video.pause();const slide=video.closest(".jabzy-reel-slide");if(slide)slide.style.display="none";}closeJabzyReelOptions();jabzyReelMenuToast("We'll show you fewer Reels like this");};
   overlay.querySelector('[data-option="download"]').onclick=async()=>{closeJabzyReelOptions();try{const response=await fetch(reel.media_url);if(!response.ok)throw new Error("Download unavailable");const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="JABZY-Reel-"+reel.id+".mp4";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);jabzyReelMenuToast("Download started");}catch(_){jabzyReelMenuToast("Download nahi ho paya");}};
-  overlay.querySelector('[data-option="report"]').onclick=async()=>{if(!me){closeJabzyReelOptions();jabzyReelMenuToast("Please login first");return;}const button=overlay.querySelector('[data-option="report"]');button.disabled=true;try{const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:reel.user_id,reason:"Reel reported"});if(error)throw error;closeJabzyReelOptions();jabzyReelMenuToast("Reel Reported ✓");}catch(error){button.disabled=false;jabzyReelMenuToast("Report nahi ho payi: "+(error.message||"Try again"));}};
+  overlay.querySelector('[data-option="report"]').onclick=()=>{if(!me){closeJabzyReelOptions();jabzyReelMenuToast("Please login first");return;}closeJabzyReelOptions();openJabzyReelReportPopup(reel);};
 }
 async function jabzyCopyReelLink(){
   const reel=jabzyReelShareState.reel;if(!reel)return;const url=jabzyReelShareUrl(reel);
