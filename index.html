@@ -4705,7 +4705,7 @@ async function loadHomePosts(){
   if(loadToken!==jabzyHomePostsLoadToken)return;
   if(friendsError){console.error("Friends audience lookup:",friendsError.message);box.textContent="Friends list load nahi ho payi.";return;}
   const friendIds=[...new Set((acceptedFriends||[]).map(row=>row.sender_id===me.id?row.receiver_id:row.sender_id))];
-  let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,topic,audience").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
+  let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,topic,audience,tagged_user_ids,location").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
   const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
   if(loadToken!==jabzyHomePostsLoadToken)return;
   if(error){console.error("Home posts loading:",error.message);box.textContent="Posts load nahi ho payi.";return;}
@@ -4832,48 +4832,105 @@ async function loadHomePosts(){
       const menu=document.createElement("div");const menuLight=document.body.classList.contains("light-theme");menu.style.cssText="display:none;position:fixed;inset:0;z-index:100500;align-items:flex-end;justify-content:center;padding:0;background:rgba(5,3,10,.62);backdrop-filter:blur(5px);";const menuSheet=document.createElement("div");menuSheet.style.cssText="width:100%;max-width:560px;max-height:84dvh;overflow-y:auto;box-sizing:border-box;padding:9px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border:1px solid "+(menuLight?"#e6ddec":"#4b3a58")+";background:"+(menuLight?"#fbf9fd":"#211e27")+";color:"+(menuLight?"#30213b":"#f5efff")+";box-shadow:0 -12px 40px #0006;transform:translateY(0);";const menuHandle=document.createElement("div");menuHandle.style.cssText="width:42px;height:4px;border-radius:9px;background:#92909a;margin:0 auto 13px;";const menuHeading=document.createElement("div");menuHeading.textContent="Post options";menuHeading.style.cssText="font-size:15px;font-weight:800;text-align:center;margin:0 0 13px;";menuSheet.append(menuHandle,menuHeading);const menuCard=(heading)=>{const wrap=document.createElement("section");wrap.style.cssText="padding:7px;margin:0 0 10px;border:1px solid "+(menuLight?"#eee8f3":"#403747")+";border-radius:17px;background:"+(menuLight?"#ffffff":"#292630")+";";if(heading){const h=document.createElement("div");h.textContent=heading;h.style.cssText="padding:4px 9px 7px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;opacity:.55;";wrap.appendChild(h);}menuSheet.appendChild(wrap);return wrap;};const saveCard=menuCard("");const editCard=menuCard("");const shareCard=menuCard("");const otherCard=menuCard("");
       const makeMenuItem=(label,color)=>{const item=document.createElement("button");item.type="button";item.textContent=label;item.style.cssText="display:block;width:100%;margin:0;padding:10px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:"+color+";font-size:13px;";item.onmouseenter=()=>item.style.background="#382447";item.onmouseleave=()=>item.style.background="transparent";return item;};
       const editPostButton=makeMenuItem("✏️  Edit Post","inherit");
-      editPostButton.onclick=()=>{
+      editPostButton.onclick=async()=>{
         menu.style.display="none";
+        const light=document.body.classList.contains("light-theme");
+        const bg=light?"#ffffff":"#17131d",fg=light?"#20202a":"#f7f2fb",muted=light?"#77727d":"#b9afc4",line=light?"#ece8ef":"#39313f",soft=light?"#f5f6f8":"#28232e";
+        const oldOverflow=document.body.style.overflow;
         const overlay=document.createElement("div");
-        overlay.style.cssText="position:fixed;inset:0;z-index:100600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,3,10,.78);";
-        const panel=document.createElement("div");
-        panel.style.cssText="width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:18px;border:1px solid #80549c;border-radius:20px;background:#21152f;color:#f5eaff;box-shadow:0 15px 45px #0009;";
-        const heading=document.createElement("h3");heading.textContent="Edit Post";heading.style.cssText="margin:0 0 14px;color:#ff8ac5;";
-        const captionLabel=document.createElement("label");captionLabel.textContent="Caption";captionLabel.style.cssText="display:block;font-size:12px;margin:10px 0 5px;";
-        const caption=document.createElement("textarea");caption.value=post.content||"";caption.rows=4;caption.maxLength=5000;caption.style.cssText="width:100%;box-sizing:border-box;padding:11px;border:1px solid #654778;border-radius:11px;background:#171020;color:#fff;font:14px Arial;";
-        const audienceLabel=document.createElement("label");audienceLabel.textContent="Post visibility";audienceLabel.style.cssText="display:block;font-size:12px;margin:12px 0 5px;";
-        const audience=document.createElement("select");audience.style.cssText="width:100%;padding:11px;border:1px solid #654778;border-radius:11px;background:#171020;color:#fff;";
-        [["public","🌐 Public"],["friends","👥 Friends"],["private","🔒 Private"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;audience.appendChild(o);});audience.value=post.audience||"public";
-        const topicLabel=document.createElement("label");topicLabel.textContent="Category";topicLabel.style.cssText="display:block;font-size:12px;margin:12px 0 5px;";
-        const topic=document.createElement("select");topic.style.cssText="width:100%;padding:11px;border:1px solid #654778;border-radius:11px;background:#171020;color:#fff;";
+        overlay.style.cssText="position:fixed;inset:0;z-index:100600;display:flex;flex-direction:column;background:"+bg+";color:"+fg+";padding-top:env(safe-area-inset-top);";
+        const top=document.createElement("div");top.style.cssText="height:58px;flex:0 0 58px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 14px;border-bottom:1px solid "+line+";";
+        const cancel=document.createElement("button");cancel.type="button";cancel.textContent="✕";cancel.setAttribute("aria-label","Cancel");cancel.style.cssText="width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:"+soft+";color:"+fg+";font-size:21px;";
+        const title=document.createElement("strong");title.textContent="Edit post";title.style.cssText="text-align:center;font-size:16px;white-space:nowrap;";
+        const save=document.createElement("button");save.type="button";save.textContent="Save";save.style.cssText="justify-self:end;width:auto;min-width:66px;margin:0;padding:9px 17px;border:0;border-radius:20px;background:#1877f2;color:#fff;font-size:14px;font-weight:750;";
+        top.append(cancel,title,save);
+        const content=document.createElement("div");content.style.cssText="flex:1;min-height:0;overflow-y:auto;padding:15px 16px 18px;";
+        const profileRow=document.createElement("div");profileRow.style.cssText="display:flex;align-items:center;gap:11px;margin-bottom:13px;";
+        const avatar=document.createElement("div");avatar.style.cssText="width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;background:"+soft+";display:flex;align-items:center;justify-content:center;font-size:20px;";
+        if(profile.photo_url){const avatarImg=document.createElement("img");avatarImg.src=profile.photo_url;avatarImg.alt="";avatarImg.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(avatarImg);}else avatar.textContent="👤";
+        const identity=document.createElement("div");identity.style.cssText="display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;";
+        const username=document.createElement("strong");username.textContent=profile.username||"JABZY User";username.style.cssText="font-size:14px;";
+        const audience=document.createElement("select");audience.style.cssText="max-width:140px;padding:5px 10px;border:0;border-radius:18px;background:"+soft+";color:"+fg+";font-size:11px;font-weight:700;outline:none;";
+        [["public","🌐 Public ▾"],["friends","👥 Friends ▾"],["private","🔒 Private ▾"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;audience.appendChild(o);});audience.value=post.audience||"public";
+        identity.append(username,audience);profileRow.append(avatar,identity);
+        const caption=document.createElement("textarea");caption.value=post.content||"";caption.rows=4;caption.maxLength=5000;caption.placeholder="Say something about this...";caption.style.cssText="display:block;width:100%;min-height:112px;resize:vertical;margin:4px 0 16px;padding:7px 0;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;color:"+fg+";font:17px/1.5 Arial,sans-serif;";
+        const previewWrap=document.createElement("div");previewWrap.style.cssText="position:relative;width:100%;margin:0 0 15px;border:1px solid "+line+";border-radius:14px;overflow:hidden;background:"+soft+";";
+        const preview=document.createElement("div");preview.style.cssText="min-height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+        const previewActions=document.createElement("div");previewActions.style.cssText="position:absolute;top:9px;right:9px;display:flex;gap:7px;";
+        const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept="image/*,video/*";fileInput.hidden=true;
+        let removeMedia=false,selectedFile=null,previewObjectUrl=null;
+        const removeButton=document.createElement("button");removeButton.type="button";removeButton.textContent="✕";removeButton.title="Remove media";removeButton.style.cssText="width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(20,20,25,.78);color:#fff;font-size:17px;";
+        const replaceButton=document.createElement("button");replaceButton.type="button";replaceButton.textContent="✏️ Replace";replaceButton.style.cssText="width:auto;margin:0;padding:8px 12px;border:0;border-radius:18px;background:rgba(20,20,25,.78);color:#fff;font-size:11px;font-weight:700;";
+        const drawPreview=(url,type)=>{
+          preview.replaceChildren();
+          if(!url){previewWrap.style.display="none";return;}
+          previewWrap.style.display="block";
+          const el=document.createElement(type==="video"?"video":"img");el.src=url;el.style.cssText="display:block;width:100%;max-height:48vh;object-fit:contain;background:"+soft+";";
+          if(type==="video"){el.controls=true;el.playsInline=true;}else el.alt="Post media preview";
+          preview.appendChild(el);
+        };
+        if(post.media_url){try{const url=await getJabzyPostMediaUrl(post.media_url);drawPreview(url,post.media_type||"image");}catch(error){drawPreview(post.media_url,post.media_type||"image");}}
+        else previewWrap.style.display="none";
+        removeButton.onclick=()=>{removeMedia=true;selectedFile=null;fileInput.value="";drawPreview(null,"image");};
+        replaceButton.onclick=()=>fileInput.click();
+        fileInput.onchange=()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;if(!f.type.startsWith("image/")&&!f.type.startsWith("video/")){appStatus("Sirf photo ya video select karein.");fileInput.value="";return;}selectedFile=f;removeMedia=false;if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=URL.createObjectURL(f);drawPreview(previewObjectUrl,f.type.startsWith("video/")?"video":"image");};
+        previewActions.append(removeButton,replaceButton);previewWrap.append(preview,previewActions);
+        const categoryLabel=document.createElement("div");categoryLabel.textContent="Category";categoryLabel.style.cssText="font-size:12px;font-weight:750;margin:16px 0 6px;";
+        const topic=document.createElement("select");topic.style.cssText="width:100%;padding:11px 12px;border:1px solid "+line+";border-radius:12px;background:"+soft+";color:"+fg+";font-size:14px;";
         [["","General post"],["Music","🎵 Music"],["Gaming","🎮 Gaming"],["Cricket","🏏 Cricket"],["Memes","😂 Memes"],["Travel","✈️ Travel"],["Art","🎨 Art"],["Technology","💻 Technology"],["Fitness","💪 Fitness"],["Food","🍔 Food"],["Movies","🎬 Movies"],["Education","📚 Education"],["Fashion","👗 Fashion"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;topic.appendChild(o);});topic.value=post.topic||"";
-        const mediaLabel=document.createElement("label");mediaLabel.textContent="Replace photo/video (optional)";mediaLabel.style.cssText="display:block;font-size:12px;margin:12px 0 5px;";
-        const media=document.createElement("input");media.type="file";media.accept="image/*,video/*";media.style.cssText="width:100%;box-sizing:border-box;padding:9px;border:1px solid #654778;border-radius:11px;background:#171020;color:#fff;";
-        const note=document.createElement("p");note.textContent="Nayi file select nahi karenge to existing photo/video same rahegi.";note.style.cssText="font-size:11px;color:#cbb8df;margin:6px 0 14px;";
-        const actionsRow=document.createElement("div");actionsRow.style.cssText="display:flex;gap:9px;";
-        const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.style.cssText="flex:1;margin:0;padding:11px;background:#453451;border-radius:11px;";
-        const save=document.createElement("button");save.type="button";save.textContent="Save Changes";save.style.cssText="flex:1;margin:0;padding:11px;background:linear-gradient(100deg,#e94f9d,#8752dc);border-radius:11px;";
-        const close=()=>overlay.remove();cancel.onclick=close;overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+        const tagPanel=document.createElement("div");tagPanel.style.cssText="display:none;margin:10px 0;padding:12px;border:1px solid "+line+";border-radius:13px;background:"+soft+";";
+        const tagTitle=document.createElement("strong");tagTitle.textContent="Tag people";tagTitle.style.cssText="display:block;font-size:13px;margin-bottom:8px;";
+        const tagList=document.createElement("div");tagList.style.cssText="display:grid;gap:7px;max-height:180px;overflow:auto;";
+        tagPanel.append(tagTitle,tagList);
+        const selectedTagIds=new Set((post.tagged_user_ids||[]).map(String));
+        try{
+          const {data:friendRows,error:friendError}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
+          if(friendError)throw friendError;
+          const ids=[...new Set((friendRows||[]).map(row=>row.sender_id===me.id?row.receiver_id:row.sender_id))];
+          if(ids.length){
+            const {data:friendProfiles,error:profilesError}=await db.from("profiles").select("id,username,photo_url").in("id",ids);
+            if(profilesError)throw profilesError;
+            (friendProfiles||[]).forEach(person=>{
+              const label=document.createElement("label");label.style.cssText="display:flex;align-items:center;gap:9px;font-size:13px;";
+              const check=document.createElement("input");check.type="checkbox";check.checked=selectedTagIds.has(person.id);check.style.cssText="width:17px;height:17px;margin:0;accent-color:#1877f2;";
+              check.onchange=()=>check.checked?selectedTagIds.add(person.id):selectedTagIds.delete(person.id);
+              const name=document.createElement("span");name.textContent=person.username||"JABZY User";
+              label.append(check,name);tagList.appendChild(label);
+            });
+          }else{const empty=document.createElement("div");empty.textContent="Tag karne ke liye pehle friends add karein.";empty.style.cssText="font-size:12px;color:"+muted;tagList.appendChild(empty);}
+        }catch(error){const err=document.createElement("div");err.textContent="Friends list load nahi ho payi.";err.style.cssText="font-size:12px;color:#d66";tagList.appendChild(err);}
+        const locationPanel=document.createElement("div");locationPanel.style.cssText="display:none;margin:10px 0;padding:12px;border:1px solid "+line+";border-radius:13px;background:"+soft+";";
+        const locationTitle=document.createElement("strong");locationTitle.textContent="Add location";locationTitle.style.cssText="display:block;font-size:13px;margin-bottom:7px;";
+        const locationInput=document.createElement("input");locationInput.type="text";locationInput.maxLength=120;locationInput.value=post.location||"";locationInput.placeholder="Where was this taken?";locationInput.style.cssText="width:100%;box-sizing:border-box;margin:0;padding:11px;border:1px solid "+line+";border-radius:10px;background:"+bg+";color:"+fg;fontSize:"14px;";
+        locationPanel.append(locationTitle,locationInput);
+        const toolbar=document.createElement("div");toolbar.style.cssText="display:flex;align-items:center;gap:8px;overflow-x:auto;padding:12px 0 5px;border-top:1px solid "+line+";border-bottom:1px solid "+line+";margin-top:8px;";
+        const toolBtn=(label,icon,handler)=>{const btn=document.createElement("button");btn.type="button";btn.innerHTML='<span style="font-size:17px">'+icon+'</span><span>'+label+'</span>';btn.style.cssText="flex:0 0 auto;width:auto;display:flex;align-items:center;gap:6px;margin:0;padding:9px 11px;border:1px solid "+line+";border-radius:22px;background:"+soft+";color:"+fg+";font-size:11px;font-weight:700;white-space:nowrap;";btn.onclick=handler;toolbar.appendChild(btn);return btn;};
+        toolBtn("Photo/Video","▧",()=>fileInput.click());
+        toolBtn("Tag People","＠",()=>{tagPanel.style.display=tagPanel.style.display==="none"?"block":"none";locationPanel.style.display="none";});
+        toolBtn("Location","⌖",()=>{locationPanel.style.display=locationPanel.style.display==="none"?"block":"none";tagPanel.style.display="none";});
+        toolBtn("Category","▤",()=>{categoryLabel.scrollIntoView({behavior:"smooth",block:"center"});topic.focus();});
+        content.append(profileRow,caption,previewWrap,fileInput,toolbar,tagPanel,locationPanel,categoryLabel,topic);
+        const close=()=>{if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);overlay.remove();document.body.style.overflow=oldOverflow;};
+        cancel.onclick=close;
         save.onclick=async()=>{
-          const file=media.files&&media.files[0];const changes={content:caption.value.trim(),audience:audience.value,topic:topic.value||null};
-          if(file){
-            if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){appStatus("Sirf photo ya video select karein.");return;}
+          const changes={content:caption.value.trim(),audience:audience.value,topic:topic.value||null,tagged_user_ids:[...selectedTagIds],location:locationInput.value.trim()||null};
+          if(selectedFile){
             save.disabled=true;save.textContent="Uploading...";
             try{
-              const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+              const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
               const path=me.id+"/"+Date.now()+"_edit_"+safeName;
-              const {error:uploadError}=await db.storage.from("posts").upload(path,file,{contentType:file.type,upsert:false});
+              const {error:uploadError}=await db.storage.from("posts").upload(path,selectedFile,{contentType:selectedFile.type,upsert:false});
               if(uploadError)throw uploadError;
               const {data:publicData}=db.storage.from("posts").getPublicUrl(path);
-              changes.media_url=publicData.publicUrl;changes.media_type=file.type.startsWith("image/")?"image":"video";
-            }catch(error){save.disabled=false;save.textContent="Save Changes";appStatus("Media upload nahi hui: "+error.message);return;}
-          }
+              changes.media_url=publicData.publicUrl;changes.media_type=selectedFile.type.startsWith("video/")?"video":"image";
+            }catch(error){save.disabled=false;save.textContent="Save";appStatus("Media upload nahi hui: "+error.message);return;}
+          }else if(removeMedia){changes.media_url=null;changes.media_type=null;}
           save.disabled=true;save.textContent="Saving...";
-          const {error}=await db.from("posts").update(changes).eq("id",post.id);
-          if(error){save.disabled=false;save.textContent="Save Changes";appStatus("Post edit nahi ho payi: "+error.message);return;}
+          const {error}=await db.from("posts").update(changes).eq("id",post.id).eq("user_id",me.id);
+          if(error){save.disabled=false;save.textContent="Save";appStatus("Post edit nahi ho payi: "+error.message);return;}
           close();appStatus("Post updated successfully ❤️");await loadHomePosts();
         };
-        actionsRow.append(cancel,save);panel.append(heading,captionLabel,caption,audienceLabel,audience,topicLabel,topic,mediaLabel,media,note,actionsRow);overlay.appendChild(panel);document.body.appendChild(overlay);
+        overlay.append(top,content);document.body.appendChild(overlay);document.body.style.overflow="hidden";
       };
       const copyCaptionButton=makeMenuItem("📋  Copy Caption","inherit");
       copyCaptionButton.onclick=async()=>{
