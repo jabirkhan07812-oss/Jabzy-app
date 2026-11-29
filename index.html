@@ -4712,7 +4712,10 @@ async function loadHomePosts(){
   const uniquePosts=[...new Map((posts||[]).map(post=>[String(post.id),post])).values()];
   const interestSet=jabzyMyInterestSet||new Set();
   uniquePosts.sort((a,b)=>Number(interestSet.has(b.topic))-Number(interestSet.has(a.topic)));
-  const visiblePosts=jabzyActiveHomeTopic==="All"?uniquePosts:uniquePosts.filter(post=>post.topic===jabzyActiveHomeTopic);
+  const hiddenPostIds=new Set(JSON.parse(localStorage.getItem("jabzy_hidden_posts_"+me.id)||"[]"));
+  const notInterestedPostIds=new Set(JSON.parse(localStorage.getItem("jabzy_not_interested_posts_"+me.id)||"[]"));
+  const mutedPostUsers=new Set(JSON.parse(localStorage.getItem("jabzy_muted_post_users_"+me.id)||"[]"));
+  const visiblePosts=(jabzyActiveHomeTopic==="All"?uniquePosts:uniquePosts.filter(post=>post.topic===jabzyActiveHomeTopic)).filter(post=>!hiddenPostIds.has(String(post.id))&&!notInterestedPostIds.has(String(post.id))&&!mutedPostUsers.has(String(post.user_id)));
   box.replaceChildren();
   if(!visiblePosts.length){
     const empty=document.createElement("div");empty.style.cssText="text-align:center;padding:35px 12px;border-bottom:1px solid #382744;";
@@ -4823,7 +4826,7 @@ async function loadHomePosts(){
     shareButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
     shareButton.setAttribute("aria-label","Share post");shareButton.onclick=()=>openPostShare(post);
     actions.append(likeButton,commentButton,shareButton,saveButton);
-    if(jabzyOfficialAdminSession&&post.user_id===me.id){
+    if(me){
       const menuWrap=document.createElement("div");menuWrap.style.cssText="position:relative;margin-left:auto;flex:0 0 auto;";
       const menuButton=document.createElement("button");menuButton.type="button";menuButton.textContent="⋮";menuButton.setAttribute("aria-label","Post options");menuButton.title="Post options";menuButton.style.cssText="width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:25px;line-height:1;cursor:pointer;";
       const menu=document.createElement("div");menu.style.cssText="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:165px;padding:6px;border:1px solid #624477;border-radius:12px;background:#21152f;color:#f5eaff;box-shadow:0 8px 24px #0007;";
@@ -4890,7 +4893,73 @@ async function loadHomePosts(){
         appStatus("Post deleted successfully.");
         await loadHomePosts();
       };
+      const isPostOwner=post.user_id===me.id;
+      editPostButton.hidden=!isPostOwner;
+      deletePostButton.hidden=!isPostOwner;
       menu.append(editPostButton,copyCaptionButton,deletePostButton);
+      const addMenuAction=(label,color,handler)=>{
+        const item=makeMenuItem(label,color||"inherit");
+        item.style.borderRadius="10px";item.style.padding="11px 12px";item.style.margin="2px 0";
+        item.onmouseenter=()=>item.style.background=document.body.classList.contains("light-theme")?"#f1e8f8":"#382447";
+        item.onmouseleave=()=>item.style.background="transparent";
+        item.onclick=async()=>{menu.style.display="none";await handler();};
+        menu.appendChild(item);return item;
+      };
+      const copyPostLink=async()=>{
+        const link=window.location.origin+window.location.pathname+"#post-"+post.id;
+        try{await navigator.clipboard.writeText(link);appStatus("Post link copied.");}
+        catch(error){window.prompt("Copy post link:",link);}
+      };
+      addMenuAction("↗  Share Post",null,()=>openPostShare(post));
+      addMenuAction("🔗  Copy Post Link",null,copyPostLink);
+      addMenuAction(savedPostIds.has(String(post.id))?"🔖  Remove from Saved":"🔖  Save Post",null,()=>saveButton.click());
+      if(isPostOwner){
+        addMenuAction("📊  View Insights",null,async()=>{
+          const [likesResult,commentsResult]=await Promise.all([
+            db.from("post_likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+            db.from("post_comments").select("id",{count:"exact",head:true}).eq("post_id",post.id)
+          ]);
+          if(likesResult.error||commentsResult.error){appStatus("Insights load nahi ho paye.");return;}
+          appStatus("Post Insights · Likes: "+(likesResult.count||0)+" · Comments: "+(commentsResult.count||0));
+        });
+      }else{
+        addMenuAction("🙈  Hide Post",null,()=>{
+          const key="jabzy_hidden_posts_"+me.id;const ids=new Set(JSON.parse(localStorage.getItem(key)||"[]"));ids.add(String(post.id));localStorage.setItem(key,JSON.stringify([...ids]));card.remove();appStatus("Post aapki feed se hide kar di gayi.");
+        });
+        addMenuAction("💜  Not Interested",null,()=>{
+          const key="jabzy_not_interested_posts_"+me.id;const ids=new Set(JSON.parse(localStorage.getItem(key)||"[]"));ids.add(String(post.id));localStorage.setItem(key,JSON.stringify([...ids]));card.remove();appStatus("Aisi post kam dikhane ke liye preference save hui.");
+        });
+        addMenuAction("🔕  Mute User",null,()=>{
+          const key="jabzy_muted_post_users_"+me.id;const ids=new Set(JSON.parse(localStorage.getItem(key)||"[]"));ids.add(String(post.user_id));localStorage.setItem(key,JSON.stringify([...ids]));loadHomePosts();appStatus("Is user ki posts aapki feed mein hide hongi.");
+        });
+        addMenuAction("🚩  Report Post","#ff647d",()=>{
+          const overlay=document.createElement("div");
+          overlay.style.cssText="position:fixed;inset:0;z-index:100700;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,3,10,.72);backdrop-filter:blur(5px);";
+          const panel=document.createElement("div");
+          const light=document.body.classList.contains("light-theme");
+          panel.style.cssText="width:100%;max-width:420px;max-height:86vh;overflow:auto;padding:20px;border:1px solid "+(light?"#e3d5ed":"#654477")+";border-radius:22px;background:"+(light?"#fff":"#21152f")+";color:"+(light?"#30213b":"#f5eaff")+";box-shadow:0 18px 50px #0008;";
+          const title=document.createElement("h3");title.textContent="Report this Post";title.style.cssText="margin:0 0 7px;color:"+(light?"#873cb0":"#ff8ac5")+";";
+          const subtitle=document.createElement("p");subtitle.textContent="Why are you reporting this post?";subtitle.style.cssText="font-size:12px;opacity:.75;margin:0 0 14px;";
+          const reasons=["Spam","Harassment or bullying","Hate speech","Nudity or sexual content","Violence or dangerous acts","False information","Something else"];
+          const choices=document.createElement("div");choices.style.cssText="display:grid;gap:7px;";
+          reasons.forEach(reason=>{const label=document.createElement("label");label.style.cssText="display:flex;align-items:center;gap:9px;padding:10px;border-radius:11px;background:"+(light?"#f7f2fa":"#30213e")+";font-size:13px;";const radio=document.createElement("input");radio.type="radio";radio.name="jabzyHomePostReportReason";radio.value=reason;radio.style.cssText="width:17px;height:17px;margin:0;accent-color:#a64bd0;";label.append(radio,document.createTextNode(reason));choices.appendChild(label);});
+          const details=document.createElement("textarea");details.maxLength=500;details.placeholder="Add details (optional)";details.style.cssText="width:100%;min-height:76px;box-sizing:border-box;margin:13px 0;padding:11px;border:1px solid "+(light?"#e2d6ea":"#654477")+";border-radius:12px;background:"+(light?"#faf7fc":"#171020")+";color:"+(light?"#30213b":"#fff")+";";
+          const buttons=document.createElement("div");buttons.style.cssText="display:flex;gap:9px;";
+          const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.style.cssText="flex:1;margin:0;padding:12px;background:"+(light?"#eee6f3":"#453451")+";color:"+(light?"#493653":"#fff")+";";
+          const submit=document.createElement("button");submit.type="button";submit.textContent="Submit Report";submit.disabled=true;submit.style.cssText="flex:1;margin:0;padding:12px;background:linear-gradient(100deg,#e94f9d,#8752dc);";
+          choices.addEventListener("change",()=>{submit.disabled=!choices.querySelector("input:checked");});
+          const closeReport=()=>overlay.remove();cancel.onclick=closeReport;overlay.addEventListener("click",event=>{if(event.target===overlay)closeReport();});
+          submit.onclick=async()=>{
+            const selected=choices.querySelector("input:checked");if(!selected)return;
+            submit.disabled=true;submit.textContent="Submitting...";
+            const reason="Home Post report | Post ID: "+post.id+" | Category: "+selected.value+(details.value.trim()?" | Details: "+details.value.trim():"");
+            const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:post.user_id,reason:reason.slice(0,500)});
+            if(error){submit.disabled=false;submit.textContent="Submit Report";appStatus("Report submit nahi hui: "+error.message);return;}
+            closeReport();appStatus("Report admin ko bhej di gayi. Shukriya.");
+          };
+          buttons.append(cancel,submit);panel.append(title,subtitle,choices,details,buttons);overlay.appendChild(panel);document.body.appendChild(overlay);
+        });
+      }
       menuButton.onclick=event=>{event.stopPropagation();menu.style.display=menu.style.display==="none"?"block":"none";};
       document.addEventListener("click",event=>{if(!menuWrap.contains(event.target))menu.style.display="none";},{once:false});
       menuWrap.append(menuButton,menu);header.appendChild(menuWrap);
