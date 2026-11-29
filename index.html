@@ -10997,7 +10997,7 @@ async function shareJoinedRoom(){
 }
 
   
-async async function openRoomInvitePicker(){
+async function openRoomInvitePicker(){
   if(!currentJoinedRoom || !me) return;
 
   const {data:membership,error:membershipError}=await db
