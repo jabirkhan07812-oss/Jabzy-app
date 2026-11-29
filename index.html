@@ -1812,18 +1812,34 @@ body.light-theme .jabzy-reel-skeleton-card span:after,body.light-theme .jabzy-re
 @keyframes jabzyReelOptionsUp{from{transform:translate3d(0,35px,0);opacity:.7}to{transform:translate3d(0,0,0);opacity:1}}
 .jabzy-reel-options-handle{height:25px;display:flex;justify-content:center;align-items:center;touch-action:pan-y}
 .jabzy-reel-options-handle i{width:42px;height:4px;border-radius:8px;background:#85818a}
-.jabzy-reel-options-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:7px 0 17px;border-bottom:1px solid rgba(255,255,255,.12)}
-.jabzy-reel-options-shortcuts button{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0;padding:0;background:transparent;color:inherit}
-.jabzy-reel-options-shortcuts button span{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;background:#403a46;font-size:22px}
-.jabzy-reel-options-shortcuts button small{font-size:11px;font-weight:700}
-.jabzy-reel-options-list{padding-top:7px}
-.jabzy-reel-options-list button{width:100%;display:flex;align-items:center;gap:14px;margin:0;padding:15px 3px;background:transparent;color:inherit;text-align:left;font-size:14px;font-weight:650;border-radius:0}
-.jabzy-reel-options-list button span{width:24px;text-align:center;font-size:19px}
-.jabzy-reel-options-list button.is-report{color:#ff5268}
+.jabzy-reel-options-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:7px 0 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.jabzy-reel-options-shortcuts button{min-width:0;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0;padding:10px 4px;border:1px solid #51465e;border-radius:17px;background:linear-gradient(145deg,#39313f,#2d2835);color:inherit;box-shadow:inset 0 1px rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.12);transition:transform .15s ease,background .15s ease}
+.jabzy-reel-options-shortcuts button:active,.jabzy-reel-options-list button:active{transform:scale(.97)}
+.jabzy-reel-options-shortcuts button span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#69448b,#49335f);font-size:21px;color:#f5e6ff}
+.jabzy-reel-options-shortcuts button small{font-size:11px;font-weight:800;white-space:nowrap}
+.jabzy-reel-options-list{display:grid;gap:8px;padding-top:14px}
+.jabzy-reel-options-list button{width:100%;min-height:51px;display:flex;align-items:center;gap:13px;margin:0;padding:9px 13px;border:1px solid #49414f;border-radius:15px;background:linear-gradient(110deg,#37313d,#302b36);color:inherit;text-align:left;font-size:13px;font-weight:750;box-shadow:inset 0 1px rgba(255,255,255,.045);transition:transform .15s ease,background .15s ease}
+.jabzy-reel-options-list button span{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:11px;background:#4a4053;color:#e9d8f7;text-align:center;font-size:18px}
+.jabzy-reel-options-list button[data-option="interested"]{border-color:#70436e;background:linear-gradient(105deg,#452c49,#342b3b)}
+.jabzy-reel-options-list button[data-option="interested"] span{background:#70416f;color:#ffd9f0}
+.jabzy-reel-options-list button[data-option="not-interested"] span{background:#49424e;color:#e1d9e8}
+.jabzy-reel-options-list button[data-option="download"]{border-color:#345c70;background:linear-gradient(105deg,#263e4d,#302e3d)}
+.jabzy-reel-options-list button[data-option="download"] span{background:#315e78;color:#d9f3ff}
+.jabzy-reel-options-list button.is-report{border-color:#713b4a;background:linear-gradient(105deg,#482b38,#342832);color:#ff7184}
+.jabzy-reel-options-list button.is-report span{background:#713b4a;color:#ffdce2}
 .jabzy-reel-options-list button:disabled{opacity:.55}
 body.light-theme .jabzy-reel-options-panel{background:#fff;color:#30213b}
 body.light-theme .jabzy-reel-options-shortcuts{border-color:#eee6f2}
-body.light-theme .jabzy-reel-options-shortcuts button span{background:#f0eaf4}
+body.light-theme .jabzy-reel-options-shortcuts button{border-color:#e6d9ed;background:linear-gradient(145deg,#fff,#f6f0fa);box-shadow:0 4px 12px rgba(70,35,90,.07)}
+body.light-theme .jabzy-reel-options-shortcuts button span{background:linear-gradient(145deg,#eadcf4,#f5eafa);color:#8044a8}
+body.light-theme .jabzy-reel-options-list button{border-color:#e7dced;background:linear-gradient(105deg,#fff,#f8f4fa);color:#3c2a49;box-shadow:0 3px 10px rgba(70,35,90,.05)}
+body.light-theme .jabzy-reel-options-list button span{background:#eee4f4;color:#8145a5}
+body.light-theme .jabzy-reel-options-list button[data-option="interested"]{border-color:#efd7e9;background:linear-gradient(105deg,#fff7fc,#f9eff8)}
+body.light-theme .jabzy-reel-options-list button[data-option="interested"] span{background:#f2dced;color:#a33e83}
+body.light-theme .jabzy-reel-options-list button[data-option="download"]{border-color:#d8e8f0;background:linear-gradient(105deg,#f5fbff,#eef6fa)}
+body.light-theme .jabzy-reel-options-list button[data-option="download"] span{background:#dceef7;color:#286d91}
+body.light-theme .jabzy-reel-options-list button.is-report{border-color:#f0d6dc;background:linear-gradient(105deg,#fff7f8,#fbf0f2);color:#d43f59}
+body.light-theme .jabzy-reel-options-list button.is-report span{background:#f8dfe4;color:#c83250}
 body.light-theme .jabzy-reel-options-handle i{background:#c7bdce}
 </style>
 </head>
