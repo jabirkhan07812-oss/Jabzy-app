@@ -4509,7 +4509,7 @@ async function initHomePostComposer(){
   const modalAvatar=document.getElementById("homePostModalAvatar");
   if(modalAvatar&&avatar&&avatar.querySelector("img")){modalAvatar.replaceChildren(avatar.querySelector("img").cloneNode(true));modalAvatar.firstChild.style.cssText="width:100%;height:100%;object-fit:cover;";}
 
-  if(jabzyOfficialAdminSession)await loadHomePosts();
+  await loadHomePosts();
   if(avatar){
     const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",me.id).maybeSingle();
     if(profile?.photo_url){
@@ -4546,7 +4546,6 @@ function updateHomePostAudienceHint(){
 }
 function openHomePostComposer(){
   if(!me){appStatus("Please login first.");return;}
-  if(!jabzyOfficialAdminSession){appStatus("Create Post feature coming soon ❤️");return;}
   const modal=document.getElementById("homePostModal");
   if(modal){modal.style.display="block";document.body.style.overflow="hidden";const caption=document.getElementById("homePostText");if(caption){caption.value="";caption.placeholder="What's on your mind, JABZY?";caption.style.display="block";caption.style.height="auto";}const input=document.getElementById("homePostMedia");if(input)input.value="";clearHomePostInlinePreview();document.getElementById("homePostButton").textContent="Post";}
 }
@@ -4639,7 +4638,7 @@ function showJabzyFeedUploadLine(message){
 }
 function hideJabzyFeedUploadLine(){const line=document.getElementById("jabzyFeedUploadLine");if(line)line.style.display="none";}
 async function publishJabzyEditedPost(){
-  if(!me||!jabzyOfficialAdminSession)return;
+  if(!me)return;
   const button=document.getElementById("jabzyPostPublishButton"),status=document.getElementById("jabzyPostCaptionStatus");
   const content=document.getElementById("jabzyPostCaptionText").value.trim(),file=jabzyPendingPostEditedFile;
   if(!content&&!file){status.textContent="Caption likhein ya photo/video add karein.";return;}
@@ -4672,7 +4671,6 @@ async function publishJabzyEditedPost(){
 }
 async function handleHomePost(){
   if(!me){appStatus("Please login first.");return;}
-  if(!jabzyOfficialAdminSession){appStatus("Create Post feature coming soon ❤️");return;}
   const fileInput=document.getElementById("homePostMedia"),file=fileInput.files&&fileInput.files[0];
   if(file){previewHomePostMedia({target:fileInput});return;}
   const text=document.getElementById("homePostText").value.trim();
