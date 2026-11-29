@@ -1902,21 +1902,16 @@ body.light-theme .jabzy-chat-search-preview{color:#352941}
 
 
 <style id="jabzy-chat-inline-search">
-.jabzy-chat-inline-search{display:flex;align-items:center;gap:5px;width:100%;min-width:0;margin-top:5px;padding:3px 6px;border:1px solid #795394;border-radius:12px;background:#1b1425;box-sizing:border-box}
-.jabzy-chat-inline-search>span:first-child{font-size:21px;color:#d9a9f3;line-height:1}
-.jabzy-chat-inline-search input{flex:1;min-width:0;width:40px;margin:0;padding:7px 2px;border:0!important;outline:none!important;background:transparent!important;color:#fff!important;font-size:12px!important;box-shadow:none!important}
-.jabzy-chat-inline-search input::placeholder{color:#b9a9c5}
-.jabzy-chat-inline-count{flex-shrink:0;color:#d8b8ed;font-size:10px;white-space:nowrap}
-.jabzy-chat-inline-search button{flex-shrink:0;width:25px;height:25px;margin:0;padding:0;border:0;border-radius:7px;background:#ffffff13;color:#fff;font-size:15px;line-height:1}
+.jabzy-chat-inline-search{width:100%;min-height:48px;flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;background:#075e54;border-bottom:1px solid rgba(255,255,255,.12);box-sizing:border-box}
+.jabzy-chat-inline-search-icon{flex:0 0 auto;font-size:21px;line-height:1;color:#e6f4f1}
+.jabzy-chat-inline-search input{flex:1!important;min-width:0!important;width:0!important;margin:0!important;padding:9px 2px!important;border:0!important;border-radius:0!important;outline:none!important;background:transparent!important;color:#fff!important;font-size:14px!important;box-shadow:none!important}
+.jabzy-chat-inline-search input::placeholder{color:#d1e5e1!important;opacity:1}
+.jabzy-chat-inline-count{flex:0 0 auto;color:#e4f1ee;font-size:10px;white-space:nowrap}
+.jabzy-chat-inline-search button{flex:0 0 29px;width:29px;height:29px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:17px;line-height:1}
+.jabzy-chat-inline-close{font-size:23px!important}
 .jabzy-chat-inline-status{display:none}
-.jabzy-chat-inline-close{flex-shrink:0;width:30px;height:30px;margin:0 0 0 4px;padding:0;border:0;border-radius:50%;background:#ffffff16;color:inherit;font-size:23px;line-height:1}
-body.light-theme .jabzy-chat-inline-search{background:#f7f2fa;border-color:#dfcde9}
-body.light-theme .jabzy-chat-inline-search>span:first-child{color:#8846ae}
-body.light-theme .jabzy-chat-inline-search input{color:#30213b!important}
-body.light-theme .jabzy-chat-inline-search input::placeholder{color:#92839b}
-body.light-theme .jabzy-chat-inline-count{color:#79429a}
-body.light-theme .jabzy-chat-inline-search button{background:#eee3f5;color:#59356f}
-body.light-theme .jabzy-chat-inline-close{background:#eee3f5;color:#59356f}
+body.light-theme .jabzy-chat-inline-search{background:#075e54;border-bottom-color:#d8e7e3}
+@media(max-width:360px){.jabzy-chat-inline-search{gap:5px;padding-left:8px;padding-right:8px}.jabzy-chat-inline-search button{flex-basis:26px;width:26px;height:26px}.jabzy-chat-inline-count{font-size:9px}}
 </style>
 
 </head>
@@ -7243,12 +7238,6 @@ function closeChatSearch(){
   if(!state)return;
   clearTimeout(state.timer);
   state.inputWrap.remove();
-  state.title.style.display=state.titleDisplay;
-  state.info.style.display=state.infoDisplay;
-  state.online.style.display=state.onlineDisplay;
-  state.typing.style.display=state.typingDisplay;
-  state.hiddenButtons.forEach(item=>item.element.style.display=item.display);
-  state.closeButton.remove();
   chatWindow._jabzyInlineSearch=null;
 }
 async function jumpToChatSearchMatch(match,state){
@@ -7310,30 +7299,39 @@ function searchInChat(){
   document.getElementById("chatOptionsMenu").style.display="none";
   closeChatSearch();
   const title=document.getElementById("chatTitle");
-  const info=document.getElementById("chatProfileInfo");
-  const online=document.getElementById("chatOnlineStatus");
-  const typing=document.getElementById("typingStatus");
-  const titleWrap=title.parentElement;
-  const topbar=title.closest(".jabzy-chat-topbar");
-  const hiddenButtons=Array.from(topbar.querySelectorAll(".jabzy-chat-icon-btn")).map(element=>({element,display:element.style.display}));
-  hiddenButtons.forEach(item=>item.element.style.display="none");
+  const infofunction searchInChat(){
+  const chatWindow=document.getElementById("chatWindow");
+  const chatUserId=selected;
+  if(!chatUserId||!chatWindow)return;
+  document.getElementById("chatOptionsMenu").style.display="none";
+  closeChatSearch();
+  const topbar=document.querySelector("#chatWindow .jabzy-chat-topbar");
+  if(!topbar)return;
   const inputWrap=document.createElement("div");
   inputWrap.className="jabzy-chat-inline-search";
-  const searchIcon=document.createElement("span");searchIcon.textContent="⌕";
+  const searchIcon=document.createElement("span");
+  searchIcon.className="jabzy-chat-inline-search-icon";
+  searchIcon.textContent="⌕";
   const input=document.createElement("input");
-  input.type="search";input.placeholder="Search messages...";input.autocomplete="off";input.setAttribute("aria-label","Search messages");
-  const counter=document.createElement("span");counter.className="jabzy-chat-inline-count";
-  const prev=document.createElement("button");prev.type="button";prev.textContent="↑";prev.setAttribute("aria-label","Previous result");
-  const next=document.createElement("button");next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
-  const status=document.createElement("span");status.className="jabzy-chat-inline-status";
-  inputWrap.append(searchIcon,input,counter,prev,next,status);
-  titleWrap.insertBefore(inputWrap,info.nextSibling);
-  const original={title:title.style.display,info:info.style.display,online:online.style.display,typing:typing.style.display};
+  input.type="search";
+  input.placeholder="Search messages...";
+  input.autocomplete="off";
+  input.setAttribute("aria-label","Search messages");
+  const counter=document.createElement("span");
+  counter.className="jabzy-chat-inline-count";
+  const prev=document.createElement("button");
+  prev.type="button";prev.textContent="↑";prev.setAttribute("aria-label","Previous result");
+  const next=document.createElement("button");
+  next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
+  const status=document.createElement("span");
+  status.className="jabzy-chat-inline-status";
   const close=document.createElement("button");
-  close.type="button";close.className="jabzy-chat-inline-close";close.textContent="×";close.setAttribute("aria-label","Close message search");
+  close.type="button";close.className="jabzy-chat-inline-close";
+  close.textContent="×";close.setAttribute("aria-label","Close message search");
   close.onclick=closeChatSearch;
-  topbar.appendChild(close);
-  const state={chatUserId,title,info,online,typing,titleDisplay:original.title,infoDisplay:original.info,onlineDisplay:original.online,typingDisplay:original.typing,hiddenButtons,inputWrap,input,counter,status,closeButton:close,matches:[],index:0,timer:null};
+  inputWrap.append(searchIcon,input,counter,prev,next,close,status);
+  topbar.insertAdjacentElement("afterend",inputWrap);
+  const state={chatUserId,inputWrap,input,counter,status,matches:[],index:0,timer:null};
   chatWindow._jabzyInlineSearch=state;
   const navigate=direction=>{
     if(!state.matches.length)return;
@@ -7347,7 +7345,7 @@ function searchInChat(){
     clearTimeout(state.timer);
     const term=input.value.trim();
     if(!term){state.matches=[];counter.textContent="";status.textContent="";return;}
-    status.textContent="…";
+    status.textContent="Searching...";
     state.timer=setTimeout(()=>runChatSearch(term,state),300);
   });
   input.addEventListener("keydown",e=>{
@@ -7358,18 +7356,7 @@ function searchInChat(){
     }else if(e.key==="Escape"){e.preventDefault();closeChatSearch();}
   });
   setTimeout(()=>input.focus(),80);
-}
-
-function chatBlockCurrent(){
-  if(!selected)return;
-  const name=document.getElementById("chatTitle").innerText;
-  document.getElementById("chatOptionsMenu").style.display="none";
-  blockUser(selected,name);
-}
-
-function chatReportCurrent(){
-  if(!selected)return;
-  const name=document.getElementById("chatTitle").innerText;
+}("chatTitle").innerText;
   document.getElementById("chatOptionsMenu").style.display="none";
   reportUser(selected,name);
   }
