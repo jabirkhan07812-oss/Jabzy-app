@@ -2822,7 +2822,7 @@ box-sizing:border-box;
 
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
       <button class="jabzy-chat-icon-btn" onclick="startVoiceCall()" title="Voice Call" aria-label="Voice Call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1C10 20 4 14 4 5a1 1 0 0 1 1-1Z"/></svg></button>
-      <button class="jabzy-chat-icon-btn" onclick="chatComingSoon('Video Call')" title="Video Call" aria-label="Video Call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
+      <button class="jabzy-chat-icon-btn" onclick="startVideoCall()" title="Video Call" aria-label="Video Call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
       <button class="jabzy-chat-icon-btn jabzy-chat-more-btn" onclick="showChatMenu()" title="More options" aria-label="More options">⋮</button>
         </div>
   </div>
@@ -7562,7 +7562,7 @@ async function setupVoiceCallListener(){
     })
     .subscribe();
 }
-async function startVoiceCall(){
+async function startCall(mediaType="audio"){
   if(!me||!selected){appStatus("Pehle kisi user ki chat kholein.");return;}
   if(jabzyVoiceCall||jabzyVoiceIncomingCall){appStatus("Ek call pehle se chal rahi hai.");return;}
   const calleeId=selected;
@@ -7583,7 +7583,7 @@ async function startVoiceCall(){
     }
     const call={id:callRow.call_id};
     const channel=db.channel("jabzy-voice-call:"+call.id,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,channel,pc:null,stream:null,role:"caller",connected:false};
+    jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,mediaType,channel,pc:null,stream:null,role:"caller",connected:false};
     voiceCallPanel("Calling…","Calling…",[
       {label:"Cancel",icon:"×",onClick:()=>endVoiceCall("ended")}
     ],profile?.photo_url||null,profile?.username||"JABZY user");
@@ -7605,7 +7605,7 @@ async function startVoiceCall(){
       await db.removeChannel(notifyChannel);
       throw new Error("Dusre user tak call notification nahi pahunchi.");
     }
-    await notifyChannel.send({type:"broadcast",event:"incoming-call",payload:{callId:call.id,callerId:me.id,calleeId,callerName:profile?.username||"JABZY user",callerPhoto:profile?.photo_url||null}});
+    await notifyChannel.send({type:"broadcast",event:"incoming-call",payload:{callId:call.id,callerId:me.id,calleeId,callerName:profile?.username||"JABZY user",callerPhoto:profile?.photo_url||null,mediaType}});
     await db.removeChannel(notifyChannel);
     const started=Date.now();
     jabzyVoiceCall.ringTimer=setInterval(async()=>{
@@ -7631,7 +7631,7 @@ async function acceptVoiceCall(){
     const {error}=await db.rpc("set_voice_call_status",{p_call_id:incoming.callId,p_status:"accepted"});
     if(error)throw error;
     const channel=db.channel("jabzy-voice-call:"+incoming.callId,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,peerName:incoming.callerName||"JABZY user",peerPhoto:incoming.callerPhoto||null,channel,pc:null,stream:null,role:"callee",connected:false};
+    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,peerName:incoming.callerName||"JABZY user",peerPhoto:incoming.callerPhoto||null,mediaType:incoming.mediaType==="video"?"video":"audio",channel,pc:null,stream:null,role:"callee",connected:false};
     jabzyVoiceIncomingCall=null;
     voiceCallPanel("Connecting…","Connecting…",[
       {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
@@ -7676,7 +7676,7 @@ async function prepareVoicePeer(makeOffer){
       sampleRate:{ideal:48000},
       sampleSize:{ideal:16}
     },
-    video:false
+    video:call.mediaType==="video"?{facingMode:"user",width:{ideal:1280},height:{ideal:720}}:false
   });
   const pc=new RTCPeerConnection({
     iceServers:[{urls:"stun:stun.l.google.com:19302"}],
@@ -7738,6 +7738,8 @@ async function handleVoiceCallSignal(payload){
     }
   }catch(error){console.error("Voice signal:",error);}
 }
+async function startVoiceCall(){return startCall("audio");}
+async function startVideoCall(){return startCall("video");}
 let jabzyVoiceMuted=false;
 function toggleVoiceCallMute(){
   if(!jabzyVoiceCall?.stream)return;
