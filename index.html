@@ -4554,6 +4554,7 @@ function openHomePostComposer(){
 function syncHomePostKeyboardLayout(){
   const modal=document.getElementById("homePostModal"),dock=document.getElementById("homePostMediaDock");if(!modal||!dock||modal.style.display==="none")return;
   const vv=window.visualViewport,active=modal.contains(document.activeElement),keyboardOpen=!!(vv&&active&&window.innerHeight-(vv.height+vv.offsetTop)>120);
+  if(keyboardOpen){const picker=document.getElementById("jabzyTextBackgroundPicker");if(picker)picker.style.display="none";}
   const keyboardHeight=keyboardOpen?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
   dock.style.bottom=keyboardHeight+"px";
   modal.style.height=keyboardOpen?Math.max(240,vv.height)+"px":"100dvh";
