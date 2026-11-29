@@ -1900,6 +1900,25 @@ body.light-theme .jabzy-chat-search-preview{color:#352941}
 @media(max-width:380px){.jabzy-chat-search-overlay{padding:12px}.jabzy-chat-search-panel{max-height:72dvh;border-radius:17px}}
 </style>
 
+
+<style id="jabzy-chat-inline-search">
+.jabzy-chat-inline-search{display:flex;align-items:center;gap:5px;width:100%;min-width:0;margin-top:5px;padding:3px 6px;border:1px solid #795394;border-radius:12px;background:#1b1425;box-sizing:border-box}
+.jabzy-chat-inline-search>span:first-child{font-size:21px;color:#d9a9f3;line-height:1}
+.jabzy-chat-inline-search input{flex:1;min-width:0;width:40px;margin:0;padding:7px 2px;border:0!important;outline:none!important;background:transparent!important;color:#fff!important;font-size:12px!important;box-shadow:none!important}
+.jabzy-chat-inline-search input::placeholder{color:#b9a9c5}
+.jabzy-chat-inline-count{flex-shrink:0;color:#d8b8ed;font-size:10px;white-space:nowrap}
+.jabzy-chat-inline-search button{flex-shrink:0;width:25px;height:25px;margin:0;padding:0;border:0;border-radius:7px;background:#ffffff13;color:#fff;font-size:15px;line-height:1}
+.jabzy-chat-inline-status{display:none}
+.jabzy-chat-inline-close{flex-shrink:0;width:30px;height:30px;margin:0 0 0 4px;padding:0;border:0;border-radius:50%;background:#ffffff16;color:inherit;font-size:23px;line-height:1}
+body.light-theme .jabzy-chat-inline-search{background:#f7f2fa;border-color:#dfcde9}
+body.light-theme .jabzy-chat-inline-search>span:first-child{color:#8846ae}
+body.light-theme .jabzy-chat-inline-search input{color:#30213b!important}
+body.light-theme .jabzy-chat-inline-search input::placeholder{color:#92839b}
+body.light-theme .jabzy-chat-inline-count{color:#79429a}
+body.light-theme .jabzy-chat-inline-search button{background:#eee3f5;color:#59356f}
+body.light-theme .jabzy-chat-inline-close{background:#eee3f5;color:#59356f}
+</style>
+
 </head>
 <body>
   
@@ -7219,122 +7238,127 @@ function showChatMenu(){
   }
 
 function closeChatSearch(){
-  const overlay=document.getElementById("jabzyChatSearchOverlay");
-  if(overlay)overlay.remove();
+  const chatWindow=document.getElementById("chatWindow");
+  const state=chatWindow?._jabzyInlineSearch;
+  if(!state)return;
+  clearTimeout(state.timer);
+  state.inputWrap.remove();
+  state.title.style.display=state.titleDisplay;
+  state.info.style.display=state.infoDisplay;
+  state.online.style.display=state.onlineDisplay;
+  state.typing.style.display=state.typingDisplay;
+  state.hiddenButtons.forEach(item=>item.element.style.display=item.display);
+  state.closeButton.remove();
+  chatWindow._jabzyInlineSearch=null;
 }
-async function runChatSearch(term,list,status){
-  const chatUserId=selected;
-  if(!chatUserId||!term.trim())return;
-  status.textContent="Searching...";
-  list.replaceChildren();
+async function jumpToChatSearchMatch(match,state){
+  if(!match||selected!==state.chatUserId)return;
+  let row=document.querySelector('#messages [data-message-id="'+String(match.id).replace(/"/g,'\\"')+'"]');
+  let tries=0;
+  while(!row&&tries<40&&selected===state.chatUserId){
+    const box=document.getElementById("messages");
+    const oldest=Array.from(box.children).filter(x=>x.dataset.messageId&&x.dataset.createdAt).sort((a,b)=>new Date(a.dataset.createdAt)-new Date(b.dataset.createdAt))[0];
+    if(oldest&&new Date(oldest.dataset.createdAt)<=new Date(match.created_at))break;
+    const before=box.children.length;
+    await loadMessages(true,true);
+    if(box.children.length===before)break;
+    row=document.querySelector('#messages [data-message-id="'+String(match.id).replace(/"/g,'\\"')+'"]');
+    tries++;
+  }
+  row=row||document.querySelector('#messages [data-message-id="'+String(match.id).replace(/"/g,'\\"')+'"]');
+  if(row){
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    row.classList.add("jabzy-chat-search-highlight");
+    setTimeout(()=>row?.classList.remove("jabzy-chat-search-highlight"),2200);
+  }else state.status.textContent="Message history mein nahi mila";
+}
+async function runChatSearch(term,state){
+  if(!term.trim()||selected!==state.chatUserId)return;
+  state.status.textContent="Searching...";
+  state.matches=[];
+  state.index=0;
+  state.counter.textContent="…";
   try{
     const escaped=term.trim().replace(/[%_]/g,"\\$&");
     const {data,error}=await db.from("messages")
       .select("id,sender_id,message,created_at")
-      .or("and(sender_id.eq."+me.id+",receiver_id.eq."+chatUserId+"),and(sender_id.eq."+chatUserId+",receiver_id.eq."+me.id+")")
+      .or("and(sender_id.eq."+me.id+",receiver_id.eq."+state.chatUserId+"),and(sender_id.eq."+state.chatUserId+",receiver_id.eq."+me.id+")")
       .ilike("message","%"+escaped+"%")
       .order("created_at",{ascending:false})
-      .limit(50);
+      .limit(100);
     if(error)throw error;
-    if(chatUserId!==selected)return;
-    const results=(data||[]).filter(m=>!String(m.message||"").startsWith("PHOTO:")&&!String(m.message||"").startsWith("VOICE:")&&!String(m.message||"").startsWith("GIFT:"));
-    status.textContent=results.length?results.length+" messages found":"No matching messages";
-    results.forEach(m=>{
-      const item=document.createElement("button");
-      item.type="button";
-      item.className="jabzy-chat-search-result";
-      const meta=document.createElement("span");
-      meta.className="jabzy-chat-search-meta";
-      meta.textContent=(m.sender_id===me.id?"You":document.getElementById("chatTitle")?.textContent||"User")+" · "+new Date(m.created_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
-      const preview=document.createElement("span");
-      preview.className="jabzy-chat-search-preview";
-      const messageText=String(m.message||"");
-      const matchAt=messageText.toLowerCase().indexOf(term.trim().toLowerCase());
-      if(matchAt>=0){
-        preview.append(document.createTextNode(messageText.slice(0,matchAt)));
-        const mark=document.createElement("mark");
-        mark.textContent=messageText.slice(matchAt,matchAt+term.trim().length);
-        preview.appendChild(mark);
-        preview.append(document.createTextNode(messageText.slice(matchAt+term.trim().length)));
-      }else preview.textContent=messageText;
-      item.append(meta,preview);
-      item.addEventListener("click",async()=>{
-        closeChatSearch();
-        let row=document.querySelector('#messages [data-message-id="'+String(m.id).replace(/"/g,'\\"')+'"]');
-        let tries=0;
-        while(!row&&tries<30&&selected===chatUserId){
-          const box=document.getElementById("messages");
-          const oldest=Array.from(box.children).filter(x=>x.dataset.messageId&&x.dataset.createdAt).sort((a,b)=>new Date(a.dataset.createdAt)-new Date(b.dataset.createdAt))[0];
-          if(oldest&&new Date(oldest.dataset.createdAt)<=new Date(m.created_at))break;
-          const before=box.children.length;
-          await loadMessages(true,true);
-          if(box.children.length===before)break;
-          row=document.querySelector('#messages [data-message-id="'+String(m.id).replace(/"/g,'\\"')+'"]');
-          tries++;
-        }
-        row=row||document.querySelector('#messages [data-message-id="'+String(m.id).replace(/"/g,'\\"')+'"]');
-        if(row){
-          row.scrollIntoView({behavior:"smooth",block:"center"});
-          row.classList.add("jabzy-chat-search-highlight");
-          setTimeout(()=>row?.classList.remove("jabzy-chat-search-highlight"),2200);
-        }else appStatus("Message chat history mein nahi mil paya.");
-      });
-      list.appendChild(item);
-    });
+    if(selected!==state.chatUserId)return;
+    state.matches=(data||[]).filter(m=>!String(m.message||"").startsWith("PHOTO:")&&!String(m.message||"").startsWith("VOICE:")&&!String(m.message||"").startsWith("GIFT:"));
+    if(!state.matches.length){
+      state.status.textContent="No matching messages";
+      state.counter.textContent="0";
+      return;
+    }
+    state.status.textContent=state.matches.length+" matches";
+    state.counter.textContent="1/"+state.matches.length;
+    await jumpToChatSearchMatch(state.matches[0],state);
   }catch(error){
-    status.textContent="Search nahi ho paya: "+(error.message||"Please try again");
+    state.status.textContent="Search failed";
+    state.counter.textContent="!";
+    appStatus("Search error: "+(error.message||"Please try again"));
   }
 }
 function searchInChat(){
+  const chatWindow=document.getElementById("chatWindow");
   const chatUserId=selected;
-  if(!chatUserId)return;
+  if(!chatUserId||!chatWindow)return;
   document.getElementById("chatOptionsMenu").style.display="none";
   closeChatSearch();
-  const overlay=document.createElement("div");
-  overlay.id="jabzyChatSearchOverlay";
-  overlay.className="jabzy-chat-search-overlay";
-  const panel=document.createElement("section");
-  panel.className="jabzy-chat-search-panel";
-  panel.setAttribute("role","dialog");
-  panel.setAttribute("aria-modal","true");
-  panel.setAttribute("aria-label","Search messages");
-  const header=document.createElement("div");
-  header.className="jabzy-chat-search-header";
-  const title=document.createElement("strong");
-  title.textContent="Search messages";
-  const close=document.createElement("button");
-  close.type="button";close.className="jabzy-chat-search-close";close.textContent="×";close.setAttribute("aria-label","Close search");
-  close.onclick=closeChatSearch;
-  header.append(title,close);
-  const searchRow=document.createElement("div");
-  searchRow.className="jabzy-chat-search-field";
-  const icon=document.createElement("span");icon.textContent="⌕";
+  const title=document.getElementById("chatTitle");
+  const info=document.getElementById("chatProfileInfo");
+  const online=document.getElementById("chatOnlineStatus");
+  const typing=document.getElementById("typingStatus");
+  const titleWrap=title.parentElement;
+  const topbar=title.closest(".jabzy-chat-topbar");
+  const hiddenButtons=Array.from(topbar.querySelectorAll(".jabzy-chat-icon-btn")).map(element=>({element,display:element.style.display}));
+  hiddenButtons.forEach(item=>item.element.style.display="none");
+  const inputWrap=document.createElement("div");
+  inputWrap.className="jabzy-chat-inline-search";
+  const searchIcon=document.createElement("span");searchIcon.textContent="⌕";
   const input=document.createElement("input");
   input.type="search";input.placeholder="Search messages...";input.autocomplete="off";input.setAttribute("aria-label","Search messages");
-  searchRow.append(icon,input);
-  const status=document.createElement("div");status.className="jabzy-chat-search-status";status.textContent="Type to search this chat";
-  const list=document.createElement("div");list.className="jabzy-chat-search-results";
-  panel.append(header,searchRow,status,list);
-  overlay.appendChild(panel);
-  overlay.addEventListener("click",e=>{if(e.target===overlay)closeChatSearch();});
-  document.addEventListener("keydown",function jabzySearchEscape(e){if(e.key==="Escape"&&document.getElementById("jabzyChatSearchOverlay")){closeChatSearch();document.removeEventListener("keydown",jabzySearchEscape);}});
-  document.body.appendChild(overlay);
-  let searchTimer=null;
+  const counter=document.createElement("span");counter.className="jabzy-chat-inline-count";
+  const prev=document.createElement("button");prev.type="button";prev.textContent="↑";prev.setAttribute("aria-label","Previous result");
+  const next=document.createElement("button");next.type="button";next.textContent="↓";next.setAttribute("aria-label","Next result");
+  const status=document.createElement("span");status.className="jabzy-chat-inline-status";
+  inputWrap.append(searchIcon,input,counter,prev,next,status);
+  titleWrap.appendChild(inputWrap);
+  const original={title:title.style.display,info:info.style.display,online:online.style.display,typing:typing.style.display};
+  info.style.display="none";online.style.display="none";typing.style.display="none";
+  const close=document.createElement("button");
+  close.type="button";close.className="jabzy-chat-inline-close";close.textContent="×";close.setAttribute("aria-label","Close message search");
+  close.onclick=closeChatSearch;
+  topbar.appendChild(close);
+  const state={chatUserId,title,info,online,typing,titleDisplay:original.title,infoDisplay:original.info,onlineDisplay:original.online,typingDisplay:original.typing,hiddenButtons,inputWrap,input,counter,status,closeButton:close,matches:[],index:0,timer:null};
+  chatWindow._jabzyInlineSearch=state;
+  const navigate=direction=>{
+    if(!state.matches.length)return;
+    state.index=(state.index+direction+state.matches.length)%state.matches.length;
+    counter.textContent=(state.index+1)+"/"+state.matches.length;
+    jumpToChatSearchMatch(state.matches[state.index],state);
+  };
+  prev.onclick=()=>navigate(-1);
+  next.onclick=()=>navigate(1);
   input.addEventListener("input",()=>{
-    clearTimeout(searchTimer);
+    clearTimeout(state.timer);
     const term=input.value.trim();
-    if(!term){list.replaceChildren();status.textContent="Type to search this chat";return;}
-    status.textContent="Searching...";
-    searchTimer=setTimeout(()=>runChatSearch(term,list,status),280);
+    if(!term){state.matches=[];counter.textContent="";status.textContent="";return;}
+    status.textContent="…";
+    state.timer=setTimeout(()=>runChatSearch(term,state),300);
   });
   input.addEventListener("keydown",e=>{
     if(e.key==="Enter"){
-      e.preventDefault();clearTimeout(searchTimer);
+      e.preventDefault();clearTimeout(state.timer);
       const term=input.value.trim();
-      if(term)runChatSearch(term,list,status);
-    }
+      if(term)runChatSearch(term,state);
+    }else if(e.key==="Escape"){e.preventDefault();closeChatSearch();}
   });
-  setTimeout(()=>input.focus(),60);
+  setTimeout(()=>input.focus(),80);
 }
 
 function chatBlockCurrent(){
