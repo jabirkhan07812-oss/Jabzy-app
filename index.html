@@ -8643,15 +8643,18 @@ if(roomInviteError){
     const card=document.createElement("div");
     card.dataset.createdAt = invite.created_at;
     card.dataset.inviteId = String(invite.room_id);
+    const inviteLightMode=document.body.classList.contains("light-theme");
     card.style.cssText=
       "display:flex;flex-direction:column;gap:3px;width:fit-content;max-width:68%;" +
       "padding:7px 10px;margin:5px 0 5px "+(isOutgoing?"auto":"0")+
       ";border-radius:"+(isOutgoing?"16px 5px 16px 16px":"5px 16px 16px 16px")+
       ";box-sizing:border-box;text-align:left;"+
-      (isOutgoing
-        ?"background:linear-gradient(135deg,#9850c5,#7041a6);color:#fff;border:1px solid #b98bdd55;"
-        :(document.body.classList.contains("light-theme")
-          ?"background:#f1eaf7;color:#30213b;border:1px solid #e2d5eb;"
+      (inviteLightMode
+        ?(isOutgoing
+          ?"background:linear-gradient(135deg,#f4eaff,#e9d8ff);color:#38204f;border:1px solid #d9c3f0;"
+          :"background:#ffffff;color:#30213b;border:1px solid #e5dbea;")
+        :(isOutgoing
+          ?"background:linear-gradient(135deg,#9850c5,#7041a6);color:#fff;border:1px solid #b98bdd55;"
           :"background:#30263d;color:#fff;border:1px solid #59466b;"));
 
     const title=document.createElement("b");
