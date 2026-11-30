@@ -5842,7 +5842,7 @@ async function loadMyProfilePosts(){
     if(post.media_url&&post.media_type==="image"){
       const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(post.media_url&&post.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);
@@ -15151,7 +15151,13 @@ body.light-theme #jabzyPullRefreshIndicator{background:rgba(255,255,255,.96);col
      }else if(tab==="discover"){
        await loadPeople();
      }else if(tab==="chats"){
-       if(chatIsOpen&&selected)await loadMessages(false,false);
+       const friendsList=document.getElementById("myFriendsList");
+       const friendRequests=document.getElementById("friendRequestsList");
+       const friendsVisible=isVisible(friendsList)||isVisible(friendRequests);
+       if(friendsVisible){
+         if(isVisible(friendsList))await loadMyFriends(true);
+         else await loadFriendRequests();
+       }else if(chatIsOpen&&selected)await loadMessages(false,false);
        else await loadChatList();
      }else if(tab==="likes"){
        await loadLikesReceived();
