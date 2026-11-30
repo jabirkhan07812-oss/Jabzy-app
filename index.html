@@ -4660,6 +4660,24 @@ function clearHomePostInlinePreview(){
   if(preview){preview.replaceChildren();preview.style.display="none";}
   if(name)name.textContent="";
 }
+function showJabzyEditedPostInComposer(file){
+  clearHomePostInlinePreview();
+  if(!file)return;
+  const preview=document.getElementById("homePostPreview"),name=document.getElementById("homePostFileName");
+  if(!preview)return;
+  jabzyHomePostPreviewUrl=URL.createObjectURL(file);
+  preview.style.display="block";preview.style.position="relative";preview.style.minHeight="90px";preview.style.overflow="hidden";
+  const media=document.createElement(file.type.startsWith("image/")?"img":"video");
+  media.src=jabzyHomePostPreviewUrl;
+  media.style.cssText="display:block;width:100%;max-height:48vh;min-height:90px;object-fit:contain;border-radius:12px;background:#080611;";
+  if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;media.preload="metadata";}
+  preview.appendChild(media);
+  const remove=document.createElement("button");remove.type="button";remove.textContent="✕";remove.setAttribute("aria-label","Remove selected media");
+  remove.style.cssText="position:absolute;top:9px;right:9px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(12,8,18,.78);color:#fff;font-size:17px;z-index:2;";
+  remove.onclick=()=>{jabzyPendingPostEditedFile=null;const input=document.getElementById("homePostMedia");if(input)input.value="";window.jabzySelectedStoryOriginalFile=null;clearHomePostInlinePreview();};
+  preview.appendChild(remove);
+  if(name)name.textContent=(file.type.startsWith("video/")?"Video ready: ":"Photo ready: ")+file.name;
+}
 function previewHomePostInline(event){
   const input=event.target,file=input.files&&input.files[0];
   if(!file){clearHomePostInlinePreview();return;}
@@ -4712,13 +4730,14 @@ function showJabzyFeedUploadLine(message){
 function hideJabzyFeedUploadLine(){const line=document.getElementById("jabzyFeedUploadLine");if(line)line.style.display="none";}
 async function publishJabzyEditedPost(){
   if(!me)return;
-  const button=document.getElementById("jabzyPostPublishButton"),status=document.getElementById("jabzyPostCaptionStatus");
-  const content=document.getElementById("jabzyPostCaptionText").value.trim(),file=jabzyPendingPostEditedFile;
-  if(!content&&!file){status.textContent="Caption likhein ya photo/video add karein.";return;}
+  const button=document.getElementById("homePostButton");
+  const content=document.getElementById("homePostText").value.trim();
+  const file=jabzyPendingPostEditedFile||(document.getElementById("homePostMedia").files[0]||null);
+  if(!content&&!file){appStatus("Pehle text likhein ya photo/video select karein.");return;}
   button.disabled=true;button.textContent="Publishing…";
-  const audience=document.getElementById("jabzyPostCaptionAudience").value||"public";
-  const topic=document.getElementById("jabzyPostCaptionTopic").value||null;
-  closeStoryUpload();document.getElementById("homePostModal").style.display="none";document.body.style.overflow="";
+  const audience=document.getElementById("homePostAudience").value||"public";
+  const topic=document.getElementById("homePostTopic").value||null;
+  closeHomePostComposer();
   showJabzyFeedUploadLine(file?"Your photo/video is uploading…":"Your post is publishing…");
   let uploadedPath=null;
   try{
@@ -4735,23 +4754,26 @@ async function publishJabzyEditedPost(){
     const textStyle=!file&&jabzySelectedTextPostStyle!=="none"?jabzySelectedTextPostStyle:null;
     const {error}=await db.from("posts").insert({user_id:me.id,content,media_url:mediaUrl,media_type:mediaType,topic,audience,text_style:textStyle});
     if(error)throw error;
-    document.getElementById("homePostText").value="";document.getElementById("homePostMedia").value="";
-    document.getElementById("storyMediaFile").value="";document.getElementById("jabzyPostCaptionText").value="";
-    jabzyPendingPostEditedFile=null;jabzyStoryEditorMode="story";
+    document.getElementById("homePostText").value="";
+    document.getElementById("homePostMedia").value="";
+    clearHomePostInlinePreview();
+    jabzyPendingPostEditedFile=null;jabzyStoryEditorMode="story";window.jabzySelectedStoryOriginalFile=null;
+    jabzySelectedTextPostStyle="none";updateJabzyTextPostPreview();
     await loadHomePosts();hideJabzyFeedUploadLine();appStatus("Post shared successfully ❤️");
   }catch(error){
     if(uploadedPath)await db.storage.from("posts").remove([uploadedPath]);
     hideJabzyFeedUploadLine();appStatus(error.message||"Post upload nahi ho payi.");
-  }finally{button.disabled=false;button.textContent="Publish Post ➤";}
+  }finally{button.disabled=false;button.textContent="Post";}
 }
 async function handleHomePost(){
   if(!me){appStatus("Please login first.");return;}
   const fileInput=document.getElementById("homePostMedia"),file=fileInput.files&&fileInput.files[0];
+  if(jabzyPendingPostEditedFile){publishJabzyEditedPost();return;}
   if(file){previewHomePostMedia({target:fileInput});return;}
   const text=document.getElementById("homePostText").value.trim();
   if(!text){appStatus("Pehle photo/video select karein ya text likhein.");return;}
-  jabzyStoryEditorMode="post";jabzyPendingPostEditedFile=null;
-  openJabzyPostCaptionStep(null);
+  jabzyStoryEditorMode="post";
+  publishJabzyEditedPost();
 }
 async function legacyHandleHomePostDisabled(){
   const button=document.getElementById("homePostButton");
@@ -12886,7 +12908,15 @@ async function uploadJabzyStory(){
     btn.disabled=true;status.textContent="Edited media prepare ho rahi hai…";
     try{
       jabzyPendingPostEditedFile=original.type.startsWith("image/")?await makeJabzyStoryEditedImage(original):await makeJabzyStoryEditedVideo(original,status);
-      btn.disabled=false;openJabzyPostCaptionStep(jabzyPendingPostEditedFile);
+      btn.disabled=false;
+      const storyModal=document.getElementById("storyUploadModal");if(storyModal)storyModal.style.display="none";
+      const storyStage=document.getElementById("storyEditorStage");if(storyStage)storyStage.style.display="block";
+      const storyVideo=document.getElementById("storyPreviewVideo");if(storyVideo){try{storyVideo.pause();}catch(error){}}
+      if(jabzyStoryEditorObjectUrl){URL.revokeObjectURL(jabzyStoryEditorObjectUrl);jabzyStoryEditorObjectUrl=null;}
+      jabzyStoryEditorMode="post";
+      document.getElementById("homePostModal").style.display="block";
+      document.body.style.overflow="hidden";
+      showJabzyEditedPostInComposer(jabzyPendingPostEditedFile);
     }catch(error){status.textContent=error.message||"Media edit export nahi ho paya.";btn.disabled=false;}
     return;
   }
