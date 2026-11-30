@@ -5842,7 +5842,7 @@ async function loadMyProfilePosts(){
     if(post.media_url&&post.media_type==="image"){
       const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(post.media_url&&post.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);
@@ -13476,7 +13476,6 @@ function showTab(tab,fromBack=false){
   loadJabzyAds("home");
   loadJabzyStories();
   initHomePostComposer();
-  loadHomePosts();
   requestAnimationFrame(()=>requestAnimationFrame(updateHomeFeedVideoPlayback));
   }
 
@@ -15020,7 +15019,7 @@ body:not(.light-theme) .jabzy-loading-placeholder:after{background:linear-gradie
   new MutationObserver(records=>records.forEach(record=>{
    if(record.type==="characterData"){const el=record.target.parentElement;if(el)scan(el);}
    else record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);else if(node.nodeType===3&&node.parentElement)scan(node.parentElement);});
-   if(record.target.nodeType===1)scan(record.target);
+
   })).observe(document.body,{childList:true,subtree:true,characterData:true});
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
@@ -15098,6 +15097,136 @@ body.light-theme .jabzy-room-reaction-bar button{background:#f2e9f7;color:#56366
 body.light-theme #homePostModal #homePostText{color:#30213b!important;}
 body:not(.light-theme) #homePostModal #homePostText{color:#fff!important;}
 </style>
+
+<style id="jabzy-pull-refresh-v1">
+#jabzyPullRefreshIndicator{position:fixed;z-index:100500;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-70px);display:flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid rgba(190,145,220,.28);border-radius:999px;background:rgba(29,19,42,.94);color:#fff;font:700 12px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease;backdrop-filter:blur(12px)}
+#jabzyPullRefreshIndicator.visible{opacity:1;transform:translate(-50%,0)}
+#jabzyPullRefreshIndicator .jabzy-pull-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.28);border-top-color:#ff70b5;border-radius:50%;animation:jabzyPullSpin .7s linear infinite}
+#jabzyPullRefreshIndicator.ready .jabzy-pull-spinner{animation:none;border-color:#70e0b1}
+body.light-theme #jabzyPullRefreshIndicator{background:rgba(255,255,255,.96);color:#342341;border-color:#eadcf2}
+@keyframes jabzyPullSpin{to{transform:rotate(360deg)}}
+</style>
+<div id="jabzyPullRefreshIndicator" role="status" aria-live="polite"><span class="jabzy-pull-spinner"></span><span id="jabzyPullRefreshLabel">Pull to refresh</span></div>
+<script id="jabzy-pull-refresh-script">
+(function(){
+ if(window.__jabzyPullRefreshReady)return;
+ window.__jabzyPullRefreshReady=true;
+ let startY=0,startX=0,activeScroller=null,pulling=false,refreshing=false,pullDistance=0;
+ const threshold=82,indicator=()=>document.getElementById("jabzyPullRefreshIndicator");
+ const label=()=>document.getElementById("jabzyPullRefreshLabel");
+ const isVisible=el=>!!el&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+ function findScroller(target){
+   let node=target&&target.nodeType===1?target:target&&target.parentElement;
+   while(node&&node!==document.body&&node!==document.documentElement){
+     const css=getComputedStyle(node);
+     if(/auto|scroll|overlay/.test(css.overflowY)&&node.scrollHeight>node.clientHeight+4)return node;
+     node=node.parentElement;
+   }
+   return null;
+ }
+ function scrollTopOf(scroller){return scroller?scroller.scrollTop:(window.scrollY||document.documentElement.scrollTop||0);}
+ function setIndicator(distance,ready){
+   const el=indicator();if(!el)return;
+   el.classList.add("visible");el.classList.toggle("ready",!!ready);
+   el.style.transform="translate(-50%,"+Math.min(12,Math.max(0,distance*.22))+"px)";
+   if(label())label().textContent=ready?"Release to refresh":"Pull to refresh";
+ }
+ function hideIndicator(){
+   const el=indicator();if(!el)return;
+   el.classList.remove("visible","ready");el.style.transform="";
+   if(label())label().textContent="Pull to refresh";
+ }
+ function currentOverlay(){
+   const ids=["storyViewerModal","storyUploadModal","jabzySearchScreen","jabzyPostCaptionStep","createLiveRoomOverlay","jabzyReelUploadModal","jabzyReelShareSheet","jabzyReelLocationPicker","jabzyReelTagPicker","jabzySettingsModal","accountSettingsPanel","adminDashboard","joinedRoomScreen"];
+   return ids.some(id=>isVisible(document.getElementById(id)));
+ }
+ async function refreshVisibleScreen(scroller){
+   const tab=localStorage.getItem("jabzyLastTab")||"home";
+   const chatWindow=document.getElementById("chatWindow");
+   const chatIsOpen=isVisible(chatWindow);
+   const restoreTop=scrollTopOf(scroller);
+   try{
+     if(tab==="home"){
+       await Promise.all([Promise.resolve(loadJabzyStories()),Promise.resolve(loadHomePosts())]);
+     }else if(tab==="discover"){
+       await loadPeople();
+     }else if(tab==="chats"){
+       const friendsList=document.getElementById("myFriendsList");
+       const friendRequests=document.getElementById("friendRequestsList");
+       const friendsVisible=isVisible(friendsList)||isVisible(friendRequests);
+       if(friendsVisible){
+         if(isVisible(friendsList))await loadMyFriends(true);
+         else await loadFriendRequests();
+       }else if(chatIsOpen&&selected)await loadMessages(false,false);
+       else await loadChatList();
+     }else if(tab==="likes"){
+       await loadLikesReceived();
+     }else if(tab==="matches"){
+       await loadMatches();
+     }else if(tab==="rooms"){
+       await Promise.all([loadActiveRooms(),loadMyPrivateRooms()]);
+     }else if(tab==="profile"){
+       await Promise.all([loadProfile(),refreshMyPostCount(),loadMyProfilePosts()]);
+     }else if(tab==="notifications"){
+       const previousReturn=notificationReturnTab;
+       await openNotifications();
+       notificationReturnTab=previousReturn;
+     }else if(tab==="reels"){
+       await loadJabzyReels(true);
+     }else if(tab==="dailyRewards"){
+       if(typeof loadDailyRewardsWallet==="function")await loadDailyRewardsWallet();
+     }else{
+       if(isVisible(document.getElementById("myFriendsList")))await loadMyFriends(true);
+       else if(typeof loadFriendRequests==="function")await loadFriendRequests();
+     }
+   }catch(error){
+     console.warn("JABZY screen refresh:",error);
+     if(typeof appStatus==="function")appStatus("Refresh nahi ho paya. Dobara try karein.");
+   }
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(scroller&&scroller.isConnected)scroller.scrollTop=restoreTop;
+   else if(!scroller)window.scrollTo({top:restoreTop,behavior:"instant"});
+ }
+ async function runRefresh(){
+   if(refreshing)return;
+   refreshing=true;
+   if(label())label().textContent="Refreshing…";
+   const el=indicator();if(el){el.classList.add("visible");el.classList.remove("ready");}
+   try{await refreshVisibleScreen(activeScroller);}
+   finally{
+     if(label())label().textContent="Updated";
+     if(el){el.classList.add("ready");}
+     setTimeout(()=>{hideIndicator();refreshing=false;},650);
+   }
+ }
+ document.addEventListener("touchstart",event=>{
+   if(refreshing||currentOverlay()||!event.touches||event.touches.length!==1)return;
+   const target=event.target;
+   if(target&&target.closest&&target.closest("input,textarea,select,[contenteditable='true'],button"))return;
+   activeScroller=findScroller(target);
+   if(scrollTopOf(activeScroller)>2)return;
+   startY=event.touches[0].clientY;startX=event.touches[0].clientX;
+   pullDistance=0;pulling=true;
+ },{passive:true});
+ document.addEventListener("touchmove",event=>{
+   if(!pulling||refreshing||!event.touches||event.touches.length!==1)return;
+   const dy=event.touches[0].clientY-startY,dx=event.touches[0].clientX-startX;
+   if(Math.abs(dx)>Math.abs(dy)*1.15){pulling=false;hideIndicator();return;}
+   if(dy<=0||scrollTopOf(activeScroller)>2){pulling=false;hideIndicator();return;}
+   pullDistance=Math.min(150,dy*.62);
+   if(pullDistance>8)setIndicator(pullDistance,pullDistance>=threshold);
+ },{passive:true});
+ document.addEventListener("touchend",()=>{
+   if(!pulling)return;
+   pulling=false;
+   if(pullDistance>=threshold){runRefresh();}
+   else hideIndicator();
+   startY=0;startX=0;pullDistance=0;
+ },{passive:true});
+ document.addEventListener("touchcancel",()=>{pulling=false;pullDistance=0;hideIndicator();},{passive:true});
+})();
+</script>
+
 </body>
   </html>
   
