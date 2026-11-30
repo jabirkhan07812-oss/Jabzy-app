@@ -12619,14 +12619,24 @@ function setupJabzyStorySwipeActions(){
  const stage=document.getElementById("storyEditorStage");if(!stage||stage._jabzySwipeActions)return;
  let start=null;
  const point=e=>{const t=e.changedTouches&&e.changedTouches[0];return t?{x:t.clientX,y:t.clientY}:{x:e.clientX,y:e.clientY};};
- const begin=e=>{const p=point(e);start={x:p.x,y:p.y};};
+ const begin=e=>{const p=point(e);start={x:p.x,y:p.y,time:Date.now()};};
+ const openGalleryFromSwipe=()=>{
+  const input=document.getElementById("storyMediaFile");if(!input)return;
+  input.value="";
+  if(typeof input.showPicker==="function"){try{input.showPicker();return;}catch(err){}}
+  input.click();
+ };
  const finish=e=>{
-  if(!start)return;const p=point(e),dx=p.x-start.x,dy=p.y-start.y,fromBottom=start.y>window.innerHeight*.58;
+  if(!start)return;
+  const p=point(e),dx=p.x-start.x,dy=p.y-start.y,fromLowerArea=start.y>window.innerHeight*.42;
   const picker=document.getElementById("jabzyStickerPickerScreen"),pickerOpen=picker&&getComputedStyle(picker).display!=="none";
-  if(Math.abs(dx)<Math.max(65,window.innerWidth*.16)&&dy < -65&&fromBottom&&!pickerOpen){
-   e.preventDefault();e.stopPropagation();const input=document.getElementById("storyMediaFile");if(input){input.value="";input.click();}
-  }else if(Math.abs(dx)<Math.max(65,window.innerWidth*.16)&&dy>65&&pickerOpen){
-   e.preventDefault();e.stopPropagation();closeJabzyStickerPicker();
+  const mostlyVertical=Math.abs(dx)<Math.max(55,window.innerWidth*.2);
+  const quickSwipe=Date.now()-start.time<1600;
+  if(mostlyVertical&&dy < -48&&fromLowerArea&&quickSwipe&&!pickerOpen){
+   openGalleryFromSwipe();
+   if(e.cancelable)e.preventDefault();e.stopPropagation();
+  }else if(mostlyVertical&&dy>55&&pickerOpen){
+   if(e.cancelable)e.preventDefault();e.stopPropagation();closeJabzyStickerPicker();
   }
   start=null;
  };
