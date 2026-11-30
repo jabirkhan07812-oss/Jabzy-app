@@ -2126,7 +2126,8 @@ body.light-theme #profileEdit #bioCount{color:#82738c;}
     </div>
     <div id="storyViewerMedia" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#08060f;overflow:hidden;"></div>
     <div id="storyViewerCaption" style="position:absolute;bottom:76px;left:13px;right:13px;z-index:4;font-size:13px;text-shadow:0 1px 5px #000;padding:0 3px 8px;"></div>
-    <div id="storyOwnerPanel" style="display:none;position:absolute;left:0;right:0;bottom:0;z-index:8;height:58%;max-height:520px;background:linear-gradient(160deg,#281a38,#120d1c);border-radius:20px 20px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0009;overflow:hidden;">
+    <div id="storyLikedPreview" aria-label="People who liked this story" style="display:none;position:absolute;left:12px;bottom:88px;z-index:7;max-width:58%;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:auto;"></div>
+    <div id="storyOwnerPanel" style="display:none;visibility:hidden;opacity:0;transform:translate3d(0,105%,0);transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .24s ease,visibility .34s;will-change:transform;position:absolute;left:0;right:0;bottom:0;z-index:8;height:58%;max-height:520px;background:linear-gradient(160deg,#281a38,#120d1c);border-radius:20px 20px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0009;overflow:hidden;">
       <div id="storyPanelHandle" style="width:42px;height:4px;border-radius:8px;background:#9b83aa;margin:0 auto 12px;"></div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <button id="storyPanelViewersTab" onclick="openStoryOwnerPanel('viewers')" style="flex:1;margin:0;padding:9px 4px;font-size:12px;border-radius:12px;">Viewers</button>
@@ -13046,7 +13047,11 @@ async function openJabzyStory(userId,index){
     },true);
   }
   document.body.style.overflow="hidden";
-  document.getElementById("storyOwnerPanel").style.display="none";
+  const ownerPanel=document.getElementById("storyOwnerPanel");
+  ownerPanel.style.transition="none";ownerPanel.style.display="none";ownerPanel.style.visibility="hidden";ownerPanel.style.opacity="0";ownerPanel.style.transform="translate3d(0,105%,0)";
+  void ownerPanel.offsetHeight;ownerPanel.style.transition="transform .34s cubic-bezier(.22,.8,.24,1),opacity .24s ease,visibility .34s";
+  document.getElementById("storyLikedPreview").replaceChildren();
+  document.getElementById("storyLikedPreview").style.display="none";
   document.getElementById("storyOwnerPanelList").replaceChildren();
   document.getElementById("storyViewerActions").style.display=activeJabzyStoryOwner?"none":"flex";
   document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
@@ -13057,6 +13062,7 @@ async function openJabzyStory(userId,index){
   const avatar=document.getElementById("storyViewerAvatar");avatar.replaceChildren();
   if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";avatar.appendChild(img);}else{avatar.textContent="👤";}
   document.getElementById("storyViewerCaption").textContent=story.caption||"";
+  if(activeJabzyStoryOwner)await loadStoryLikedPreview();
   const progress=document.getElementById("storyProgressBars");
   if(progress._storyTimer){clearInterval(progress._storyTimer);progress._storyTimer=null;}
   progress._storyPaused=false;progress.replaceChildren();
@@ -13114,10 +13120,63 @@ async function toggleJabzyStoryLike(){
   if(error){alert(error.message);return;}
   await refreshStoryLikeButton();
 }
+function closeStoryOwnerPanel(){
+  const panel=document.getElementById("storyOwnerPanel");
+  if(!panel || panel.style.display!=="block")return;
+  panel.dataset.closing="1";
+  panel.style.transform="translate3d(0,105%,0)";
+  panel.style.opacity="0";
+  panel.style.visibility="hidden";
+  setTimeout(()=>{
+    if(panel.dataset.closing==="1" && panel.style.transform.includes("105%")){
+      panel.style.display="none";
+      delete panel.dataset.closing;
+      const preview=document.getElementById("storyLikedPreview");
+      if(activeJabzyStoryOwner && preview && preview.childElementCount)preview.style.display="flex";
+      document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
+    }
+  },360);
+}
+async function loadStoryLikedPreview(){
+  const preview=document.getElementById("storyLikedPreview");
+  if(!preview || !activeJabzyStoryOwner || !activeJabzyStory)return;
+  preview.replaceChildren();preview.style.display="none";
+  const storyId=activeJabzyStory.id;
+  const {data,error}=await db.from("story_views").select("viewer_id,liked_at").eq("story_id",storyId).not("liked_at","is",null).order("liked_at",{ascending:false}).limit(2);
+  if(error || activeJabzyStory?.id!==storyId || !data?.length)return;
+  const ids=[...new Set(data.map(v=>v.viewer_id))];
+  if(!ids.length)return;
+  const result=await db.from("profiles").select("id,username,photo_url").in("id",ids);
+  if(activeJabzyStory?.id!==storyId)return;
+  const profiles={};(result.data||[]).forEach(p=>profiles[p.id]=p);
+  data.forEach(item=>{
+    const profile=profiles[item.viewer_id];if(!profile)return;
+    const chip=document.createElement("button");
+    chip.type="button";chip.setAttribute("aria-label","Open story likes activity");
+    chip.style.cssText="display:flex;align-items:center;gap:7px;max-width:100%;min-width:0;margin:0;padding:5px 10px 5px 5px;border:1px solid #ffffff35;border-radius:24px;background:rgba(18,12,28,.78);color:#fff;box-shadow:0 3px 12px #0005;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:left;";
+    const avatar=document.createElement("span");
+    avatar.style.cssText="width:27px;height:27px;flex:0 0 27px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#ff55a8,#8b55e9);display:flex;align-items:center;justify-content:center;font-size:12px;";
+    if(profile.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt="";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent="👤";
+    const name=document.createElement("span");name.textContent=profile.username||"User";name.style.cssText="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:135px;";
+    const heart=document.createElement("span");heart.textContent="♥";heart.style.cssText="font-size:11px;color:#ff6da9;margin-left:1px;";
+    chip.append(avatar,name,heart);
+    chip.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openStoryOwnerPanel("likes",true);});
+    preview.appendChild(chip);
+  });
+  if(preview.childElementCount)preview.style.display="flex";
+}
 async function openStoryOwnerPanel(mode,showPanel=true){
   if(!activeJabzyStoryOwner || !activeJabzyStory)return;
   const panel=document.getElementById("storyOwnerPanel");
-  if(showPanel)panel.style.display="block";
+  if(showPanel){
+    panel.dataset.closing="";
+    panel.style.display="block";
+    panel.style.visibility="visible";
+    document.getElementById("storyLikedPreview").style.display="none";
+    document.getElementById("storyOwnerSwipeHint").style.display="none";
+    panel.style.transform="translate3d(0,105%,0)";panel.style.opacity="0";
+    requestAnimationFrame(()=>{if(panel.style.display==="block"){panel.style.transform="translate3d(0,0,0)";panel.style.opacity="1";}});
+  }
   document.getElementById("storyOwnerSwipeHint").style.display="none";
   const box=document.getElementById("storyOwnerPanelList");
   box.textContent="Loading...";
@@ -13264,7 +13323,8 @@ function changeJabzyStory(direction){
   openJabzyStory(userIds[userIndex],nextStoryIndex);
 }
 function closeJabzyStory(){
-  const panel=document.getElementById("storyOwnerPanel");if(panel)panel.style.display="none";
+  const panel=document.getElementById("storyOwnerPanel");if(panel){panel.style.display="none";panel.style.visibility="hidden";panel.style.opacity="0";panel.style.transform="translate3d(0,105%,0)";delete panel.dataset.closing;}
+  const preview=document.getElementById("storyLikedPreview");if(preview){preview.replaceChildren();preview.style.display="none";}
   const progress=document.getElementById("storyProgressBars");if(progress&&progress._storyTimer){clearInterval(progress._storyTimer);progress._storyTimer=null;}
   const media=document.getElementById("storyViewerMedia");media.querySelectorAll("video").forEach(v=>v.pause());media.replaceChildren();
   document.getElementById("storyViewerModal").style.display="none";document.body.style.overflow="";activeJabzyStory=null;
@@ -13314,8 +13374,7 @@ let storyTouchStartY=0;
     if(activeJabzyStoryOwner){
       const panel=document.getElementById("storyOwnerPanel");
       if(panel && panel.style.display==="block"){
-        panel.style.display="none";
-        document.getElementById("storyOwnerSwipeHint").style.display="block";
+        closeStoryOwnerPanel();
         return;
       }
     }
@@ -13330,6 +13389,10 @@ let storyTouchStartY=0;
     const delta=event.changedTouches[0].clientY-storyTouchStartY;
     const panel=document.getElementById("storyOwnerPanel");
     if(activeJabzyStoryOwner){
+      if(panel && panel.style.display==="block"){
+        if(delta > 65){closeStoryOwnerPanel();event.stopPropagation();}
+        return;
+      }
       if(delta < -65){openStoryOwnerPanel("viewers",true);}
       else if(delta > 75){
         closeJabzyStory();
