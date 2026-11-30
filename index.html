@@ -2121,27 +2121,23 @@ body.light-theme #profileEdit #bioCount{color:#82738c;}
   <div style="width:100%;height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;position:relative;background:#08060f;">
     <div id="storyProgressBars" style="display:flex;gap:3px;padding:10px 9px 5px;position:absolute;top:0;left:0;right:0;z-index:30;pointer-events:none;min-height:18px;box-sizing:border-box;"></div>
     <div id="storyViewerHeader" style="display:flex;justify-content:space-between;align-items:center;padding:28px 13px 10px;position:absolute;top:0;left:0;right:0;z-index:20;background:linear-gradient(#0009,transparent);pointer-events:auto;">
-      <button type="button" onclick="openStoryUserProfile()" aria-label="Open story user profile" style="display:flex !important;align-items:center;gap:9px;width:auto;margin:0;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;position:relative;z-index:100005;pointer-events:auto;touch-action:manipulation;"><span id="storyViewerAvatar" style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:linear-gradient(135deg,#ff55a8,#8b55e9);display:flex;align-items:center;justify-content:center;">👤</span><b id="storyViewerUser" style="font-size:13px;">Story</b></button>
-      <div style="display:flex;gap:8px;align-items:center;"><button id="storyDeleteBtn" type="button" onclick="deleteJabzyStory()" aria-label="Delete story" title="Delete story" style="display:none;width:36px;height:36px;flex:0 0 36px;margin:0;padding:0;border-radius:50%;background:linear-gradient(145deg,#ff5b85,#c52658);border:1px solid #ff9ab5;box-shadow:0 3px 12px #ff356655,inset 0 1px 3px #ffffff55;color:white;font-size:16px;line-height:1;">⌫</button><button onclick="closeJabzyStory()" style="width:auto;margin:0;padding:6px 11px;border-radius:18px;">✕</button></div>
+      <button type="button" onclick="openStoryUserProfile()" aria-label="Open story user profile" style="display:flex !important;align-items:center;gap:9px;width:auto;margin:0;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;position:relative;z-index:100005;pointer-events:auto;touch-action:manipulation;text-align:left;"><span id="storyViewerAvatar" style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#555;display:flex;align-items:center;justify-content:center;">👤</span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;"><b id="storyViewerUser" style="font-size:13px;">Story</b><small id="storyViewerTime" style="font-size:11px;color:#ffffffc9;">Just now</small></span></button>
+      <div style="display:flex;gap:14px;align-items:center;"><div style="position:relative;"><button id="storyViewerMenuBtn" type="button" onclick="toggleStoryViewerMenu()" aria-label="Story options" style="display:none;width:34px;height:34px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:white;font-size:23px;line-height:1;">⋮</button><div id="storyViewerMenu" style="display:none;position:absolute;right:0;top:40px;min-width:145px;padding:6px;border-radius:12px;background:#242424;box-shadow:0 6px 24px #0008;"><button id="storyDeleteBtn" type="button" onclick="deleteJabzyStory()" aria-label="Delete story" title="Delete story" style="display:none;width:100%;margin:0;padding:10px 12px;border-radius:8px;background:transparent;color:white;text-align:left;font-size:13px;">Delete story</button></div></div><button type="button" onclick="closeJabzyStory()" aria-label="Close story" style="width:34px;height:34px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:white;font-size:25px;font-weight:400;line-height:1;">×</button></div>
     </div>
     <div id="storyViewerMedia" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#08060f;overflow:hidden;"></div>
     <div id="storyViewerCaption" style="position:absolute;bottom:76px;left:13px;right:13px;z-index:4;font-size:13px;text-shadow:0 1px 5px #000;padding:0 3px 8px;"></div>
     <div id="storyLikedPreview" aria-label="People who liked this story" style="display:none;position:absolute;left:12px;bottom:88px;z-index:7;max-width:58%;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:auto;"></div>
-    <div id="storyOwnerPanel" style="display:none;visibility:hidden;opacity:0;transform:translate3d(0,105%,0);transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .24s ease,visibility .34s;will-change:transform;position:absolute;left:0;right:0;bottom:0;z-index:8;height:58%;max-height:520px;background:linear-gradient(160deg,#281a38,#120d1c);border-radius:20px 20px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0009;overflow:hidden;">
-      <div id="storyPanelHandle" style="width:42px;height:4px;border-radius:8px;background:#9b83aa;margin:0 auto 12px;"></div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button id="storyPanelViewersTab" onclick="openStoryOwnerPanel('viewers')" style="flex:1;margin:0;padding:9px 4px;font-size:12px;border-radius:12px;">Viewers</button>
-        <button id="storyPanelLikesTab" onclick="openStoryOwnerPanel('likes')" style="flex:1;margin:0;padding:9px 4px;font-size:12px;border-radius:12px;">❤️ Likes</button>
-        <button id="storyPanelCommentsTab" onclick="openStoryOwnerPanel('comments')" style="flex:1;margin:0;padding:9px 4px;font-size:12px;border-radius:12px;">💬 Comments</button>
-      </div>
-      <div id="storyOwnerPanelList" style="height:calc(100% - 55px);overflow-y:auto;font-size:13px;"></div>
+    <div id="storyOwnerPanel" style="display:none;visibility:hidden;opacity:0;transform:translate3d(0,105%,0);transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .24s ease,visibility .34s;will-change:transform;position:absolute;left:0;right:0;bottom:0;z-index:8;height:58%;max-height:520px;background:#18191a;color:#fff;border-radius:18px 18px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006;overflow:hidden;">
+      <div id="storyPanelHandle" style="width:38px;height:4px;border-radius:8px;background:#888;margin:0 auto 14px;"></div>
+      <div id="storyOwnerPanelTitle" style="font-size:16px;font-weight:800;padding:0 2px 12px;border-bottom:1px solid #ffffff20;">Story viewers</div>
+      <div id="storyOwnerPanelList" style="height:calc(100% - 48px);overflow-y:auto;font-size:13px;"></div>
     </div>
     <div id="storyViewerActions" style="position:absolute;bottom:0;left:0;right:0;z-index:5;padding:10px 13px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#08060ff2 25%);display:flex;align-items:center;gap:7px;">
       <input id="storyCommentInput" placeholder="Reply to story..." maxlength="1000" style="flex:1;min-width:0;margin:0;border-radius:22px;background:#21172e;color:white;border:1px solid #76518b;">
       <button id="storyLikeBtn" onclick="toggleJabzyStoryLike()" style="width:auto;margin:0;padding:9px 12px;border-radius:22px;">🤍</button>
       <button id="storySendCommentBtn" onclick="sendJabzyStoryComment()" style="width:auto;margin:0;padding:9px 13px;border-radius:22px;">Send</button>
     </div>
-    <div id="storyOwnerSwipeHint" style="display:none;position:absolute;bottom:12px;left:0;right:0;z-index:5;text-align:center;color:#fff;font-size:11px;text-shadow:0 1px 5px #000;">⌃ Swipe up for activity</div>
+    <button id="storyOwnerSwipeHint" type="button" onclick="openStoryOwnerPanel('viewers',true)" style="display:none;position:absolute;bottom:17px;left:50%;transform:translateX(-50%);z-index:7;width:auto;max-width:calc(100% - 36px);margin:0;padding:9px 15px;border:1px solid #ffffff45;border-radius:22px;background:#161616c9;color:#fff;font-size:12px;font-weight:700;box-shadow:0 3px 12px #0004;backdrop-filter:blur(12px);">◉ Viewers <span id="storyViewerCount">0</span></button>
   </div>
 </div>
 
@@ -13038,7 +13034,7 @@ async function openJabzyStory(userId,index){
     storyModal.addEventListener("pointerup",function(e){
       const rect=storyModal.getBoundingClientRect();
       if(e.clientY-rect.top<=95 && e.clientX-rect.left<rect.width*0.68){
-        if(!e.target.closest("#storyViewerHeader button[aria-label='Open story user profile']")){
+        if(!e.target.closest("#storyViewerHeader button")){
           e.preventDefault();
           e.stopPropagation();
           openStoryUserProfile();
@@ -13058,11 +13054,17 @@ async function openJabzyStory(userId,index){
   const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",userId).maybeSingle();
   const storyUserName=document.getElementById("storyViewerUser");
   storyUserName.textContent=userId===me.id?"Your Story":(profile?.username||"Story");
+  document.getElementById("storyViewerTime").textContent=formatStoryHeaderTime(story.created_at);
+  document.getElementById("storyViewerMenuBtn").style.display=activeJabzyStoryOwner?"block":"none";
+  document.getElementById("storyViewerMenu").style.display="none";
+  document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
+  document.getElementById("storyOwnerSwipeHint").innerHTML='◉ Viewers <span id="storyViewerCount">0</span>';
+  if(activeJabzyStoryOwner)updateStoryViewerCount();
   if(await isOfficialAdminUser(userId))addOfficialAdminMark(storyUserName);
   const avatar=document.getElementById("storyViewerAvatar");avatar.replaceChildren();
   if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";avatar.appendChild(img);}else{avatar.textContent="👤";}
   document.getElementById("storyViewerCaption").textContent=story.caption||"";
-  if(activeJabzyStoryOwner)await loadStoryLikedPreview();
+  document.getElementById("storyLikedPreview").style.display="none";
   const progress=document.getElementById("storyProgressBars");
   if(progress._storyTimer){clearInterval(progress._storyTimer);progress._storyTimer=null;}
   progress._storyPaused=false;progress.replaceChildren();
@@ -13120,23 +13122,7 @@ async function toggleJabzyStoryLike(){
   if(error){alert(error.message);return;}
   await refreshStoryLikeButton();
 }
-function closeStoryOwnerPanel(){
-  const panel=document.getElementById("storyOwnerPanel");
-  if(!panel || panel.style.display!=="block")return;
-  panel.dataset.closing="1";
-  panel.style.transform="translate3d(0,105%,0)";
-  panel.style.opacity="0";
-  panel.style.visibility="hidden";
-  setTimeout(()=>{
-    if(panel.dataset.closing==="1" && panel.style.transform.includes("105%")){
-      panel.style.display="none";
-      delete panel.dataset.closing;
-      const preview=document.getElementById("storyLikedPreview");
-      if(activeJabzyStoryOwner && preview && preview.childElementCount)preview.style.display="flex";
-      document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
-    }
-  },360);
-}
+function closeStoryOwnerPanel(){const panel=document.getElementById("storyOwnerPanel");if(!panel||panel.style.display!=="block")return;panel.dataset.closing="1";panel.style.transform="translate3d(0,105%,0)";panel.style.opacity="0";panel.style.visibility="hidden";setTimeout(()=>{if(panel.dataset.closing==="1"&&panel.style.transform.includes("105%")){panel.style.display="none";delete panel.dataset.closing;document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";}},360);}
 async function loadStoryLikedPreview(){
   const preview=document.getElementById("storyLikedPreview");
   if(!preview || !activeJabzyStoryOwner || !activeJabzyStory)return;
@@ -13166,55 +13152,36 @@ async function loadStoryLikedPreview(){
   if(preview.childElementCount)preview.style.display="flex";
 }
 async function openStoryOwnerPanel(mode,showPanel=true){
-  if(!activeJabzyStoryOwner || !activeJabzyStory)return;
-  const panel=document.getElementById("storyOwnerPanel");
-  if(showPanel){
-    panel.dataset.closing="";
-    panel.style.display="block";
-    panel.style.visibility="visible";
-    document.getElementById("storyLikedPreview").style.display="none";
-    document.getElementById("storyOwnerSwipeHint").style.display="none";
-    panel.style.transform="translate3d(0,105%,0)";panel.style.opacity="0";
-    requestAnimationFrame(()=>{if(panel.style.display==="block"){panel.style.transform="translate3d(0,0,0)";panel.style.opacity="1";}});
-  }
-  document.getElementById("storyOwnerSwipeHint").style.display="none";
-  const box=document.getElementById("storyOwnerPanelList");
-  box.textContent="Loading...";
-  ["viewers","likes","comments"].forEach(key=>{
-    const btn=document.getElementById("storyPanel"+key[0].toUpperCase()+key.slice(1)+"Tab");
-    btn.style.background=key===mode?"linear-gradient(90deg,#ff55a8,#9657e8)":"#352343";
-  });
-  if(mode==="comments"){
-    const {data,error}=await db.from("story_comments").select("id,user_id,comment,parent_comment_id,created_at").eq("story_id",activeJabzyStory.id).order("created_at",{ascending:false});
-    if(error){box.textContent=error.message;return;}
-    const ids=[...new Set((data||[]).map(x=>x.user_id))];
-    let profiles=[];if(ids.length){const p=await db.from("profiles").select("id,username,photo_url").in("id",ids);profiles=p.data||[];}
-    const map={};profiles.forEach(p=>map[p.id]=p);
-    box.replaceChildren();
-    (data||[]).forEach(item=>appendStoryActivityRow(box,map[item.user_id],item.comment));
-    if(!data?.length)box.textContent="No comments yet.";
-    return;
-  }
-  let query=db.from("story_views").select("viewer_id,viewed_at,liked_at").eq("story_id",activeJabzyStory.id);
-  if(mode==="likes")query=query.not("liked_at","is",null);
-  const {data,error}=await query.order("liked_at",{ascending:false,nullsFirst:false}).order("viewed_at",{ascending:false});
+  if(!activeJabzyStoryOwner||!activeJabzyStory)return;
+  const panel=document.getElementById("storyOwnerPanel"),light=document.body.classList.contains("light-theme");
+  panel.style.background=light?"#fff":"#18191a";panel.style.color=light?"#1c1e21":"#fff";panel.style.border=light?"1px solid #e4e6eb":"1px solid #333";
+  document.getElementById("storyOwnerPanelTitle").style.borderBottomColor=light?"#e4e6eb":"#ffffff20";
+  if(showPanel){panel.dataset.closing="";panel.style.display="block";panel.style.visibility="visible";document.getElementById("storyOwnerSwipeHint").style.display="none";panel.style.transform="translate3d(0,105%,0)";panel.style.opacity="0";requestAnimationFrame(()=>{if(panel.style.display==="block"){panel.style.transform="translate3d(0,0,0)";panel.style.opacity="1";}});}
+  const box=document.getElementById("storyOwnerPanelList");document.getElementById("storyOwnerPanelTitle").textContent="Story viewers";box.textContent="Loading...";
+  const {data,error}=await db.from("story_views").select("viewer_id,viewed_at,liked_at").eq("story_id",activeJabzyStory.id).order("viewed_at",{ascending:false});
   if(error){box.textContent=error.message;return;}
-  const ids=[...new Set((data||[]).map(v=>v.viewer_id))];
-  let profiles=[];if(ids.length){const p=await db.from("profiles").select("id,username,photo_url").in("id",ids);profiles=p.data||[];}
-  const map={};profiles.forEach(p=>map[p.id]=p);
-  box.replaceChildren();
-  (data||[]).forEach(v=>appendStoryActivityRow(box,map[v.viewer_id],mode==="likes"?"❤️ Liked":(v.liked_at?"❤️ Liked · Viewed":"Viewed")));
-  if(!data?.length)box.textContent=mode==="likes"?"No likes yet.":"No viewers yet.";
+  const ids=[...new Set((data||[]).map(v=>v.viewer_id))];let profiles=[];
+  if(ids.length){const p=await db.from("profiles").select("id,username,photo_url").in("id",ids);profiles=p.data||[];}
+  const map={};profiles.forEach(p=>map[p.id]=p);box.replaceChildren();
+  (data||[]).forEach(v=>appendStoryActivityRow(box,map[v.viewer_id],v.viewed_at,v.liked_at,light));
+  if(!data?.length)box.textContent="No viewers yet.";
+  const count=document.getElementById("storyViewerCount");if(count)count.textContent=String(data?.length||0);
 }
-function appendStoryActivityRow(box,profile,detail){
-  const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:9px 3px;border-bottom:1px solid #493454;";
-  const avatar=document.createElement("div");avatar.style.cssText="width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;background:#493454;display:flex;align-items:center;justify-content:center;";
-  if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else{avatar.textContent="👤";}
+function appendStoryActivityRow(box,profile,viewedAt,likedAt,light){
+  const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid "+(light?"#e4e6eb":"#333")+";";
+  const wrap=document.createElement("div");wrap.style.cssText="position:relative;width:42px;height:42px;flex:0 0 42px;";
+  const avatar=document.createElement("div");avatar.style.cssText="width:42px;height:42px;border-radius:50%;overflow:hidden;background:"+(light?"#e4e6eb":"#3a3b3c")+";display:flex;align-items:center;justify-content:center;";
+  if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt="";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent="👤";wrap.appendChild(avatar);
+  if(likedAt){const badge=document.createElement("span");badge.textContent="❤️";badge.style.cssText="position:absolute;right:-3px;bottom:-2px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:"+(light?"#fff":"#242526")+";font-size:11px;border:1px solid "+(light?"#fff":"#18191a")+";";wrap.appendChild(badge);}
   const info=document.createElement("div");info.style.cssText="min-width:0;flex:1;";
-  const name=document.createElement("div");name.textContent=profile?.username||"User";name.style.cssText="font-weight:700;color:#fff;";
-  const text=document.createElement("div");text.textContent=detail;text.style.cssText="color:#cbb8df;font-size:12px;margin-top:3px;overflow-wrap:anywhere;";
-  info.append(name,text);row.append(avatar,info);box.appendChild(row);
+  const name=document.createElement("div");name.textContent=profile?.username||"JABZY User";name.style.cssText="font-weight:700;color:"+(light?"#1c1e21":"#fff")+";font-size:14px;";
+  const detail=document.createElement("div");detail.textContent="Viewed"+(viewedAt?" · "+formatStoryActivityTime(viewedAt):"");detail.style.cssText="color:"+(light?"#65676b":"#b0b3b8")+";font-size:12px;margin-top:3px;";
+  info.append(name,detail);row.append(wrap,info);box.appendChild(row);
 }
+function formatStoryActivityTime(value){const time=new Date(value).getTime();if(!Number.isFinite(time))return "";const m=Math.max(0,Math.floor((Date.now()-time)/60000));if(m<1)return "Just now";if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago";}
+function formatStoryHeaderTime(value){if(!value)return "Just now";const time=new Date(value).getTime();if(!Number.isFinite(time))return "Just now";const m=Math.max(0,Math.floor((Date.now()-time)/60000));if(m<1)return "Just now";if(m<60)return m+"m";const h=Math.floor(m/60);if(h<24)return h+"h";return Math.floor(h/24)+"d";}
+function toggleStoryViewerMenu(){const menu=document.getElementById("storyViewerMenu");if(menu)menu.style.display=menu.style.display==="block"?"none":"block";}
+async function updateStoryViewerCount(){const el=document.getElementById("storyViewerCount");if(!el||!activeJabzyStory)return;const id=activeJabzyStory.id;const {count,error}=await db.from("story_views").select("viewer_id",{count:"exact",head:true}).eq("story_id",id);if(!error&&activeJabzyStory?.id===id)el.textContent=String(count||0);}
 async function sendJabzyStoryComment(){
   const input=document.getElementById("storyCommentInput");const comment=input.value.trim();
   if(!comment || !activeJabzyStory)return;
