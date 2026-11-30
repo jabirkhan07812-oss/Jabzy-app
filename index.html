@@ -5140,7 +5140,7 @@ async function loadHomePosts(){
       const deletePostButton=makeMenuItem("🗑️  Delete Post","#ff8d9d");
       deletePostButton.onclick=async()=>{
         menu.style.display="none";
-        if(!window.confirm("Kya aap ye post delete karna chahte hain?"))return;
+        if(!await showJabzyDeleteConfirmation("post"))return;
         deletePostButton.disabled=true;
         const {data:deletedRows,error}=await db.from("posts").delete().eq("id",post.id).select("id");
         deletePostButton.disabled=false;
@@ -13145,12 +13145,46 @@ async function sendJabzyStoryComment(){
   if(error){alert(error.message);return;}
   input.value="";delete input.dataset.parent;
 }
+function showJabzyDeleteConfirmation(itemName, message){
+  return new Promise(resolve=>{
+    const light=document.body.classList.contains("light-theme");
+    const previousOverflow=document.body.style.overflow;
+    const overlay=document.createElement("div");
+    overlay.id="jabzyDeleteConfirmOverlay";
+    overlay.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box;background:rgba(8,5,14,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);";
+    const panel=document.createElement("section");
+    panel.setAttribute("role","alertdialog");panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby","jabzyDeleteConfirmTitle");
+    panel.style.cssText="width:100%;max-width:360px;box-sizing:border-box;padding:22px 20px 18px;border-radius:24px;background:"+(light?"#ffffff":"#17131f")+";color:"+(light?"#241b2b":"#ffffff")+";border:1px solid "+(light?"#eadff0":"rgba(255,255,255,.10)")+";box-shadow:0 22px 70px rgba(0,0,0,.38);";
+    const heading=document.createElement("div");heading.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:14px;";
+    const iconWrap=document.createElement("div");iconWrap.style.cssText="width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-radius:15px;background:rgba(232,61,98,.13);color:#f05b79;";
+    iconWrap.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>';
+    const title=document.createElement("strong");title.id="jabzyDeleteConfirmTitle";title.textContent="Delete this "+itemName+"?";title.style.cssText="font-size:18px;font-weight:850;letter-spacing:-.25px;";
+    heading.append(iconWrap,title);
+    const description=document.createElement("p");description.textContent=message||"Are you sure you want to delete this "+itemName+"? This action cannot be undone.";
+    description.style.cssText="font-size:13px;line-height:1.55;color:"+(light?"#706777":"#c9c0d2")+";margin:0 0 22px;";
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;";
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";
+    cancel.style.cssText="flex:1;min-height:46px;margin:0;padding:0 12px;border:1px solid "+(light?"#e7ddeb":"rgba(255,255,255,.20)")+";border-radius:999px;background:"+(light?"#f8f5fa":"#302b38")+";color:"+(light?"#382b40":"#ffffff")+";font-size:14px;font-weight:750;box-shadow:none;cursor:pointer;transition:transform .14s ease,filter .14s ease;";
+    const confirm=document.createElement("button");confirm.type="button";confirm.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg><span>Delete</span>';
+    confirm.style.cssText="flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 12px;border:0;border-radius:999px;background:linear-gradient(110deg,#ed4264,#d92f86);color:#ffffff;font-size:14px;font-weight:800;box-shadow:0 5px 16px rgba(225,48,105,.28),inset 0 1px 0 rgba(255,255,255,.24);cursor:pointer;transition:transform .14s ease,filter .14s ease;";
+    [cancel,confirm].forEach(button=>{button.addEventListener("pointerdown",()=>button.style.transform="scale(.97)");["pointerup","pointercancel","pointerleave"].forEach(type=>button.addEventListener(type,()=>button.style.transform="scale(1)"));});
+    actions.append(cancel,confirm);panel.append(heading,description,actions);overlay.appendChild(panel);
+    let settled=false;
+    const finish=value=>{if(settled)return;settled=true;document.removeEventListener("keydown",onKey);overlay.remove();document.body.style.overflow=previousOverflow;resolve(value);};
+    const onKey=event=>{if(event.key==="Escape"){event.preventDefault();finish(false);}};
+    cancel.onclick=()=>finish(false);confirm.onclick=()=>finish(true);
+    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
+    document.addEventListener("keydown",onKey);document.body.appendChild(overlay);document.body.style.overflow="hidden";
+    cancel.focus();
+  });
+}
 async function deleteJabzyStory(){
   if(!activeJabzyStory || !me)return;
   const story=activeJabzyStory;
   const isAdmin=me.email==="jabirkhanmewati01@gmail.com";
   if(story.user_id===me.id){
-    if(!confirm("Delete your story?"))return;
+    if(!await showJabzyDeleteConfirmation("story"))return;
     const path=story.media_url.split("/stories/").pop();
     const {error}=await db.from("stories").delete().eq("id",story.id).eq("user_id",me.id);
     if(error){alert(error.message);return;}
@@ -13160,7 +13194,7 @@ async function deleteJabzyStory(){
     const reason=prompt("Story remove karne ka reason likhein (user ko notification milega):");
     if(reason===null)return;
     if(!reason.trim()){alert("Reason likhna zaroori hai.");return;}
-    if(!confirm("Is story ko remove karke user ko warning bhejein?"))return;
+    if(!await showJabzyDeleteConfirmation("story","This story will be removed and the user will receive a warning notification."))return;
     const {data:mediaUrl,error}=await db.rpc("admin_remove_story",{p_story_id:story.id,p_reason:reason.trim()});
     if(error){alert("Story remove nahi hui: "+error.message);return;}
     const marker="/stories/";
@@ -16096,6 +16130,22 @@ function openJabzyReelOptions(reel,saveButton,video){
   overlay.querySelector('[data-option="interested"]').onclick=()=>{try{const userKey=me?.id||"guest",key="jabzy_interested_reels_"+userKey,notKey="jabzy_not_interested_reels_"+userKey;let ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];if(!ids.includes(String(reel.id)))localStorage.setItem(key,JSON.stringify([...ids,String(reel.id)]));let notIds=JSON.parse(localStorage.getItem(notKey)||"[]");if(Array.isArray(notIds))localStorage.setItem(notKey,JSON.stringify(notIds.filter(id=>id!==String(reel.id))));}catch(_){}closeJabzyReelOptions();jabzyReelMenuToast("Marked as Interested ✓");};
   overlay.querySelector('[data-option="not-interested"]').onclick=()=>{try{const key="jabzy_not_interested_reels_"+(me?.id||"guest");let ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];if(!ids.includes(String(reel.id)))localStorage.setItem(key,JSON.stringify([...ids,String(reel.id)]));}catch(_){}if(video){video.pause();const slide=video.closest(".jabzy-reel-slide");if(slide)slide.style.display="none";}closeJabzyReelOptions();jabzyReelMenuToast("We'll show you fewer Reels like this");};
   overlay.querySelector('[data-option="download"]').onclick=async()=>{closeJabzyReelOptions();try{const response=await fetch(reel.media_url);if(!response.ok)throw new Error("Download unavailable");const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="JABZY-Reel-"+reel.id+".mp4";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);jabzyReelMenuToast("Download started");}catch(_){jabzyReelMenuToast("Download nahi ho paya");}};
+  if(me&&reel.user_id===me.id){
+    const deleteOption=document.createElement("button");
+    deleteOption.type="button";deleteOption.dataset.option="delete";deleteOption.className="is-report";
+    deleteOption.innerHTML='<span>🗑</span>Delete Reel';
+    overlay.querySelector(".jabzy-reel-options-list").appendChild(deleteOption);
+    deleteOption.onclick=async()=>{
+      if(!await showJabzyDeleteConfirmation("reel"))return;
+      closeJabzyReelOptions();deleteOption.disabled=true;
+      const {data:deletedRows,error}=await db.from("reels").delete().eq("id",reel.id).eq("user_id",me.id).select("id");
+      if(error){appStatus("Reel delete nahi hui: "+error.message);return;}
+      if(!deletedRows||!deletedRows.length){appStatus("Reel delete confirm nahi hui. Refresh karke dobara try karein.");return;}
+      if(video)video.pause();
+      await Promise.all([loadJabzyReels(true),loadMyProfilePosts()]);
+      jabzyReelMenuToast("Reel deleted successfully");
+    };
+  }
   overlay.querySelector('[data-option="report"]').onclick=()=>{if(!me){closeJabzyReelOptions();jabzyReelMenuToast("Please login first");return;}closeJabzyReelOptions();openJabzyReelReportPopup(reel);};
 }
 async function jabzyCopyReelLink(){
