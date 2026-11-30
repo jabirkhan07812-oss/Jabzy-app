@@ -4759,7 +4759,7 @@ async function publishJabzyEditedPost(){
     clearHomePostInlinePreview();
     jabzyPendingPostEditedFile=null;jabzyStoryEditorMode="story";window.jabzySelectedStoryOriginalFile=null;
     jabzySelectedTextPostStyle="none";updateJabzyTextPostPreview();
-    await loadHomePosts();hideJabzyFeedUploadLine();appStatus("Post shared successfully ❤️");
+    await loadHomePosts();await refreshMyPostCount();hideJabzyFeedUploadLine();appStatus("Post shared successfully ❤️");
   }catch(error){
     if(uploadedPath)await db.storage.from("posts").remove([uploadedPath]);
     hideJabzyFeedUploadLine();appStatus(error.message||"Post upload nahi ho payi.");
@@ -5142,11 +5142,12 @@ async function loadHomePosts(){
         menu.style.display="none";
         if(!window.confirm("Kya aap ye post delete karna chahte hain?"))return;
         deletePostButton.disabled=true;
-        const {error}=await db.from("posts").delete().eq("id",post.id);
+        const {data:deletedRows,error}=await db.from("posts").delete().eq("id",post.id).select("id");
         deletePostButton.disabled=false;
         if(error){appStatus("Post delete nahi hui: "+error.message);return;}
+        if(!deletedRows||deletedRows.length===0){appStatus("Post delete confirm nahi hui. Refresh karke dobara try karein.");return;}
         appStatus("Post deleted successfully.");
-        await loadHomePosts();
+        await Promise.all([loadHomePosts(),loadMyProfilePosts()]);
       };
       const isPostOwner=post.user_id===me.id;
       editPostButton.hidden=!isPostOwner;
@@ -5803,25 +5804,37 @@ if(data.photo_url){
 }
 }
 
-// Load counts and profile posts together so the profile screen becomes useful sooner.
+// Load profile counts and the profile grid without mixing their results.
 const [followersResult,followingResult]=await Promise.all([
   db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",me.id),
-  db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",me.id),
-  loadMyProfilePosts()
+  db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",me.id)
 ]);
-const followers=followersResult[0],following=followingResult[1];
-if(followers.error)console.warn("Followers count:",followers.error.message);
-if(following.error)console.warn("Following count:",following.error.message);
-document.getElementById("myFollowers").innerText=followers.count||0;
-document.getElementById("myFollowing").innerText=following.count||0;
+await loadMyProfilePosts();
+if(followersResult.error)console.warn("Followers count:",followersResult.error.message);
+if(followingResult.error)console.warn("Following count:",followingResult.error.message);
+document.getElementById("myFollowers").innerText=followersResult.count||0;
+document.getElementById("myFollowing").innerText=followingResult.count||0;
   }
 
+async function refreshMyPostCount(){
+  if(!me)return;
+  const [postsResult,reelsResult]=await Promise.all([
+    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
+    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id).eq("status","published")
+  ]);
+  if(postsResult.error||reelsResult.error){
+    console.warn("Unified profile post count:",postsResult.error?.message||reelsResult.error?.message);
+    return;
+  }
+  const count=document.getElementById("myPostCount");
+  if(count)count.textContent=((postsResult.count||0)+(reelsResult.count||0)).toLocaleString("en-IN");
+}
 async function loadMyProfilePosts(){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
   box.innerHTML='<div class="jabzy-profile-empty">Loading your posts...</div>';
   const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
   if(error){console.warn("My profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye. Please try again.</div>';return;}
-  const count=document.getElementById("myPostCount");if(count)count.textContent=posts?.length||0;
+  await refreshMyPostCount();
   box.replaceChildren();
   if(!posts||!posts.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No posts yet</strong><br>Your photos and videos will appear here.</div>';return;}
   posts.forEach(async post=>{
@@ -15745,7 +15758,7 @@ const mediaUrl=db.storage.from("reels").getPublicUrl(storagePath).data?.publicUr
 let thumbnailUrl=null;if(coverFile){if(coverFile.size>5*1024*1024)throw new Error("Cover image 5 MB se chhoti honi chahiye.");const ce=(coverFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";coverPath=me.id+"/"+unique()+"-cover."+ce;const {error}=await db.storage.from("reels").upload(coverPath,coverFile,{cacheControl:"3600",upsert:false,contentType:coverFile.type});if(error)throw error;thumbnailUrl=db.storage.from("reels").getPublicUrl(coverPath).data?.publicUrl||null;}
 let taggedIds=[];if(tagsValue){const names=tagsValue.split(",").map(x=>x.trim().replace(/^@/,"")).filter(Boolean).slice(0,10);const {data:tagged,error}=await db.from("profiles").select("id,username").in("username",names);if(error)throw error;const found=new Map((tagged||[]).map(x=>[x.username.toLowerCase(),x.id]));const missing=names.filter(x=>!found.has(x.toLowerCase()));if(missing.length)throw new Error("Username nahi mila: "+missing.join(", "));taggedIds=[...new Set(names.map(x=>found.get(x.toLowerCase())))];}
 const {error:insertError}=await db.from("reels").insert({user_id:me.id,caption,media_url:mediaUrl,media_path:storagePath,thumbnail_url:thumbnailUrl,duration_seconds:Math.round(duration),status:"published",location:locationValue||null,tagged_user_ids:taggedIds,audience});if(insertError)throw insertError;
-closeJabzyReelUpload();await loadJabzyReels(true);hideJabzyReelUploadLine();appStatus("Your Reel is shared!");
+closeJabzyReelUpload();await loadJabzyReels(true);await refreshMyPostCount();hideJabzyReelUploadLine();appStatus("Your Reel is shared!");
 }catch(error){hideJabzyReelUploadLine();console.error("JABZY Reel upload failed:",error);const paths=[storagePath,coverPath].filter(Boolean);if(paths.length){try{await db.storage.from("reels").remove(paths);}catch(cleanupError){console.warn("Reel media cleanup:",cleanupError);}}jabzyReelStatus(error.message||"Reel upload nahi ho payi. Dobara try karein.");}
 finally{jabzyReelUploadBusy=false;if(button){button.disabled=false;button.textContent="Share";}}
 }
