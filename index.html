@@ -13055,7 +13055,7 @@ async function openJabzyStory(userId,index){
   const storyUserName=document.getElementById("storyViewerUser");
   storyUserName.textContent=userId===me.id?"Your Story":(profile?.username||"Story");
   document.getElementById("storyViewerTime").textContent=formatStoryHeaderTime(story.created_at);
-  document.getElementById("storyViewerMenuBtn").style.display=activeJabzyStoryOwner?"block":"none";
+  document.getElementById("storyViewerMenuBtn").style.display=(activeJabzyStoryOwner||(me&&me.email==="jabirkhanmewati01@gmail.com"))?"block":"none";
   document.getElementById("storyViewerMenu").style.display="none";
   document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
   document.getElementById("storyOwnerSwipeHint").innerHTML='◉ Viewers <span id="storyViewerCount">0</span>';
@@ -13183,12 +13183,16 @@ function formatStoryHeaderTime(value){if(!value)return "Just now";const time=new
 function toggleStoryViewerMenu(){const menu=document.getElementById("storyViewerMenu");if(menu)menu.style.display=menu.style.display==="block"?"none":"block";}
 async function updateStoryViewerCount(){const el=document.getElementById("storyViewerCount");if(!el||!activeJabzyStory)return;const id=activeJabzyStory.id;const {count,error}=await db.from("story_views").select("viewer_id",{count:"exact",head:true}).eq("story_id",id);if(!error&&activeJabzyStory?.id===id)el.textContent=String(count||0);}
 async function sendJabzyStoryComment(){
-  const input=document.getElementById("storyCommentInput");const comment=input.value.trim();
-  if(!comment || !activeJabzyStory)return;
-  const parent=input.dataset.parent||null;
-  const {error}=await db.from("story_comments").insert({story_id:activeJabzyStory.id,user_id:me.id,parent_comment_id:parent,comment});
-  if(error){alert(error.message);return;}
+  const input=document.getElementById("storyCommentInput"),comment=input.value.trim();
+  if(!comment||!activeJabzyStory||!me)return;
+  const recipientId=activeJabzyStory.user_id;
+  if(recipientId===me.id){appStatus("Apni story par reply inbox mein nahi bhej sakte.");return;}
+  const blocked=await getBlockedIds();
+  if(blocked.has(recipientId)){appStatus("Is user ko message nahi bhej sakte.");return;}
+  const {error}=await db.from("messages").insert({sender_id:me.id,receiver_id:recipientId,message:"↪️ Story reply: "+comment,reply_to:null});
+  if(error){appStatus(error.message||"Reply send nahi ho paya.");return;}
   input.value="";delete input.dataset.parent;
+  appStatus("Story reply inbox mein send ho gaya ❤️");
 }
 function showJabzyDeleteConfirmation(itemName, message){
   return new Promise(resolve=>{
