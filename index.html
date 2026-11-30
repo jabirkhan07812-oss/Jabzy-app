@@ -13476,7 +13476,6 @@ function showTab(tab,fromBack=false){
   loadJabzyAds("home");
   loadJabzyStories();
   initHomePostComposer();
-  loadHomePosts();
   requestAnimationFrame(()=>requestAnimationFrame(updateHomeFeedVideoPlayback));
   }
 
@@ -15020,7 +15019,7 @@ body:not(.light-theme) .jabzy-loading-placeholder:after{background:linear-gradie
   new MutationObserver(records=>records.forEach(record=>{
    if(record.type==="characterData"){const el=record.target.parentElement;if(el)scan(el);}
    else record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);else if(node.nodeType===3&&node.parentElement)scan(node.parentElement);});
-   if(record.target.nodeType===1)scan(record.target);
+
   })).observe(document.body,{childList:true,subtree:true,characterData:true});
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
