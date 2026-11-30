@@ -12622,9 +12622,11 @@ function setupJabzyStorySwipeActions(){
  const point=e=>{const t=e.changedTouches&&e.changedTouches[0];return t?{x:t.clientX,y:t.clientY}:{x:e.clientX,y:e.clientY};};
  const begin=e=>{const p=point(e);start={x:p.x,y:p.y,time:Date.now()};};
  const openGalleryFromSwipe=()=>{
-  const input=document.getElementById("storyMediaFile");if(!input)return;
+  const input=document.getElementById("storyMediaFile");
+  if(!input || !input.isConnected || input.disabled)return;
   input.value="";
-  if(typeof input.showPicker==="function"){try{input.showPicker();return;}catch(err){}}
+  // Use the native file-input click directly inside the trusted swipe event.
+  // showPicker() is inconsistent on some Android WebView/Chrome versions.
   input.click();
  };
  const finish=e=>{
