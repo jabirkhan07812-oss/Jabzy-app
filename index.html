@@ -4700,22 +4700,35 @@ function previewHomePostInline(event){
   if(name)name.textContent=(file.type.startsWith("video/")?"Video selected: ":"Photo selected: ")+file.name;
 }
 function previewHomePostMedia(event){
-  const file=event.target.files&&event.target.files[0];
+  const input=event&&event.target;
+  const file=input&&input.files&&input.files[0];
   if(!file){return;}
-  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){event.target.value="";appStatus("Sirf photo ya video select karein.");return;}
+  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){input.value="";appStatus("Sirf photo ya video select karein.");return;}
   jabzyStoryEditorMode="post";jabzyPendingPostEditedFile=null;
   window.jabzySelectedStoryOriginalFile=file;
   const storyInput=document.getElementById("storyMediaFile");
   if(storyInput)storyInput.value="";
-  resetJabzyStoryEditor();
-  document.getElementById("storyCaption").style.display="none";
-  document.getElementById("storyUploadStatus").textContent="";
-  document.getElementById("storyUploadBtn").textContent="Continue ➤";
-  document.getElementById("storyEditorTitle").textContent="Edit Post";
-  document.getElementById("homePostModal").style.display="none";
-  document.getElementById("storyUploadModal").style.display="block";
+  const editorStage=document.getElementById("storyEditorStage");
+  if(editorStage)editorStage.style.display="block";
+  const caption=document.getElementById("storyCaption");
+  if(caption)caption.style.display="none";
+  const status=document.getElementById("storyUploadStatus");
+  if(status)status.textContent="";
+  const uploadButton=document.getElementById("storyUploadBtn");
+  if(uploadButton)uploadButton.textContent="Continue ➤";
+  const title=document.getElementById("storyEditorTitle");
+  if(title)title.textContent="Edit Post";
+  const homeModal=document.getElementById("homePostModal");
+  if(homeModal)homeModal.style.display="none";
+  const editorModal=document.getElementById("storyUploadModal");
+  if(editorModal)editorModal.style.display="block";
   document.body.style.overflow="hidden";
   previewJabzyStoryMedia({target:{files:[file]}});
+  const image=document.getElementById("storyPreviewImage");
+  const video=document.getElementById("storyPreviewVideo");
+  if(editorStage)editorStage.style.display="block";
+  if(file.type.startsWith("image/")&&image){image.style.display="block";image.style.visibility="visible";}
+  if(file.type.startsWith("video/")&&video){video.style.display="block";video.style.visibility="visible";}
 }
 function showJabzyFeedUploadLine(message){
   let line=document.getElementById("jabzyFeedUploadLine");
