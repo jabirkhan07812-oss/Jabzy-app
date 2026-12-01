@@ -1948,6 +1948,110 @@ body.light-theme #profileEdit .jabzy-edit-fields>input,body.light-theme #profile
 body.light-theme #profileEdit .jabzy-edit-fields input::placeholder,body.light-theme #profileEdit .jabzy-edit-bio-wrap textarea::placeholder{color:#988ba0!important;}
 body.light-theme #profileEdit #bioCount{color:#82738c;}
 </style>
+
+<style id="jabzy-premium-app-design-v1">
+/* JABZY premium app-wide visual foundation */
+:root{
+  color-scheme:dark;
+  --jabzy-accent:#b65cff;
+  --jabzy-pink:#ff4fa3;
+  --jabzy-border:rgba(190,157,220,.16);
+  --jabzy-surface:rgba(35,27,49,.94);
+  --jabzy-muted:#aa9bb9;
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  letter-spacing:.01em;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit;}
+button{
+  min-height:42px;
+  font-weight:650;
+  letter-spacing:.01em;
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+button:active{transform:scale(.975);filter:brightness(.96);}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #bd78ff;
+  outline-offset:2px;
+}
+input,textarea,select{
+  min-height:46px;
+  border-radius:14px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#a85be8;
+  box-shadow:0 0 0 3px rgba(168,91,232,.14);
+}
+.card,.user,#swipeCard{
+  border-radius:20px;
+  border-color:var(--jabzy-border);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.app-screen{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+.bottom-nav{
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+  gap:6px!important;
+  background:rgba(20,16,30,.94)!important;
+  border-top:1px solid rgba(190,157,220,.18)!important;
+  border-radius:20px 20px 0 0!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.18)!important;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.bottom-nav button{
+  min-height:48px;
+  border-radius:14px!important;
+  font-weight:650;
+}
+.bottom-nav button .nav-icon svg{transition:transform .18s ease;}
+.bottom-nav button.active .nav-icon svg{transform:translateY(-1px);}
+#app.card{
+  padding:0;
+  overflow:visible;
+  border:0;
+  box-shadow:none;
+  background:transparent;
+}
+#homeScreen,#discoverScreen,#likesScreen,#matchesScreen,#chatsScreen,#roomsScreen,#profileScreen,#notificationsScreen,#dailyRewardsScreen,#reelsScreen{
+  scroll-margin-top:12px;
+}
+#status,#appStatus,#typingStatus{
+  line-height:1.5;
+}
+img,video{max-width:100%;}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;}
+}
+body.light-theme{
+  color-scheme:light;
+  --jabzy-border:rgba(91,61,112,.14);
+  --jabzy-surface:rgba(255,255,255,.97);
+  --jabzy-muted:#776982;
+}
+body.light-theme .bottom-nav{
+  background:rgba(255,255,255,.94)!important;
+  border-top-color:rgba(91,61,112,.14)!important;
+  box-shadow:0 -8px 24px rgba(62,35,78,.08)!important;
+}
+body.light-theme .card,body.light-theme .user,body.light-theme #swipeCard{
+  border-color:var(--jabzy-border);
+  box-shadow:0 8px 24px rgba(62,35,78,.07);
+}
+body.light-theme input,body.light-theme textarea,body.light-theme select{
+  border-color:#e3d9eb;
+}
+</style>
+
 </head>
 <body>
   
