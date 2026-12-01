@@ -9942,23 +9942,24 @@ const message=input.value.trim();
 if(!message)return;
 
 const requestMode=window.jabzyMessageRequestMode;
-if(requestMode&&requestMode.userId===selected){
-  if(requestMode.direction==="incoming"){
-    try{
-      const {error:acceptError}=await db.from("message_requests")
-        .update({status:"accepted"})
-        .eq("id",requestMode.requestId)
-        .eq("receiver_id",me.id)
-        .eq("status","pending");
-      if(acceptError)throw acceptError;
-      window.jabzyMessageRequestMode=null;
-      renderMessageRequestMode();
-      await loadMessageRequests();
-    }catch(e){
-      appStatus("Request accept nahi hui: "+(e.message||"Please try again."));
-      return;
-    }
-  }else if(requestMode.sent){
+if(requestMode&&requestMode.userId===selected&&requestMode.direction==="incoming"){
+  try{
+    const {error:acceptError}=await db.from("message_requests")
+      .update({status:"accepted"})
+      .eq("id",requestMode.requestId)
+      .eq("receiver_id",me.id)
+      .eq("status","pending");
+    if(acceptError)throw acceptError;
+    window.jabzyMessageRequestMode=null;
+    renderMessageRequestMode();
+    await loadMessageRequests();
+  }catch(e){
+    appStatus("Request accept nahi hui: "+(e.message||"Please try again."));
+    return;
+  }
+}
+if(requestMode&&requestMode.userId===selected&&requestMode.direction!=="incoming"){
+  if(requestMode.sent){
     appStatus("Sirf 1 message bhej sakte hain. Reply aane ya request accept hone ke baad dobara message kar sakenge.");
     return;
   }
@@ -9987,11 +9988,6 @@ if(requestMode&&requestMode.userId===selected){
     input.value="";
     jabzyUpdateComposerMode();
     renderMessageRequestMode();
-    const bubble=document.createElement("div");
-    bubble.dataset.messageRequestPreview="true";
-    bubble.style.cssText="max-width:82%;width:max-content;margin:10px 0 10px auto;padding:10px 13px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#a64edb,#e64e9a);color:#fff;overflow-wrap:anywhere;font-size:14px";
-    bubble.textContent=message;
-    document.getElementById("messages").appendChild(bubble);
     appStatus("Message request bhej di ❤️ Ab reply ka intezar karein.");
   }catch(e){
     appStatus("Message send nahi hua: "+(e.message||"Please try again."));
