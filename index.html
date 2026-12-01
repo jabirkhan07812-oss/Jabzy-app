@@ -6978,7 +6978,20 @@ async function showSwipeCard(){
   if(!p){
     card.innerHTML='<div class="discover-empty-state">Abhi koi aur profile nahi hai ❤️</div>';
     if(friendBtn){friendBtn.disabled=true;friendBtn.textContent="No profiles";}
+    if(!window.jabzyDiscoverEmptyPoll){
+      window.jabzyDiscoverEmptyPoll=setInterval(()=>{
+        const discover=document.getElementById("discoverScreen");
+        if(document.hidden||!discover||getComputedStyle(discover).display==="none"||window.jabzyDiscoverEmptyRefreshing)return;
+        window.jabzyDiscoverEmptyRefreshing=true;
+        loadPeople().catch(error=>console.warn("Discover auto-refresh:",error))
+          .finally(()=>{window.jabzyDiscoverEmptyRefreshing=false;});
+      },15000);
+    }
     return;
+  }
+  if(window.jabzyDiscoverEmptyPoll){
+    clearInterval(window.jabzyDiscoverEmptyPoll);
+    window.jabzyDiscoverEmptyPoll=null;
   }
   card.innerHTML='<div class="discover-loading">Loading profile…</div>';
   if(friendBtn){friendBtn.disabled=true;friendBtn.textContent="Loading…";}
