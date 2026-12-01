@@ -4370,8 +4370,12 @@ function backSignupStep1(){
 }
 
 async function signinWithGoogle(){
- const button=Array.from(document.querySelectorAll("#welcomeScreen button")).find(b=>b.textContent.includes("Continue with Google"));
- if(button){button.disabled=true;button.textContent="Connecting to Google…";}
+ const button=Array.from(document.querySelectorAll("#welcomeScreen button")).find(b=>b.classList.contains("jabzy-google-btn")||b.textContent.includes("Continue with Google"));
+ if(button){
+  if(!button.dataset.defaultMarkup)button.dataset.defaultMarkup=button.innerHTML;
+  button.disabled=true;
+  button.textContent="Connecting to Google…";
+ }
  status("Google login khul raha hai…");
  try{
   if(!db?.auth)throw new Error("Login service load nahi hui. Page refresh karke dobara try karein.");
@@ -4381,9 +4385,49 @@ async function signinWithGoogle(){
  }catch(error){
   console.error("JABZY Google Login Error:",error);
   status("Google login error: "+(error.message||"Unknown error"));
-  if(button){button.disabled=false;button.textContent="🌐 Continue with Google";}
+  if(button){button.disabled=false;if(button.dataset.defaultMarkup)button.innerHTML=button.dataset.defaultMarkup;}
  }
 }
+
+function jabzyCleanAbandonedOAuthUrl(){
+ try{
+  const url=new URL(window.location.href);
+  ["code","error","error_description","error_code","state"].forEach(key=>url.searchParams.delete(key));
+  if(/access_token=|refresh_token=|error_description=|error=/.test(url.hash))url.hash="";
+  if(url.href!==window.location.href)history.replaceState(history.state,"",url.pathname+url.search+url.hash);
+ }catch(error){console.warn("JABZY OAuth URL cleanup skipped:",error);}
+}
+
+function jabzyResetGoogleButton(){
+ const button=document.querySelector("#welcomeScreen .jabzy-google-btn");
+ if(button){
+  button.disabled=false;
+  if(button.dataset.defaultMarkup)button.innerHTML=button.dataset.defaultMarkup;
+  else button.textContent="Continue with Google";
+ }
+ status("");
+}
+
+window.addEventListener("pageshow",async(event)=>{
+ if(!event.persisted)return;
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(!data?.session){
+   me=null;
+   document.getElementById("app")?.classList.add("hidden");
+   document.getElementById("login")?.classList.add("hidden");
+   document.getElementById("signup")?.classList.add("hidden");
+   jabzyCleanAbandonedOAuthUrl();
+   showAuthScreen("welcome");
+   jabzyResetGoogleButton();
+  }
+ }catch(error){
+  console.warn("JABZY returned from Google sign-in:",error);
+  showAuthScreen("welcome");
+  jabzyResetGoogleButton();
+ }
+});
 
 async function saveGoogleAccountPassword(){
   const password=document.getElementById("googleNewPassword").value;
@@ -10435,8 +10479,10 @@ async function restoreJabzyLoginSession(){
   if(!session){
     me=null;
     document.getElementById("app").classList.add("hidden");
+    jabzyCleanAbandonedOAuthUrl();
     showAuthScreen("welcome");
-    if(lastError)status("Login session restore nahi ho saki. Internet check karke dobara try karein.");
+    jabzyResetGoogleButton();
+    if(lastError)status("Login session restore nahi ho saki. Internet check karke Continue with Google dobara try karein.");
     return;
   }
   me=session.user;
