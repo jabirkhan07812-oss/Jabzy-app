@@ -4636,6 +4636,9 @@ await startApp();
 
 async function startApp(){
 
+// Only a verified Supabase session may unlock the app shell.
+document.body.classList.remove("jabzy-authenticated");
+
 const {data:banned,error}=await db
 .from("banned_users")
 .select("user_id,reason")
@@ -4717,6 +4720,7 @@ document.getElementById("login").classList.add("hidden");
 document.getElementById("signup").classList.add("hidden");
 
 showTab("home");
+document.body.classList.add("jabzy-authenticated");
 document.getElementById("app").classList.remove("hidden");
 
 await initJabzyFirstTimeGuide();
@@ -10529,6 +10533,7 @@ async function restoreJabzyLoginSession(){
   }
   if(!session){
     me=null;
+    document.body.classList.remove("jabzy-authenticated");
     document.getElementById("app").classList.add("hidden");
     jabzyCleanAbandonedOAuthUrl();
     showAuthScreen("welcome");
@@ -10568,6 +10573,7 @@ return;
 
 me=null;
 selected=null;
+document.body.classList.remove("jabzy-authenticated");
 
 document.getElementById("app").classList.add("hidden");
 document.getElementById("loginEmail").value="";
@@ -14383,6 +14389,11 @@ function showDailyRewardsStatus(message){
 
 </script>
 
+<style id="jabzyAuthGateStyle">
+/* Never render private Home/app content before a verified login flow unlocks it. */
+body:not(.jabzy-authenticated) #app{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.jabzy-authenticated #app:not(.hidden){display:block;visibility:visible;pointer-events:auto}
+</style>
 <style id="jabzyDailyRewardsFinalStyle">
 #dailyRewardsScreen{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;z-index:2147483000!important;box-sizing:border-box!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 22px)!important;overflow-x:hidden!important;overflow-y:auto!important;background:linear-gradient(155deg,#21152f 0%,#100b1c 78%)!important;color:#fff!important;border:0!important;border-radius:0!important}
 #dailyRewardsScreen *{box-sizing:border-box}
