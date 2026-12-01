@@ -2944,18 +2944,21 @@ box-sizing:border-box;
   </div>
 
   <div class="admin-profile-hero" style="text-align:center;margin-top:25px">
-
-    <div id="publicOfficialAccountLabel" class="admin-profile-topline" style="display:none">JABZY • OFFICIAL ACCOUNT</div>
+    <div id="publicOfficialCover" class="jabzy-official-cover" style="display:none">
+      <span>JABZY</span><small>FRIENDS • GAMING • CREATORS</small>
+    </div>
     <img id="publicPhoto" class="photo hidden"
     alt="Profile photo"
     style="width:150px;height:150px;object-fit:cover;border-radius:50%">
     <button id="adminDeleteProfilePhotoBtn" type="button" onclick="adminDeleteProfilePhoto()" style="display:none;width:auto;margin:8px auto;padding:6px 12px;border-radius:18px;background:#a83245;font-size:12px;">🗑️ Remove Photo</button>
 
-    <h2 id="publicUsername" style="color:#fff">User</h2><span id="adminVerifiedTick" class="admin-verified-tick" style="display:none" aria-label="Verified official admin">✓</span>
+    <div class="jabzy-official-name-row">
+      <h2 id="publicUsername" style="color:#fff">User</h2><span id="adminVerifiedTick" class="admin-verified-tick" style="display:none" aria-label="Verified official admin">✓</span>
+    </div>
     <div><span id="officialAdminBadge" style="display:none;align-items:center;gap:4px;margin-top:4px;padding:4px 10px;border-radius:14px;background:#fff4d6;color:#8a5a00;font-size:11px;font-weight:700;letter-spacing:.3px;">✓ OFFICIAL ADMIN</span></div>
+    <p id="publicOfficialRole" class="jabzy-official-role" style="display:none">Official App Support &amp; Updates</p>
     <p id="publicAge" style="color:#c9d9ff"></p>
     <p id="publicBio" style="color:#f2f4ff"></p>
-
   </div>
 
   <div class="profile-stats">
@@ -2965,9 +2968,10 @@ box-sizing:border-box;
   </div>
 
 <div class="public-profile-actions">
-  <button id="publicFollowBtn" type="button" style="flex:1">➕ Follow</button>
+  <button id="publicFollowBtn" type="button" style="flex:1">＋ Follow</button>
   <button id="publicFriendBtn" type="button" style="flex:1">👥 Add Friend</button>
-  <button id="publicMessageBtn" type="button" style="flex:1">💬 Message</button>
+  <button id="publicMessageBtn" type="button" style="flex:1">Message</button>
+  <button id="publicHelpSupportBtn" type="button" onclick="openUserSupport('help')" style="display:none;flex:1">Help &amp; Support</button>
 </div>
 
   <h3 class="public-profile-posts-title">Posts</h3>
@@ -6237,18 +6241,22 @@ async function loadPublicProfilePosts(userId){
   if(error){console.warn("Public profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;}
   box.replaceChildren();
   if(!posts?.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No public posts yet</strong></div>';return;}
-  posts.forEach(async post=>{
+  for(const post of posts){
     const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";
     if(post.media_url&&post.media_type==="image"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");img.style.cursor="zoom-in";tile.appendChild(img);
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);
+      const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(post.media_url&&post.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);
+      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);
     }
     box.appendChild(tile);
-  });
+  }
+  const count=document.getElementById("publicPostCount");
+  if(count)count.textContent=String(box.querySelectorAll(".jabzy-profile-grid-item").length);
 }
 async function shareMyProfile(){
   const shareData={title:"My JABZY Profile",text:"Connect with me on JABZY",url:location.href};
@@ -6719,25 +6727,47 @@ async function openPublicProfile(userId){
     else oldPublicAvatar.textContent=jabzyInitial(p.username);
   }
 
-  document.getElementById("publicUsername").innerText=p.username||"User";
-  document.getElementById("publicProfileTopName").innerText=p.username||"Profile";
+  const officialProfileName=(!officialAdminError&&isOfficialAdmin===true)?"JABZY Official":(p.username||"User");
+  document.getElementById("publicUsername").innerText=officialProfileName;
+  document.getElementById("publicProfileTopName").innerText=(!officialAdminError&&isOfficialAdmin===true)?"JABZY Official":(p.username||"Profile");
   document.getElementById("publicProfileMenu").classList.remove("open");
   const officialAdminBadge=document.getElementById("officialAdminBadge");
   const adminVerifiedTick=document.getElementById("adminVerifiedTick");
   const publicOfficialAccountLabel=document.getElementById("publicOfficialAccountLabel");
   const publicProfileView=document.getElementById("publicProfileView");
+  const publicOfficialCover=document.getElementById("publicOfficialCover");
+  const publicOfficialRole=document.getElementById("publicOfficialRole");
+  const publicHelpSupportBtn=document.getElementById("publicHelpSupportBtn");
   if(publicOfficialAccountLabel)publicOfficialAccountLabel.style.display="none";
   if(officialAdminBadge)officialAdminBadge.style.display="none";
   if(adminVerifiedTick)adminVerifiedTick.style.display="none";
+  if(publicOfficialCover)publicOfficialCover.style.display="none";
+  if(publicOfficialRole)publicOfficialRole.style.display="none";
+  if(publicHelpSupportBtn)publicHelpSupportBtn.style.display="none";
   if(publicProfileView)publicProfileView.classList.remove("official-admin-profile");
   if(!officialAdminError&&isOfficialAdmin===true){
-    if(publicOfficialAccountLabel)publicOfficialAccountLabel.style.display="block";
     if(officialAdminBadge)officialAdminBadge.style.display="inline-flex";
     if(adminVerifiedTick)adminVerifiedTick.style.display="inline-flex";
+    if(publicOfficialCover)publicOfficialCover.style.display="flex";
+    if(publicOfficialRole)publicOfficialRole.style.display="block";
+    if(publicHelpSupportBtn)publicHelpSupportBtn.style.display="block";
     if(publicProfileView)publicProfileView.classList.add("official-admin-profile");
+    const defaultAvatar=document.getElementById("publicDefaultAvatar");
+    if(defaultAvatar)defaultAvatar.remove();
+    photo.src="./jabzy-app-icon.svg";
+    photo.alt="JABZY official logo";
+    photo.classList.remove("hidden");
+    photo.style.objectFit="contain";
+    photo.style.background="#160d2c";
   }
-  document.getElementById("publicAge").innerText=(p.age||"")+" years";
-  document.getElementById("publicBio").innerText=p.bio||"";
+  const publicAge=document.getElementById("publicAge");
+  if(publicAge){
+    publicAge.innerText=(!officialAdminError&&isOfficialAdmin===true)?"":((p.age||"")+" years");
+    publicAge.style.display=(!officialAdminError&&isOfficialAdmin===true)?"none":"";
+  }
+  document.getElementById("publicBio").innerText=(!officialAdminError&&isOfficialAdmin===true)
+    ?"Official account of JABZY 🚀\nApp updates, community announcements & support."
+    :(p.bio||"");
   window.currentPublicProfileId=userId;
   await loadPublicProfilePosts(userId);
   const publicPostCount=document.getElementById("publicPostCount");
@@ -15926,6 +15956,37 @@ function jabzySignupBack(){
   else showAuthScreen("welcome");
 }
 </script>
+
+<style id="jabzy-official-profile-finish">
+#publicProfileView.official-admin-profile .admin-profile-hero{padding:12px 15px 10px!important;background:radial-gradient(ellipse at 50% 0,rgba(151,78,190,.23),transparent 70%)!important}
+#publicProfileView.official-admin-profile .jabzy-official-cover{height:94px;width:100%;margin:0 auto 16px;border:1px solid rgba(174,111,255,.48);border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 18% 15%,rgba(224,59,199,.38),transparent 48%),linear-gradient(115deg,#1b1040,#3a1b68 55%,#15103a);box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 22px rgba(30,10,60,.25);color:#fff}
+#publicProfileView.official-admin-profile .jabzy-official-cover span{font-size:25px;font-weight:950;letter-spacing:3px;background:linear-gradient(90deg,#ff78c6,#c8a0ff,#69d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#publicProfileView.official-admin-profile .jabzy-official-cover small{font-size:9px;font-weight:750;letter-spacing:1.25px;color:#e4d4ff}
+#publicProfileView.official-admin-profile #publicPhoto{width:96px!important;height:96px!important;margin:0 auto 7px!important;padding:5px!important;object-fit:contain!important;background:#160d2c!important;border:2px solid #a75cda!important;outline:3px solid rgba(167,92,218,.16);box-shadow:0 0 0 5px rgba(167,92,218,.10)!important}
+#publicProfileView.official-admin-profile .jabzy-official-name-row{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px}
+#publicProfileView.official-admin-profile #publicUsername{margin:8px 0 2px!important;font-size:21px!important;line-height:1.2}
+#publicProfileView.official-admin-profile #adminVerifiedTick{display:inline-flex!important;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px;margin:0!important;border-radius:50%;background:#168cff;color:#fff;font-size:12px;line-height:1}
+#publicProfileView.official-admin-profile #officialAdminBadge{display:inline-flex!important;margin:5px auto 0!important;background:linear-gradient(100deg,#7138a1,#a33e86)!important;color:#fff!important;border:1px solid #b66be0;letter-spacing:.6px}
+#publicProfileView.official-admin-profile .jabzy-official-role{margin:7px auto 0!important;color:#c9b4e5!important;font-size:11px;font-weight:700;letter-spacing:.15px}
+#publicProfileView.official-admin-profile #publicBio{margin:8px auto 0!important;max-width:350px;font-size:12px;line-height:1.55}
+#publicProfileView.official-admin-profile #publicAge{display:none!important}
+#publicProfileView.official-admin-profile .public-profile-actions{display:flex!important;gap:7px!important;padding:0 12px 12px!important}
+#publicProfileView.official-admin-profile .public-profile-actions button{display:block!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;height:38px!important;min-height:38px!important;padding:6px 4px!important;border:1px solid #8153a0!important;border-radius:10px!important;background:#30213f!important;color:#fff!important;font-size:10px!important;font-weight:800!important;white-space:nowrap}
+#publicProfileView.official-admin-profile .public-profile-actions #publicFollowBtn{background:linear-gradient(110deg,#7138a1,#a33e86)!important;border-color:#a65bc8!important}
+#publicProfileView.official-admin-profile .public-profile-actions #publicMessageBtn{background:#30213f!important;border-color:#634779!important}
+#publicProfileView.official-admin-profile .public-profile-actions #publicHelpSupportBtn{background:linear-gradient(110deg,#2456a5,#513b9d)!important;border-color:#587bd1!important}
+#publicProfileView.official-admin-profile .jabzy-profile-grid-item .jabzy-grid-video{display:block!important;right:7px;top:6px;left:auto;bottom:auto}
+#publicProfileView.official-admin-profile .jabzy-profile-grid-item>button,
+#publicProfileView.official-admin-profile .jabzy-profile-grid-item>.download-icon,
+#publicProfileView.official-admin-profile .jabzy-profile-grid-item>.jabzy-download-icon{display:none!important}
+body.light-theme #publicProfileView.official-admin-profile .admin-profile-hero{background:radial-gradient(ellipse at 50% 0,#f0e3fa,transparent 72%)!important}
+body.light-theme #publicProfileView.official-admin-profile .jabzy-official-cover{background:radial-gradient(ellipse at 18% 15%,rgba(224,59,199,.20),transparent 48%),linear-gradient(115deg,#f0e4ff,#e6d8ff 55%,#e7eaff);border-color:#d5b5ed;box-shadow:0 7px 20px rgba(90,45,120,.12)}
+body.light-theme #publicProfileView.official-admin-profile .jabzy-official-cover small{color:#5f4776}
+body.light-theme #publicProfileView.official-admin-profile #publicPhoto{background:#241044!important}
+body.light-theme #publicProfileView.official-admin-profile .jabzy-official-role{color:#705783!important}
+body.light-theme #publicProfileView.official-admin-profile #publicBio{color:#594866!important}
+@media(max-width:360px){#publicProfileView.official-admin-profile .public-profile-actions{gap:5px!important;padding-left:8px!important;padding-right:8px!important}#publicProfileView.official-admin-profile .public-profile-actions button{font-size:9px!important;padding:5px 2px!important}}
+</style>
 </body>
   </html>
   
