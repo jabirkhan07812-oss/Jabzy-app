@@ -2945,7 +2945,7 @@ box-sizing:border-box;
 
   <div class="admin-profile-hero" style="text-align:center;margin-top:25px">
 
-    <div class="admin-profile-topline">JABZY • OFFICIAL ACCOUNT</div>
+    <div id="publicOfficialAccountLabel" class="admin-profile-topline" style="display:none">JABZY • OFFICIAL ACCOUNT</div>
     <img id="publicPhoto" class="photo hidden"
     alt="Profile photo"
     style="width:150px;height:150px;object-fit:cover;border-radius:50%">
@@ -6724,11 +6724,14 @@ async function openPublicProfile(userId){
   document.getElementById("publicProfileMenu").classList.remove("open");
   const officialAdminBadge=document.getElementById("officialAdminBadge");
   const adminVerifiedTick=document.getElementById("adminVerifiedTick");
+  const publicOfficialAccountLabel=document.getElementById("publicOfficialAccountLabel");
   const publicProfileView=document.getElementById("publicProfileView");
+  if(publicOfficialAccountLabel)publicOfficialAccountLabel.style.display="none";
   if(officialAdminBadge)officialAdminBadge.style.display="none";
   if(adminVerifiedTick)adminVerifiedTick.style.display="none";
   if(publicProfileView)publicProfileView.classList.remove("official-admin-profile");
   if(!officialAdminError&&isOfficialAdmin===true){
+    if(publicOfficialAccountLabel)publicOfficialAccountLabel.style.display="block";
     if(officialAdminBadge)officialAdminBadge.style.display="inline-flex";
     if(adminVerifiedTick)adminVerifiedTick.style.display="inline-flex";
     if(publicProfileView)publicProfileView.classList.add("official-admin-profile");
