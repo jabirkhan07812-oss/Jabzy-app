@@ -15255,6 +15255,52 @@ body:not(.light-theme) #homeScreen #jabzyVideoCategories button.jabzy-home-categ
   background:#21172e!important;border:1px solid #624477!important;
   color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important;
 }
+<style id="jabzy-home-category-compact">
+/* Home feed categories: remove oversized chip boxes; keep compact text-sized filters */
+#homeScreen #jabzyVideoCategories{
+  padding:2px 8px 7px!important;
+  margin:0 -8px 6px!important;
+  gap:12px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#homeScreen #jabzyVideoCategories button.jabzy-home-category-chip{
+  padding:2px 1px!important;
+  min-width:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+}
+#homeScreen #jabzyVideoCategories button.jabzy-home-category-chip:not(.active){
+  color:var(--text-color,#eadcf5)!important;
+  -webkit-text-fill-color:var(--text-color,#eadcf5)!important;
+  background:transparent!important;
+}
+#homeScreen #jabzyVideoCategories button.jabzy-home-category-chip.active,
+#homeScreen #jabzyVideoCategories button.jabzy-home-category-chip[aria-pressed="true"]{
+  color:#ff72bb!important;
+  -webkit-text-fill-color:#ff72bb!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:inset 0 -2px 0 #ff72bb!important;
+}
+body.light-theme #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip:not(.active){
+  color:#593b6b!important;
+  -webkit-text-fill-color:#593b6b!important;
+  background:transparent!important;
+}
+body.light-theme #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip.active,
+body.light-theme #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip[aria-pressed="true"]{
+  color:#c52f83!important;
+  -webkit-text-fill-color:#c52f83!important;
+  background:transparent!important;
+  box-shadow:inset 0 -2px 0 #c52f83!important;
+}
+</style>
 <style id="jabzy-premium-room-svg-icons">
 #roomsActionButtons button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:61px!important;padding:7px 2px!important;border:1px solid rgba(190,145,220,.28)!important;box-shadow:0 3px 12px rgba(0,0,0,.13)!important}
 #roomsActionButtons .jabzy-room-nav-icon,#roomsActionButtons .jabzy-room-create-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:25px!important;height:25px!important;flex:0 0 25px!important}
