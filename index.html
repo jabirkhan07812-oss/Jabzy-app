@@ -15396,6 +15396,54 @@ body.light-theme #jabzyPullRefreshIndicator{background:rgba(255,255,255,.96);col
 })();
 </script>
 
+
+<script id="jabzy-chat-shimmer-guard">
+(function(){
+  function attachChatShimmerGuard(){
+    const box=document.getElementById("chatListItems");
+    if(!box||box.dataset.shimmerGuardAttached==="1")return;
+    box.dataset.shimmerGuardAttached="1";
+    let timeoutId=null;
+    function hasRows(){
+      return Array.from(box.children).some(node=>node.tagName==="BUTTON");
+    }
+    function hasSkeleton(){
+      return !!box.querySelector(".jabzy-chat-skeleton-list,.jabzy-chat-skeleton-row");
+    }
+    function inspect(){
+      if(hasRows()){
+        box.querySelectorAll(".jabzy-chat-skeleton-list,.jabzy-chat-skeleton-row").forEach(node=>node.remove());
+        box.removeAttribute("aria-busy");
+        if(timeoutId){clearTimeout(timeoutId);timeoutId=null;}
+        return;
+      }
+      if(!hasSkeleton()){
+        if(timeoutId){clearTimeout(timeoutId);timeoutId=null;}
+        return;
+      }
+      if(timeoutId)return;
+      timeoutId=setTimeout(()=>{
+        timeoutId=null;
+        if(!hasSkeleton()||hasRows())return;
+        const notice=document.createElement("div");
+        notice.style.cssText="padding:18px 14px;text-align:center;border:1px solid rgba(180,130,210,.25);border-radius:16px;color:inherit;";
+        notice.textContent="Chats load hone mein dikkat aa rahi hai.";
+        const retry=document.createElement("button");
+        retry.type="button";
+        retry.textContent="Try Again";
+        retry.style.cssText="width:auto;margin:10px auto 0;padding:9px 20px;border-radius:22px;background:linear-gradient(110deg,#ff55a8,#a45bea);color:#fff;";
+        retry.addEventListener("click",()=>{if(typeof loadChatList==="function")loadChatList();});
+        box.replaceChildren(notice,retry);
+      },12000);
+    }
+    new MutationObserver(inspect).observe(box,{childList:true,subtree:true});
+    inspect();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",attachChatShimmerGuard,{once:true});
+  else attachChatShimmerGuard();
+})();
+</script>
+
 </body>
   </html>
   
