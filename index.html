@@ -17401,3 +17401,19 @@ body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481!important;backgr
  #welcomeScreen .jabzy-legal-copy{margin-top:8px!important}
 }
 </style>
+
+<style id="jabzy-auth-screen-visibility-guard">
+/* JABZY AUTH SCREEN VISIBILITY GUARD — keep auth and app navigation mutually exclusive. */
+/* Until a verified session is unlocked, auth screens own the viewport and app navigation stays hidden. */
+body:not(.jabzy-authenticated) #app{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:not(.jabzy-authenticated) .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:not(.jabzy-authenticated) #welcomeScreen,
+body:not(.jabzy-authenticated) #login,
+body:not(.jabzy-authenticated) #signup,
+body:not(.jabzy-authenticated) #googlePasswordSetup{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;z-index:100001!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+body.jabzy-authenticated #welcomeScreen,
+body.jabzy-authenticated #login,
+body.jabzy-authenticated #signup,
+body.jabzy-authenticated #googlePasswordSetup{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.jabzy-authenticated #app:not(.hidden){visibility:visible!important;pointer-events:auto!important}
+</style>
