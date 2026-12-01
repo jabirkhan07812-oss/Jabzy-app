@@ -9884,6 +9884,30 @@ try{
     return;
   }
 
+  // Retry-safe guard: a mobile network can time out after the database
+  // accepted the insert, so verify recent identical sends before inserting.
+  const duplicateSince=new Date(Date.now()-15000).toISOString();
+  const {data:recentDuplicate,error:duplicateCheckError}=await db.from("messages")
+    .select("id")
+    .eq("sender_id",me.id)
+    .eq("receiver_id",recipientId)
+    .eq("message",message)
+    .gte("created_at",duplicateSince)
+    .order("created_at",{ascending:false})
+    .limit(1);
+  if(duplicateCheckError){
+    appStatus("Message send verify nahi ho paya. Internet stable karke dobara try karein.");
+    return;
+  }
+  if(recentDuplicate&&recentDuplicate.length){
+    if(input.value.trim()===message)input.value="";
+    if(input)jabzyUpdateComposerMode();
+    cancelChatReply();
+    appStatus("Ye message pehle hi send ho chuka hai ❤️ Duplicate send rok diya.");
+    await loadMessages();
+    return;
+  }
+
   const {error}=await db.from("messages").insert({
     sender_id:me.id,
     receiver_id:recipientId,
