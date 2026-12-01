@@ -14433,27 +14433,17 @@ body.jabzy-auth-booting #login,
 body.jabzy-auth-booting #signup,
 body.jabzy-auth-booting #googlePasswordSetup,
 body.jabzy-auth-booting #app{display:none!important;visibility:hidden!important;pointer-events:none!important}
-body.jabzy-auth-booting:before{
- content:"JABZY";
- position:fixed;inset:0;z-index:2147483646;
- display:flex;align-items:center;justify-content:center;
- padding-top:0;box-sizing:border-box;
- background:radial-gradient(ellipse at 50% 42%,#302044 0%,#160e20 55%,#0d0914 100%);
- color:#fff;font-size:30px;font-weight:900;letter-spacing:4px;
-}
-body.jabzy-auth-booting:after{
- content:"Checking your session…";
- position:fixed;left:0;right:0;top:calc(50% + 48px);z-index:2147483647;
- text-align:center;color:#d5c3e3;font-size:12px;letter-spacing:.4px;
-}
-body.jabzy-auth-booting:before{
- content:"JABZY";
- font-size:30px;font-weight:900;letter-spacing:4px;
+/* Session verification runs silently during refresh: no loading/session screen. */
+body.jabzy-auth-booting{
+  background:#0d0914!important;
 }
 body.jabzy-auth-booting #app,
 body.jabzy-auth-booting #welcomeScreen,
 body.jabzy-auth-booting #login,
-body.jabzy-auth-booting #signup{display:none!important}
+body.jabzy-auth-booting #signup{
+  display:none!important;
+  visibility:hidden!important;
+}
 </style>
 <style id="jabzyAuthGateStyle">
 /* Never render private Home/app content before a verified login flow unlocks it. */
