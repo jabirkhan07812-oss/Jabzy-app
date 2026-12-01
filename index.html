@@ -4314,6 +4314,7 @@ async function initJabzyFirstTimeGuide(){
       jabzyMyInterestSet=new Set(selected);overlay.remove();
       appStatus("Your JABZY profile is ready ❤️");
       await Promise.all([loadProfile(),loadPeople()]);
+      await loadHomePosts();
     }catch(e){
       await db.from("user_interests").delete().eq("user_id",me.id);
       if(jabzyWelcomeOldInterests.length)await db.from("user_interests").insert(jabzyWelcomeOldInterests.map(row=>({user_id:me.id,interest:row.interest,sub_interest:row.sub_interest||""})));
@@ -5118,7 +5119,27 @@ function showJabzyInterestPicker(){
   };
   panel.append(heading,intro,grid,counter,errorBox,save);overlay.appendChild(panel);document.body.appendChild(overlay);
 }
-async function ensureJabzyInterests(){const interests=await getJabzyMyInterests();if(!interests)return false;if(interests.size<3){showJabzyInterestPicker();return false;}return true;}
+async function ensureJabzyInterests(){
+  if(!me)return false;
+  // Never open the Home-feed interest prompt over an unfinished auth/profile flow.
+  const app=document.getElementById("app");
+  const signup=document.getElementById("signup");
+  const login=document.getElementById("login");
+  const googlePassword=document.getElementById("googlePasswordSetup");
+  if(!app||app.classList.contains("hidden")||
+     (signup&&!signup.classList.contains("hidden"))||
+     (login&&!login.classList.contains("hidden"))||
+     (googlePassword&&!googlePassword.classList.contains("hidden"))||
+     document.getElementById("jabzyWelcomeGuide"))return false;
+  // The first-time profile guide already collects interests as its final step.
+  const {data:profile,error:profileError}=await db.from("profiles").select("profile_setup_completed").eq("id",me.id).maybeSingle();
+  if(profileError){console.warn("JABZY profile setup check:",profileError.message);return false;}
+  if(!profile||profile.profile_setup_completed!==true)return false;
+  const interests=await getJabzyMyInterests();
+  if(!interests)return false;
+  if(interests.size<3){showJabzyInterestPicker();return false;}
+  return true;
+}
 let jabzyActiveHomeTopic="All";
 function renderJabzyVideoCategories(){
   const bar=document.getElementById("jabzyVideoCategories");if(!bar)return;
