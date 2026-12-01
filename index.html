@@ -7155,13 +7155,20 @@ async function loadChatList(){
 const box=document.getElementById("chatListItems");
 
 if(!me)return;
-box.innerHTML='<div class="jabzy-chat-skeleton-list">'+[1,2,3].map(()=>'<div class="jabzy-chat-skeleton-row"><i></i><span><b></b><small></small></span></div>').join('')+'</div>';
+// Ignore stale overlapping refreshes; keep existing chats visible during background refresh.
+const loadToken=(Number(box.dataset.loadToken)||0)+1;
+box.dataset.loadToken=String(loadToken);
+if(!box.children.length){
+  box.innerHTML='<div class="jabzy-chat-skeleton-list">'+[1,2,3].map(()=>'<div class="jabzy-chat-skeleton-row"><i></i><span><b></b><small></small></span></div>').join('')+'</div>';
+}
+try{
 
 const {data:clearRows,error:clearError}=await db
 .from("user_chat_clears_per_chat")
 .select("other_user_id,cleared_at")
 .eq("user_id",me.id);
 
+if(loadToken!==Number(box.dataset.loadToken))return;
 if(clearError){box.innerText=clearError.message;return}
 
 const {data:messages,error}=await db.from("messages")
@@ -7169,6 +7176,7 @@ const {data:messages,error}=await db.from("messages")
 .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
 .order("created_at",{ascending:false});
 
+if(loadToken!==Number(box.dataset.loadToken))return;
 if(error){box.innerText=error.message;return}
 
 const clearMap=new Map(
@@ -7178,8 +7186,9 @@ const clearMap=new Map(
   let blocked;
 try{
   blocked=await getBlockedIds();
+  if(loadToken!==Number(box.dataset.loadToken))return;
 }catch(e){
-  box.innerText=e.message;
+  if(loadToken===Number(box.dataset.loadToken))box.innerText=e.message;
   return;
 }
 
@@ -7208,6 +7217,7 @@ try{
   }
 });
 
+if(loadToken!==Number(box.dataset.loadToken))return;
 const ids=[...latest.keys()];
 
 if(!ids.length){
@@ -7218,8 +7228,10 @@ return;
 const {data:profiles,error:profileError}=await db.from("profiles")
 .select("id,username,photo_url,last_seen").in("id",ids);
 
+if(loadToken!==Number(box.dataset.loadToken))return;
 if(profileError){box.innerText=profileError.message;return}
 
+if(loadToken!==Number(box.dataset.loadToken))return;
 box.innerHTML="";
 
 (profiles||[]).sort((a,b)=>
@@ -7326,6 +7338,9 @@ box.appendChild(btn);
 });
 
 await loadMessageRequests();
+}catch(error){
+  if(loadToken===Number(box.dataset.loadToken))box.textContent=error?.message||"Chats could not be loaded. Please try again.";
+}
 }
 
 async function loadMessageRequests(){
