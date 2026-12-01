@@ -9910,11 +9910,6 @@ try{
   }
   jabzyPendingSend=null;
 
-  if(error){
-    appStatus(error.message);
-    return;
-  }
-
   if(input.value.trim()===message)input.value="";
   if(input)jabzyUpdateComposerMode();
   cancelChatReply();
