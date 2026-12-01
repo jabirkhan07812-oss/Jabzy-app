@@ -2111,15 +2111,47 @@ body.light-theme input,body.light-theme textarea,body.light-theme select{
   
 <div id="welcomeScreen" class="jabzy-welcome-screen">
   <div class="jabzy-welcome-art" aria-hidden="true">
-    <svg viewBox="0 0 720 390" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="jwBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25113f"/><stop offset=".55" stop-color="#55216f"/><stop offset="1" stop-color="#e42d91"/></linearGradient><linearGradient id="jwGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff83c3"/><stop offset="1" stop-color="#8d66ff"/></linearGradient></defs>
-      <rect width="720" height="390" fill="url(#jwBg)"/><circle cx="590" cy="55" r="145" fill="#ff70b8" opacity=".13"/><circle cx="105" cy="340" r="180" fill="#8c66ff" opacity=".18"/><path d="M0 300Q160 205 310 300T720 270V390H0Z" fill="#160d2b" opacity=".55"/><g stroke="#fff" stroke-opacity=".14" fill="none"><circle cx="360" cy="180" r="145"/><circle cx="360" cy="180" r="112"/></g>
-      <g transform="translate(245 82)"><rect width="230" height="190" rx="38" fill="#fff" fill-opacity=".11" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M63 70h104a33 33 0 0 1 31 44l-15 43a22 22 0 0 1-36 9l-25-24h-16l-25 24a22 22 0 0 1-36-9l-15-43a33 33 0 0 1 33-44Z" fill="#fff"/><path d="M70 111h35m-17-17v34" stroke="#7d3caa" stroke-width="9" stroke-linecap="round"/><circle cx="158" cy="105" r="7" fill="#e83c9a"/><circle cx="178" cy="124" r="7" fill="#4e9eff"/></g>
-      <g><circle cx="190" cy="152" r="42" fill="#ffcfb0"/><path d="M149 150q2-58 50-51 38 7 32 47-23-20-44-18-18 2-38 22Z" fill="#241431"/><path d="M126 282q4-82 64-82t66 82Z" fill="url(#jwGlow)"/><circle cx="530" cy="151" r="42" fill="#d99a78"/><path d="M488 147q0-54 47-53 40 2 39 48-23-16-42-16-24 0-44 21Z" fill="#21152f"/><path d="M464 282q4-82 66-82t66 82Z" fill="#7b69ed"/></g>
-      <g fill="#fff" opacity=".85"><path d="m110 73 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/><path d="m598 246 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/><circle cx="610" cy="105" r="5"/><circle cx="105" cy="235" r="4"/></g>
+    <svg viewBox="0 0 720 390" xmlns="http://www.w3.org/2000/svg" role="presentation">
+      <defs>
+        <linearGradient id="jwBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#09051b"/><stop offset=".52" stop-color="#250044"/><stop offset="1" stop-color="#6b087d"/></linearGradient>
+        <linearGradient id="jwPink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff36d1"/><stop offset="1" stop-color="#8a24ff"/></linearGradient>
+        <linearGradient id="jwGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1a6"/><stop offset="1" stop-color="#ff9c20"/></linearGradient>
+        <radialGradient id="jwAura"><stop stop-color="#d91cff" stop-opacity=".52"/><stop offset="1" stop-color="#8b18ff" stop-opacity="0"/></radialGradient>
+        <filter id="jwGlow"><feGaussianBlur stdDeviation="13"/></filter>
+        <filter id="jwShadow"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>
+      <rect width="720" height="390" fill="url(#jwBg)"/>
+      <circle cx="360" cy="178" r="205" fill="url(#jwAura)"/>
+      <path d="M0 55Q175 -45 340 45T720 32V0H0Z" fill="#e20bbd" opacity=".22"/>
+      <path d="M0 330Q165 260 320 325T720 300V390H0Z" fill="#080419" opacity=".78"/>
+      <path d="M-30 370Q130 280 280 355T560 335T760 300" fill="none" stroke="#ec20db" stroke-width="24" opacity=".38" filter="url(#jwGlow)"/>
+      <g fill="#fff" opacity=".75"><circle cx="86" cy="96" r="3"/><circle cx="155" cy="54" r="2"/><circle cx="568" cy="64" r="3"/><circle cx="644" cy="155" r="2"/><circle cx="92" cy="225" r="2"/><circle cx="610" cy="270" r="3"/></g>
+      <g transform="translate(48 95) rotate(-12 60 55)"><rect width="118" height="105" rx="25" fill="#9b35ff" fill-opacity=".16" stroke="#d75bff" stroke-opacity=".6" stroke-width="2"/><path d="M29 47h59a19 19 0 0 1 18 24l-8 22a13 13 0 0 1-21 5L63 85h-9L41 98a13 13 0 0 1-21-5l-8-22a19 19 0 0 1 17-24Z" fill="#f4dfff"/><path d="M35 68h18m-9-9v18" stroke="#6d24a8" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="65" r="4" fill="#e326bb"/><circle cx="91" cy="76" r="4" fill="#8a48ff"/></g>
+      <g transform="translate(550 91) rotate(11 60 55)"><rect width="118" height="105" rx="25" fill="#9b35ff" fill-opacity=".16" stroke="#d75bff" stroke-opacity=".6" stroke-width="2"/><circle cx="39" cy="42" r="13" fill="#f4dfff"/><circle cx="78" cy="42" r="13" fill="#f4dfff"/><path d="M15 87q2-31 24-31t24 31M55 87q2-31 24-31t24 31" fill="#f4dfff"/></g>
+      <g transform="translate(46 235)"><rect width="98" height="88" rx="22" fill="#9b35ff" fill-opacity=".15" stroke="#d75bff" stroke-opacity=".45"/><path d="M24 28h50a15 15 0 0 1 0 30H48L32 70v-12h-8a15 15 0 0 1 0-30Z" fill="#f4dfff"/><circle cx="39" cy="43" r="3" fill="#6d24a8"/><circle cx="50" cy="43" r="3" fill="#6d24a8"/><circle cx="61" cy="43" r="3" fill="#6d24a8"/></g>
+      <g transform="translate(578 235)"><rect width="98" height="88" rx="22" fill="#9b35ff" fill-opacity=".15" stroke="#d75bff" stroke-opacity=".45"/><rect x="23" y="23" width="52" height="42" rx="9" fill="#f4dfff"/><path d="m44 34 17 10-17 10Z" fill="#7422a6"/></g>
+      <circle cx="360" cy="180" r="142" fill="none" stroke="#e94bff" stroke-opacity=".22" stroke-width="2"/>
+      <circle cx="360" cy="180" r="119" fill="none" stroke="#e94bff" stroke-opacity=".4" stroke-width="1.5"/>
+      <circle cx="360" cy="180" r="92" fill="#130725" opacity=".72"/>
+      <ellipse cx="360" cy="300" rx="116" ry="22" fill="#e51bd2" opacity=".38" filter="url(#jwShadow)"/>
+      <g transform="translate(300 83)">
+        <path d="m22 39 14-28 24 22 20-39 21 39 25-22 14 28-11 28H33Z" fill="url(#jwGold)" stroke="#ffcf65" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="36" cy="11" r="5" fill="#fff0a0"/><circle cx="80" cy="-6" r="5" fill="#fff0a0"/><circle cx="122" cy="11" r="5" fill="#fff0a0"/>
+        <path d="M30 66h112" stroke="#ffcc68" stroke-width="5" stroke-linecap="round"/>
+        <text x="86" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="190" font-weight="900" font-style="italic" fill="#ff35d4" opacity=".45" transform="translate(5 8)">J</text>
+        <text x="86" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="190" font-weight="900" font-style="italic" fill="#fff" stroke="#f4dfff" stroke-width="2">J</text>
+      </g>
+      <g fill="#090417">
+        <path d="M0 390v-35q9-30 22-10 8-40 21-7 14-30 25 2 12-20 23 10v40Z"/>
+        <path d="M95 390v-42q10-34 24-8 9-38 24-5 13-31 25 1 13-24 25 12v42Z"/>
+        <path d="M210 390v-38q12-42 26-8 10-34 24-4 14-28 27 8 12-23 24 12v30Z"/>
+        <path d="M330 390v-50q12-40 27-5 12-40 27-3 14-28 28 8 14-25 28 13v37Z"/>
+        <path d="M470 390v-40q12-39 26-7 10-36 25-4 14-30 28 7 13-23 26 12v32Z"/>
+        <path d="M590 390v-42q10-34 24-8 9-38 24-5 13-31 25 1 13-24 25 12v42Z"/>
+      </g>
+      <g stroke="#090417" stroke-width="8" stroke-linecap="round"><path d="M28 350v-38m-10 12-9-12m19 9 10-13M155 348v-43m-10 15-10-12m20 10 11-13M542 348v-43m-10 15-10-12m20 10 11-13M680 348v-38m-10 12-9-12m19 9 10-13"/></g>
     </svg>
-  </div>
-  <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
+  </div>  <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
   <p class="jabzy-auth-tagline">Friends, Gaming and Creators</p>
   <button class="jabzy-google-btn" type="button" onclick="signinWithGoogle()"><svg class="jabzy-google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg>Continue with Google</button>
   <div class="jabzy-auth-divider"><span></span><small>OR</small><span></span></div>
@@ -17147,30 +17179,32 @@ body.light-theme .post-comment-area > div[style*="position:absolute"][style*="bo
 }
 
 <style id="jabzy-welcome-fullscreen-v2">
-body:has(#welcomeScreen:not(.hidden)){padding:0!important;padding-bottom:0!important;background:#160d25!important}
-#welcomeScreen.jabzy-welcome-screen{width:100%;min-height:100vh;min-height:100svh;margin:0!important;padding:0 22px 28px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#21102f 0%,#171020 58%,#100d18 100%)!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
-#welcomeScreen .jabzy-welcome-art{width:calc(100% + 44px);margin:0 -22px 20px;height:clamp(205px,43vh,330px);position:relative;overflow:hidden;border-radius:0 0 30px 30px}
-#welcomeScreen .jabzy-welcome-art:after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,rgba(23,16,32,.72))}
+body:has(#welcomeScreen:not(.hidden)){padding:0!important;padding-bottom:0!important;background:#09051b!important}
+#welcomeScreen.jabzy-welcome-screen{width:100%;min-height:100vh;min-height:100svh;margin:0!important;padding:0 22px max(22px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:radial-gradient(ellipse at 50% 22%,rgba(130,20,180,.28),transparent 48%),linear-gradient(180deg,#10051f 0%,#0b0718 60%,#090511 100%)!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-x:hidden;overflow-y:auto}
+#welcomeScreen .jabzy-welcome-art{width:calc(100% + 44px);margin:0 -22px 12px;height:clamp(230px,38vh,310px);position:relative;overflow:hidden;border-radius:0 0 28px 28px;background:#13051f}
+#welcomeScreen .jabzy-welcome-art:after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(180deg,transparent,rgba(11,7,24,.72));pointer-events:none}
 #welcomeScreen .jabzy-welcome-art svg{width:100%;height:100%;display:block;object-fit:cover}
-#welcomeScreen .jabzy-auth-brand{margin:2px auto 7px;color:#fff;font-size:25px}
-#welcomeScreen .jabzy-auth-mark{width:40px;height:40px}
-#welcomeScreen .jabzy-auth-tagline{color:#cdbbd9;margin-bottom:20px}
-#welcomeScreen .jabzy-google-btn{max-width:440px;min-height:54px;margin:0;border-color:#e7e0e9;background:#fff!important}
-#welcomeScreen .jabzy-google-icon{width:21px;height:21px;flex:0 0 21px}
-#welcomeScreen .jabzy-auth-divider{width:100%;max-width:440px;display:flex;align-items:center;gap:13px;margin:15px 0 5px;color:#b9a9c7}
-#welcomeScreen .jabzy-auth-divider span{height:1px;flex:1;background:rgba(220,200,235,.25)}
-#welcomeScreen .jabzy-auth-divider small{font-size:11px;font-weight:800;letter-spacing:1.5px}
-#welcomeScreen .jabzy-welcome-create{max-width:440px;margin:5px 0 4px}
-#welcomeScreen .jabzy-text-action{max-width:440px;color:#cdbbd9!important}
-#welcomeScreen .jabzy-legal-copy{max-width:390px;margin:22px auto 0;color:#b9a9c7;font-size:11px;line-height:1.7;text-align:center}
-#welcomeScreen .jabzy-legal-copy button{display:inline;width:auto;padding:0;margin:0;background:transparent!important;border:0!important;color:#ff83bd!important;font-size:11px;font-weight:700;text-decoration:underline}
-body.light-theme:has(#welcomeScreen:not(.hidden)){background:#fff!important}
-body.light-theme #welcomeScreen.jabzy-welcome-screen{background:linear-gradient(180deg,#fff 0%,#faf5fc 100%)!important;color:#30213b!important}
+#welcomeScreen .jabzy-auth-brand{margin:3px auto 5px;color:#fff;font-size:30px;font-weight:850;letter-spacing:1px}
+#welcomeScreen .jabzy-auth-mark{width:46px;height:46px;background:linear-gradient(135deg,#ff29c7,#812dff)!important;box-shadow:0 8px 26px rgba(226,24,205,.3)}
+#welcomeScreen .jabzy-auth-tagline{color:#d8c5e9;margin:0 0 19px;font-size:14px;letter-spacing:.2px}
+#welcomeScreen .jabzy-google-btn{width:100%;max-width:440px;min-height:56px;margin:0;border:1px solid rgba(255,255,255,.82);border-radius:17px;background:#fff!important;color:#181126!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#welcomeScreen .jabzy-google-icon{width:23px;height:23px;flex:0 0 23px}
+#welcomeScreen .jabzy-auth-divider{width:100%;max-width:440px;display:flex;align-items:center;gap:13px;margin:15px 0 8px;color:#bda9ce}
+#welcomeScreen .jabzy-auth-divider span{height:1px;flex:1;background:rgba(220,200,235,.3)}
+#welcomeScreen .jabzy-auth-divider small{font-size:12px;font-weight:800;letter-spacing:1.8px}
+#welcomeScreen .jabzy-welcome-create{width:100%;max-width:440px;min-height:62px;margin:0 0 7px;border-radius:18px;background:linear-gradient(100deg,#e51bbd,#b50be7 58%,#852bff)!important;box-shadow:0 10px 28px rgba(206,20,204,.25);font-size:17px;font-weight:800}
+#welcomeScreen .jabzy-text-action{max-width:440px;color:#d8c5e9!important;margin-top:10px}
+#welcomeScreen .jabzy-text-action strong{color:#ff46cf!important}
+#welcomeScreen .jabzy-legal-copy{width:100%;max-width:440px;margin:19px auto 0;padding:12px 14px;border:1px solid rgba(204,99,255,.18);border-radius:18px;background:rgba(115,35,153,.13);color:#c1b1d0;font-size:11px;line-height:1.7;text-align:center}
+#welcomeScreen .jabzy-legal-copy button{display:inline;width:auto;padding:0;margin:0;background:transparent!important;border:0!important;color:#ff5bd5!important;font-size:11px;font-weight:750;text-decoration:underline}
+@media(max-height:740px){#welcomeScreen .jabzy-welcome-art{height:clamp(190px,32vh,245px);margin-bottom:8px}#welcomeScreen .jabzy-auth-tagline{margin-bottom:13px}#welcomeScreen .jabzy-legal-copy{margin-top:12px}}
+@media(max-width:380px){#welcomeScreen.jabzy-welcome-screen{padding-left:16px!important;padding-right:16px!important}#welcomeScreen .jabzy-welcome-art{width:calc(100% + 32px);margin-left:-16px;margin-right:-16px}}
+body.light-theme:has(#welcomeScreen:not(.hidden)){background:#10051f!important}
+body.light-theme #welcomeScreen.jabzy-welcome-screen{background:radial-gradient(ellipse at 50% 22%,rgba(130,20,180,.22),transparent 48%),linear-gradient(180deg,#fff 0%,#fbf6ff 60%,#f6effb 100%)!important}
 body.light-theme #welcomeScreen .jabzy-auth-brand{color:#30213b}
 body.light-theme #welcomeScreen .jabzy-auth-tagline{color:#766481}
 body.light-theme #welcomeScreen .jabzy-auth-divider{color:#887b91}
 body.light-theme #welcomeScreen .jabzy-auth-divider span{background:#e7ddea}
 body.light-theme #welcomeScreen .jabzy-text-action{color:#766481!important}
-body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481}
-@media(max-height:650px){#welcomeScreen .jabzy-welcome-art{height:190px;margin-bottom:14px}#welcomeScreen .jabzy-legal-copy{margin-top:12px}}
+body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481;background:rgba(145,65,190,.06);border-color:rgba(145,65,190,.14)}
 </style>
