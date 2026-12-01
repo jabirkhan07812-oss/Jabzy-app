@@ -8623,7 +8623,7 @@ function renderMessageRequestMode(){
     chat.insertBefore(notice,messages);
   }
   notice.textContent=mode.direction==="incoming"
-    ?"Is user ne aapko message request bheji hai. Reply karne ke liye Chats → Requests mein jaakar Accept karein."
+    ?"Aapki taraf se reply bhejte hi message request automatically accept ho jayegi ❤️"
     :mode.sent
       ?"Message request bhej di gayi hai ❤️ Sirf 1 message allowed hai. Reply milne ya request accept hone ke baad chat kar sakenge."
       :"Aap bina friend bane sirf 1 message bhej sakte hain. Reply ka wait karein ❤️";
@@ -8638,7 +8638,9 @@ function renderMessageRequestMode(){
   if(mode.requestMessage && !messages.querySelector("[data-message-request-preview]")){
     const bubble=document.createElement("div");
     bubble.dataset.messageRequestPreview="true";
-    bubble.style.cssText="max-width:82%;width:max-content;margin:10px 0 10px auto;padding:10px 13px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#a64edb,#e64e9a);color:#fff;overflow-wrap:anywhere;font-size:14px";
+    bubble.style.cssText=mode.direction==="incoming"
+      ?"max-width:82%;width:max-content;margin:10px auto 10px 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:#29283d;color:#fff;overflow-wrap:anywhere;font-size:14px"
+      :"max-width:82%;width:max-content;margin:10px 0 10px auto;padding:10px 13px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#a64edb,#e64e9a);color:#fff;overflow-wrap:anywhere;font-size:14px";
     bubble.textContent=mode.requestMessage;
     messages.appendChild(bubble);
   }
@@ -8663,7 +8665,7 @@ async function openMessageRequestChat(userId,userName){
   await chooseUser(userId,userName);
   if(selected!==userId)return;
   const mode=pending
-    ?{userId,sent:true,direction:pending.sender_id===me.id?"outgoing":"incoming",requestMessage:pending.message||""}
+    ?{userId,sent:pending.sender_id===me.id,direction:pending.sender_id===me.id?"outgoing":"incoming",requestId:pending.id,requestMessage:pending.message||""}
     :{userId,sent:false,direction:"outgoing",requestMessage:""};
   window.jabzyMessageRequestMode=mode;
   renderMessageRequestMode();
@@ -9941,7 +9943,22 @@ if(!message)return;
 
 const requestMode=window.jabzyMessageRequestMode;
 if(requestMode&&requestMode.userId===selected){
-  if(requestMode.sent){
+  if(requestMode.direction==="incoming"){
+    try{
+      const {error:acceptError}=await db.from("message_requests")
+        .update({status:"accepted"})
+        .eq("id",requestMode.requestId)
+        .eq("receiver_id",me.id)
+        .eq("status","pending");
+      if(acceptError)throw acceptError;
+      window.jabzyMessageRequestMode=null;
+      renderMessageRequestMode();
+      await loadMessageRequests();
+    }catch(e){
+      appStatus("Request accept nahi hui: "+(e.message||"Please try again."));
+      return;
+    }
+  }else if(requestMode.sent){
     appStatus("Sirf 1 message bhej sakte hain. Reply aane ya request accept hone ke baad dobara message kar sakenge.");
     return;
   }
