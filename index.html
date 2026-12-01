@@ -4900,6 +4900,21 @@ function jabzyRecommendationScore(item,signals){
   return recency+followed+friend+interest+popularity+personal-penalty;
 }
 function jabzySafeIdSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.map(String):[]);}catch(_){return new Set();}}
+function jabzyDiversifyFeed(items,limitPerCreator=2){
+  const remaining=[...(items||[])],result=[],creatorCounts=new Map(),topicCounts=new Map();
+  while(remaining.length){
+    let bestIndex=0,bestScore=-Infinity;
+    for(let i=0;i<remaining.length;i++){
+      const item=remaining[i],creator=String(item.user_id||""),topic=String(item.topic||"").toLowerCase();
+      const creatorCount=creatorCounts.get(creator)||0,topicCount=topicCounts.get(topic)||0;
+      const score=(Number(item.__jabzyScore)||0)-(creatorCount>=limitPerCreator?18:0)-topicCount*2;
+      if(score>bestScore){bestScore=score;bestIndex=i;}
+    }
+    const item=remaining.splice(bestIndex,1)[0],creator=String(item.user_id||""),topic=String(item.topic||"").toLowerCase();
+    result.push(item);creatorCounts.set(creator,(creatorCounts.get(creator)||0)+1);topicCounts.set(topic,(topicCounts.get(topic)||0)+1);
+  }
+  return result;
+}
 async function loadHomePosts(){
   const loadToken=++jabzyHomePostsLoadToken;
   const box=document.getElementById("homeFeed");if(!box||!me)return;
@@ -4932,11 +4947,12 @@ async function loadHomePosts(){
   (postLikesResult.data||[]).forEach(row=>likes[row.post_id]=(likes[row.post_id]||0)+1);
   (postCommentsResult.data||[]).forEach(row=>comments[row.post_id]=(comments[row.post_id]||0)+1);
   const postSignals={followedIds,friendIds:friendIdSet,interests,likes,comments};
-  uniquePosts.sort((a,b)=>jabzyRecommendationScore(b,postSignals)-jabzyRecommendationScore(a,postSignals));
+  uniquePosts.forEach(post=>post.__jabzyScore=jabzyRecommendationScore(post,postSignals));
+  const rankedPosts=jabzyDiversifyFeed(uniquePosts,2);
   const hiddenPostIds=new Set(JSON.parse(localStorage.getItem("jabzy_hidden_posts_"+me.id)||"[]"));
   const notInterestedPostIds=new Set(JSON.parse(localStorage.getItem("jabzy_not_interested_posts_"+me.id)||"[]"));
   const mutedPostUsers=new Set(JSON.parse(localStorage.getItem("jabzy_muted_post_users_"+me.id)||"[]"));
-  const visiblePosts=(jabzyActiveHomeTopic==="All"?uniquePosts:uniquePosts.filter(post=>post.topic===jabzyActiveHomeTopic)).filter(post=>!hiddenPostIds.has(String(post.id))&&!notInterestedPostIds.has(String(post.id))&&!mutedPostUsers.has(String(post.user_id)));
+  const visiblePosts=(jabzyActiveHomeTopic==="All"?rankedPosts:rankedPosts.filter(post=>post.topic===jabzyActiveHomeTopic)).filter(post=>!hiddenPostIds.has(String(post.id))&&!notInterestedPostIds.has(String(post.id))&&!mutedPostUsers.has(String(post.user_id)));
   box.replaceChildren();
   if(!visiblePosts.length){
     const empty=document.createElement("div");empty.style.cssText="text-align:center;padding:35px 12px;border-bottom:1px solid #382744;";
@@ -16091,16 +16107,26 @@ async function loadJabzyReels(force=false){
       const {data:people}=await db.from("profiles").select("id,username,photo_url").in("id",ids);
       (people||[]).forEach(p=>profiles[p.id]=p);
     }
-    const {data:likes}=rows.length?await db.from("reel_likes").select("reel_id,user_id").in("reel_id",rows.map(x=>x.id)):{data:[]};
-    const {data:comments}=rows.length?await db.from("reel_comments").select("reel_id").in("reel_id",rows.map(x=>x.id)):{data:[]};
-    const {data:views}=rows.length?await db.from("reel_views").select("reel_id,watch_seconds").in("reel_id",rows.map(x=>x.id)):{data:[]};
-    const {data:interestRows}=me?await db.from("user_interests").select("interest").eq("user_id",me.id):{data:[]};
+    const blockedIds=me?await getBlockedIds():new Set();
     let followingIds=new Set();
     if(me&&ids.length){
-      const {data:followingRows, error:followingError}=await db.from("follows").select("following_id").eq("follower_id",me.id).in("following_id",ids);
+      const {data:followingRows,error:followingError}=await db.from("follows").select("following_id").eq("follower_id",me.id).in("following_id",ids);
       if(followingError)console.warn("Reel follow status:",followingError.message);
-      (followingRows||[]).forEach(row=>followingIds.add(row.following_id));
+      (followingRows||[]).forEach(row=>followingIds.add(String(row.following_id)));
     }
+    const visibleRows=rows.filter(reel=>{
+      if(blockedIds.has(reel.user_id))return false;
+      if(reel.user_id===me?.id)return true;
+      if(reel.audience==="everyone")return true;
+      if(reel.audience==="followers")return followingIds.has(String(reel.user_id));
+      return false;
+    });
+    const visibleIds=visibleRows.map(x=>x.id);
+    const {data:likes}=visibleIds.length?await db.from("reel_likes").select("reel_id,user_id").in("reel_id",visibleIds):{data:[]};
+    const {data:comments}=visibleIds.length?await db.from("reel_comments").select("reel_id").in("reel_id",visibleIds):{data:[]};
+    const {data:views}=visibleIds.length?await db.from("reel_views").select("reel_id,watch_seconds").in("reel_id",visibleIds):{data:[]};
+    const {data:interestRows}=me?await db.from("user_interests").select("interest").eq("user_id",me.id):{data:[]};
+    rows.splice(0,rows.length,...visibleRows);
     const likeCounts={},commentCounts={},viewCounts={},liked=new Set();
     (likes||[]).forEach(x=>{likeCounts[x.reel_id]=(likeCounts[x.reel_id]||0)+1;if(x.user_id===me?.id)liked.add(x.reel_id);});
     (comments||[]).forEach(x=>commentCounts[x.reel_id]=(commentCounts[x.reel_id]||0)+1);
@@ -16109,7 +16135,8 @@ async function loadJabzyReels(force=false){
     const interestedIds=jabzySafeIdSet("jabzy_interested_reels_"+(me?.id||"guest"));
     const notInterestedIds=jabzySafeIdSet("jabzy_not_interested_reels_"+(me?.id||"guest"));
     const reelSignals={followedIds:followingIds,interests:reelInterests,likes:likeCounts,comments:commentCounts,views:viewCounts,interestedIds,notInterestedIds};
-    rows.sort((a,b)=>jabzyRecommendationScore(b,reelSignals)-jabzyRecommendationScore(a,reelSignals));
+    rows.forEach(reel=>reel.__jabzyScore=jabzyRecommendationScore(reel,reelSignals));
+    rows.splice(0,rows.length,...jabzyDiversifyFeed(rows,2));
     jabzyReelsCache=rows;
     feed.replaceChildren();
     if(!rows.length){const empty=document.createElement("div");empty.className="jabzy-reels-empty";empty.innerHTML="<div class='jabzy-reels-empty-icon' aria-hidden='true'>🎬</div><b>No Reels yet</b><span>Be the first to share a Reel with the JABZY community.</span><button type='button' onclick='openJabzyReelUpload()'>＋ Create Reel</button>";feed.appendChild(empty);return;}
@@ -16204,7 +16231,7 @@ async function recordJabzyReelView(reelId,watchSeconds=0){
   try{
     const {data:existing,error:readError}=await db.from("reel_views").select("watch_seconds,first_viewed_at").eq("reel_id",reelId).eq("viewer_id",me.id).maybeSingle();
     if(readError)throw readError;
-    const payload={reel_id:reelId,viewer_id:me.id,watch_seconds:Math.max(0,Number(existing?.watch_seconds||0)+Number(watchSeconds||0)),first_viewed_at:existing?.first_viewed_at||now,last_viewed_at:now};
+    const payload={reel_id:reelId,viewer_id:me.id,watch_seconds:Math.min(180,Math.max(0,Number(existing?.watch_seconds||0)+Number(watchSeconds||0))),first_viewed_at:existing?.first_viewed_at||now,last_viewed_at:now};
     const {error}=await db.from("reel_views").upsert(payload,{onConflict:"reel_id,viewer_id"});
     if(error)throw error;
   }catch(error){console.warn("Reel view/watch tracking:",error.message||error);}
