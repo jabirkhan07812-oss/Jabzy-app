@@ -1418,6 +1418,54 @@ body.light-theme.jabzy-reels-active .bottom-nav button.active .nav-icon svg{
   stroke:#8b35b4!important;
 }
 </style>
+
+<style id="jabzy-premium-auth-2026">
+/* Premium, responsive authentication screens */
+#login.jabzy-auth-card,#signup.jabzy-auth-card{width:100%;max-width:440px;margin:24px auto;padding:26px 22px 22px;background:var(--jabzy-auth-card,#fff);color:var(--jabzy-auth-text,#241b2b);border:1px solid var(--jabzy-auth-border,#eee5f0);border-radius:24px;box-shadow:0 18px 55px rgba(39,18,52,.10);position:relative;overflow:hidden}
+body:not(.light-theme) #login.jabzy-auth-card,body:not(.light-theme) #signup.jabzy-auth-card{--jabzy-auth-card:#1b1724;--jabzy-auth-text:#f8f4fb;--jabzy-auth-border:#33283d;--jabzy-auth-muted:#b9adbf;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+body.light-theme #login.jabzy-auth-card,body.light-theme #signup.jabzy-auth-card{--jabzy-auth-card:#fff;--jabzy-auth-text:#241b2b;--jabzy-auth-border:#eee5f0;--jabzy-auth-muted:#746a7b}
+.jabzy-auth-brand{display:flex;align-items:center;justify-content:center;gap:9px;margin:5px auto 8px;font-size:22px;font-weight:900;letter-spacing:1.6px;color:var(--jabzy-auth-text)}
+.jabzy-auth-mark{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;background:linear-gradient(135deg,#f02b91,#963ee0);font-size:22px;box-shadow:0 6px 18px rgba(224,48,143,.25)}
+.jabzy-auth-tagline{text-align:center;color:var(--jabzy-auth-muted,#746a7b);font-size:13px;margin:0 0 18px}
+.jabzy-auth-title{font-size:25px;font-weight:800;letter-spacing:-.5px;text-align:center;margin:12px 0 5px;color:var(--jabzy-auth-text)!important}
+.jabzy-auth-subtitle{text-align:center;color:var(--jabzy-auth-muted);font-size:13px;margin:0 0 22px}
+.jabzy-back-arrow{position:absolute;top:15px;left:14px;width:38px;height:38px;padding:0;margin:0;border-radius:12px;background:transparent!important;color:var(--jabzy-auth-text)!important;border:1px solid var(--jabzy-auth-border)!important;font-size:22px;display:grid;place-items:center}
+.jabzy-field-label{display:block;text-align:left;font-size:13px;font-weight:700;color:var(--jabzy-auth-text);margin:15px 0 7px}
+.jabzy-input-wrap{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 13px;border:1px solid var(--jabzy-auth-border);border-radius:14px;background:var(--jabzy-auth-input,#faf8fb);transition:border-color .18s,box-shadow .18s}
+body:not(.light-theme) .jabzy-input-wrap{--jabzy-auth-input:#241e2c}
+.jabzy-input-wrap:focus-within{border-color:#e83b98;box-shadow:0 0 0 3px rgba(232,59,152,.12)}
+.jabzy-input-wrap>svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:var(--jabzy-auth-muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.jabzy-input-wrap input,.jabzy-input-wrap textarea{flex:1;min-width:0;width:100%;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--jabzy-auth-text)!important;margin:0!important;padding:15px 0!important;font-size:15px!important}
+.jabzy-input-wrap input::placeholder,.jabzy-input-wrap textarea::placeholder{color:var(--jabzy-auth-muted);opacity:.85}
+.jabzy-eye-btn{width:34px!important;height:38px!important;flex:0 0 34px;padding:7px!important;margin:0!important;background:transparent!important;color:var(--jabzy-auth-muted)!important;border:0!important;display:grid;place-items:center}
+.jabzy-eye-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.jabzy-primary-btn{width:100%;min-height:52px;padding:14px 18px;margin:22px 0 8px;border:0;border-radius:14px;background:linear-gradient(105deg,#f02b91,#d92b9a)!important;color:#fff!important;font-size:16px;font-weight:800;box-shadow:0 9px 22px rgba(225,43,145,.22);display:flex;align-items:center;justify-content:center;gap:9px}
+.jabzy-primary-btn:disabled{opacity:.65;box-shadow:none}
+.jabzy-google-btn{width:100%;min-height:52px;padding:12px 16px;margin:14px 0 8px;border:1px solid #e7e0e9;border-radius:14px;background:#fff!important;color:#29222e!important;font-weight:700;display:flex;align-items:center;justify-content:center;gap:11px}
+.jabzy-google-g{font-size:19px;font-weight:900;color:#4285f4}
+.jabzy-welcome-create{margin-top:8px}
+.jabzy-text-action{width:100%;padding:12px 6px;margin:8px 0 0;background:transparent!important;color:var(--jabzy-auth-muted,#746a7b)!important;border:0!important;font-size:13px;font-weight:500}
+.jabzy-text-action strong,.jabzy-forgot-link{color:#ed3695!important;font-weight:800}
+.jabzy-forgot-link{display:block;width:auto;padding:6px 0;margin:8px 0 0 auto;background:transparent!important;border:0!important;font-size:13px}
+.jabzy-progress-meta{display:flex;justify-content:space-between;margin:20px 0 8px;color:var(--jabzy-auth-muted);font-size:10px;font-weight:800;letter-spacing:1px}
+.jabzy-progress-track{height:5px;background:var(--jabzy-auth-border);border-radius:20px;overflow:hidden;margin-bottom:17px}
+.jabzy-progress-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#f02b91,#a94be1);transition:width .25s}
+.jabzy-helper-text{font-size:11px;color:var(--jabzy-auth-muted);margin:7px 1px 0}
+.jabzy-optional{font-weight:400;color:var(--jabzy-auth-muted)}
+.jabzy-textarea-wrap{align-items:flex-start;padding-top:9px}
+.jabzy-textarea-wrap textarea{min-height:76px;resize:vertical}
+.jabzy-textarea-wrap small{align-self:flex-end;color:var(--jabzy-auth-muted);font-size:10px;padding-bottom:10px}
+.jabzy-privacy-note{margin:17px 0 10px;padding:13px 14px;border:1px solid var(--jabzy-auth-border);border-radius:13px;background:rgba(145,89,170,.06);font-size:12px;color:var(--jabzy-auth-text)}
+.jabzy-privacy-note strong{font-size:12px}.jabzy-privacy-note p{margin:5px 0 0;color:var(--jabzy-auth-muted);font-size:11px;line-height:1.55}
+.jabzy-consent-label{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--jabzy-auth-text);margin:13px 0}
+.jabzy-consent-label input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:#e83b98}
+#signupStep1 .jabzy-text-action{margin-top:7px}
+#welcomeScreen{max-width:440px;margin:24px auto;padding:18px!important;border-radius:24px!important}
+#welcomeScreen>img{border-radius:18px!important;max-height:240px;object-fit:contain}
+#welcomeScreen>p:last-child{text-align:center;color:var(--jabzy-auth-muted,#b9adbf)!important}
+@media(max-width:480px){#login.jabzy-auth-card,#signup.jabzy-auth-card{margin:12px auto;padding:22px 18px 18px;border-radius:21px}#welcomeScreen{margin:12px auto;padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.jabzy-input-wrap,.jabzy-progress-track span{transition:none}}
+</style>
   <link rel="icon" type="image/svg+xml" href="./jabzy-app-icon.svg">
   <link rel="apple-touch-icon" href="./jabzy-app-icon.svg">
 <style id="jabzy-fullscreen-search-theme">
@@ -2062,68 +2110,67 @@ body.light-theme input,body.light-theme textarea,body.light-theme select{
        alt="JABZY Friends Gaming and Creators"
        style="width:100%;height:auto;display:block;border-radius:18px;">
 
-  <button onclick="signinWithGoogle()" style="width:100%;padding:15px;margin-top:15px;border-radius:30px;background:white;color:#222;font-size:16px;">
-    🌐 Continue with Google
-  </button>
-
-  <button onclick="showAuthScreen('signup')" style="width:100%;padding:15px;margin-top:10px;border-radius:30px;background:linear-gradient(90deg,#ff1493,#8b20ff);font-size:16px;">
-    Create Account
-  </button>
-
-  <button onclick="showAuthScreen('login')" style="width:100%;padding:15px;margin-top:10px;border-radius:30px;background:#160b35;border:1px solid #bd79ec;font-size:16px;">
-    Login
-  </button>
+  <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
+  <p class="jabzy-auth-tagline">Friends, Gaming and Creators</p>
+  <button class="jabzy-google-btn" type="button" onclick="signinWithGoogle()"><span class="jabzy-google-g">G</span> Continue with Google</button>
+  <button class="jabzy-primary-btn jabzy-welcome-create" type="button" onclick="showAuthScreen('signup')">Create Account <span aria-hidden="true">→</span></button>
+  <button class="jabzy-text-action" type="button" onclick="showAuthScreen('login')">Already have an account? <strong>Login</strong></button>
 
   <p style="font-size:12px;color:#d9c5ff;margin-top:18px;">JABZY is for users aged 18 years and above.</p>
 </div>
 
-<div class="card hidden" id="login">
-  <h3>Welcome Back 👋</h3>
-  <input id="loginEmail" type="email" placeholder="Email">
-  <input id="loginPassword" type="password" placeholder="Password">
-  <button onclick="forgotPassword()">Forgot Password?</button>
-  <button onclick="signin()">Login</button>
-  <button onclick="showAuthScreen('signup')">Create New Account</button>
-  <button type="button" class="jabzy-back-button" onclick="showAuthScreen('welcome')" aria-label="Back" title="Back">✕</button>
+<div class="card hidden jabzy-auth-card" id="login">
+  <button type="button" class="jabzy-back-arrow" onclick="showAuthScreen('welcome')" aria-label="Back to welcome">←</button>
+  <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
+  <h3 class="jabzy-auth-title">Welcome back</h3>
+  <p class="jabzy-auth-subtitle">Log in to continue to your community.</p>
+  <label class="jabzy-field-label" for="loginEmail">Email Address</label>
+  <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input id="loginEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
+  <label class="jabzy-field-label" for="loginPassword">Password</label>
+  <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="jabzy-eye-btn" aria-label="Show password" onclick="toggleJabzyPassword('loginPassword',this)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <button type="button" class="jabzy-forgot-link" onclick="forgotPassword()">Forgot password?</button>
+  <button type="button" class="jabzy-primary-btn" onclick="signin()">Login <span aria-hidden="true">→</span></button>
+  <button type="button" class="jabzy-text-action" onclick="showAuthScreen('signup')">New to JABZY? <strong>Create account</strong></button>
 </div>
 
 
-<div class="card hidden" id="signup">
-  <h3>Create Your JABZY Account ❤️</h3>
+<div class="card hidden jabzy-auth-card" id="signup">
+  <button type="button" class="jabzy-back-arrow" onclick="jabzySignupBack()" aria-label="Go back">←</button>
+  <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
+  <h3 class="jabzy-auth-title">Create your account</h3>
+  <p class="jabzy-auth-subtitle">Join friends, gaming communities and creators.</p>
+  <div class="jabzy-progress-meta"><span id="jabzySignupStepText">STEP 1 OF 2</span><span id="jabzySignupProgressPercent">50%</span></div>
+  <div class="jabzy-progress-track"><span id="jabzySignupProgressFill" style="width:50%"></span></div>
 
-  <div id="signupStep1">
-    <h4>Step 1 – Account Details</h4>
-    <input id="signupEmail" type="email" placeholder="Gmail / Email">
-    <input id="signupPassword" type="password" placeholder="Create Password">
-    <button onclick="goSignupStep2()">Next →</button>
-    <button onclick="showAuthScreen('login')">Already have an account? Login</button>
-    <button onclick="showAuthScreen('welcome')">← Back</button>
+  <div id="signupStep1" class="jabzy-signup-step">
+    <label class="jabzy-field-label" for="signupEmail">Email Address</label>
+    <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input id="signupEmail" type="email" autocomplete="email" placeholder="Enter your email"></div>
+    <label class="jabzy-field-label" for="signupPassword">Password</label>
+    <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password"><button type="button" class="jabzy-eye-btn" aria-label="Show password" onclick="toggleJabzyPassword('signupPassword',this)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <p class="jabzy-helper-text">Use at least 8 characters.</p>
+    <button type="button" class="jabzy-primary-btn" onclick="goSignupStep2()">Next <span aria-hidden="true">→</span></button>
+    <button type="button" class="jabzy-text-action" onclick="showAuthScreen('login')">Already have an account? <strong>Login</strong></button>
   </div>
 
-  <div id="signupStep2" class="hidden">
-    <h4>Step 2 – Complete Your Profile</h4>
-    <input id="signupGoogleEmail" type="email" placeholder="Google Email" readonly style="display:none;">
+  <div id="signupStep2" class="hidden jabzy-signup-step">
+    <label class="jabzy-field-label" for="signupName">Your Name</label>
+    <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="signupName" autocomplete="name" placeholder="Enter your name"></div>
+    <label class="jabzy-field-label" for="signupDob">Date of Birth</label>
+    <div class="jabzy-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input id="signupDob" type="date" aria-label="Date of birth"></div>
+    <label class="jabzy-field-label" for="signupBio">About You <span class="jabzy-optional">(Optional)</span></label>
+    <div class="jabzy-input-wrap jabzy-textarea-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><textarea id="signupBio" maxlength="100" placeholder="Tell us a little about yourself" oninput="this.nextElementSibling.textContent=this.value.length+'/100'"></textarea><small>0/100</small></div>
     <div id="googleSignupPasswordFields" style="display:none;">
-      <input id="googleSignupPassword" type="password" autocomplete="new-password" placeholder="Create JABZY password (minimum 6 characters)">
-      <input id="googleSignupConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm JABZY password">
-      <p style="font-size:12px;opacity:.8;">Google password se alag, JABZY ka password banayein.</p>
+      <label class="jabzy-field-label" for="googleSignupPassword">Create JABZY Password</label>
+      <div class="jabzy-input-wrap"><input id="googleSignupPassword" type="password" autocomplete="new-password" placeholder="Create JABZY password"><button type="button" class="jabzy-eye-btn" onclick="toggleJabzyPassword('googleSignupPassword',this)" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label class="jabzy-field-label" for="googleSignupConfirmPassword">Confirm JABZY Password</label>
+      <div class="jabzy-input-wrap"><input id="googleSignupConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm password"><button type="button" class="jabzy-eye-btn" onclick="toggleJabzyPassword('googleSignupConfirmPassword',this)" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <p class="jabzy-helper-text">This is your JABZY password, not your Google password.</p>
     </div>
-    <input id="signupName" placeholder="Your Name">
-    <input id="signupDob" type="date">
-    <textarea id="signupBio" maxlength="100" placeholder="About yourself (Optional, max 100 characters)" oninput="this.nextElementSibling.textContent=this.value.length+'/100'"></textarea><small>0/100</small>
-
-    <p style="font-size:13px;color:#ddd;line-height:1.6;">
-      <strong>JABZY Privacy Notice 🔒</strong><br>
-      Your profile information may be visible to other users. Authorized JABZY admins may review private messages and shared photos for safety, reports and moderation.
-    </p>
-
-    <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;">
-      <input id="privacyConsent" type="checkbox" style="width:auto;margin-top:4px;">
-      <span>I agree to the JABZY Privacy Notice.</span>
-    </label>
-
-    <button onclick="createJabzyAccount()">Create Account</button>
-    <button type="button" class="jabzy-back-button" onclick="backSignupStep1()" aria-label="Back" title="Back">✕</button>
+    <input id="signupGoogleEmail" type="email" placeholder="Google Email" readonly style="display:none;">
+    <div class="jabzy-privacy-note"><strong>JABZY Privacy Notice</strong><p>Your profile information may be visible to other users. Authorized JABZY admins may review private messages and shared photos for safety, reports and moderation.</p></div>
+    <label class="jabzy-consent-label"><input id="privacyConsent" type="checkbox"><span>I agree to the JABZY Privacy Notice.</span></label>
+    <button type="button" class="jabzy-primary-btn" onclick="createJabzyAccount()">Create Account <span aria-hidden="true">→</span></button>
+    <button type="button" class="jabzy-text-action" onclick="backSignupStep1()">Back to account details</button>
   </div>
 </div>
   
@@ -4265,6 +4312,7 @@ function goSignupStep2(){
   document.getElementById("signupStep1").classList.add("hidden");
   document.getElementById("signupStep2").classList.remove("hidden");
   document.getElementById("signupGoogleEmail").style.display="none";
+  jabzyUpdateSignupProgress(2);
   status("");
 }
 
@@ -4276,6 +4324,7 @@ function backSignupStep1(){
 
   document.getElementById("signupStep2").classList.add("hidden");
   document.getElementById("signupStep1").classList.remove("hidden");
+  jabzyUpdateSignupProgress(1);
   status("");
 }
 
@@ -15506,6 +15555,30 @@ body.light-theme #jabzyPullRefreshIndicator{background:rgba(255,255,255,.96);col
 
 
 
+
+<script id="jabzy-auth-ui-helpers">
+function toggleJabzyPassword(inputId,button){
+  const field=document.getElementById(inputId);
+  if(!field)return;
+  const reveal=field.type==="password";
+  field.type=reveal?"text":"password";
+  if(button){button.setAttribute("aria-label",reveal?"Hide password":"Show password");button.setAttribute("aria-pressed",String(reveal));}
+}
+function jabzyUpdateSignupProgress(step){
+  const second=step===2;
+  const text=document.getElementById("jabzySignupStepText");
+  const percent=document.getElementById("jabzySignupProgressPercent");
+  const fill=document.getElementById("jabzySignupProgressFill");
+  if(text)text.textContent=second?"STEP 2 OF 2":"STEP 1 OF 2";
+  if(percent)percent.textContent=second?"100%":"50%";
+  if(fill)fill.style.width=second?"100%":"50%";
+}
+function jabzySignupBack(){
+  const step2=document.getElementById("signupStep2");
+  if(step2&&!step2.classList.contains("hidden")){backSignupStep1();jabzyUpdateSignupProgress(1);}
+  else showAuthScreen("welcome");
+}
+</script>
 </body>
   </html>
   
