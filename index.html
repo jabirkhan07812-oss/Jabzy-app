@@ -3818,18 +3818,29 @@ async function submitUserSupport(){
   if(!me){appStatus("Pehle login karein.");return;}
   const input=document.getElementById("userSupportMessage");
   const button=document.getElementById("userSupportSubmit");
-  const message=input?input.value.trim():"";
-  if(!message){appStatus("Pehle apna message likhein.");return;}
+  if(!input||!button)return;
+  const message=input.value.trim();
+  if(!message){appStatus("Pehle apna message likhein.");input.focus();return;}
   if(message.length>3000){appStatus("Message 3000 characters se chhota rakhein.");return;}
+  const category=activeUserSupportCategory==="help"?"help":"feedback";
   button.disabled=true;
-  button.textContent="Submitting...";
+  button.textContent="Sending...";
   try{
-    const {error}=await db.from("user_feedback").insert({user_id:me.id,category:activeUserSupportCategory,message});
+    const {data:{user},error:authError}=await db.auth.getUser();
+    if(authError)throw authError;
+    if(!user?.id)throw new Error("Login session nahi mili. Dobara login karke try karein.");
+    const {error}=await db.from("user_feedback").insert({
+      user_id:user.id,
+      category,
+      message
+    });
     if(error)throw error;
+    input.value="";
     closeUserSupport();
-    appStatus(activeUserSupportCategory==="help"?"Help request submit ho gayi. Shukriya!":"Feedback submit ho gaya. Shukriya!");
+    appStatus(category==="help"?"Help request successfully admin ko bhej di gayi. JABZY team ise Feedback & Help mein dekhegi.":"Feedback successfully submit ho gaya. Shukriya!");
   }catch(error){
-    appStatus("Submit nahi hua: "+(error.message||error));
+    console.error("JABZY support submit failed:",error);
+    appStatus("Request send nahi hui: "+(error.message||"Internet check karke dobara try karein."));
   }finally{
     button.disabled=false;
     button.textContent="Submit";
@@ -10017,10 +10028,34 @@ try{
 }
   
   
+let adminFeedbackRealtimeChannel=null;
+async function setupAdminFeedbackRealtime(){
+  if(adminFeedbackRealtimeChannel){
+    try{await db.removeChannel(adminFeedbackRealtimeChannel);}catch(error){}
+    adminFeedbackRealtimeChannel=null;
+  }
+  adminFeedbackRealtimeChannel=db.channel("jabzy-admin-feedback-live")
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"user_feedback"
+    },payload=>{
+      const dashboard=document.getElementById("adminDashboard");
+      if(!dashboard||dashboard.style.display==="none")return;
+      loadAdminFeedback(true);
+      const status=document.getElementById("status");
+      if(status)appStatus("Nayi Help & Support request aa gayi hai.");
+    })
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("Admin feedback realtime:",status);
+      }
+    });
+}
 async function openAdminDashboard(){
-const {data}=await db.auth.getUser();
-const user=data.user;
-if(!user || user.email!=="jabirkhanmewati01@gmail.com"){alert("Admin access denied!");return;}
+const {data,error:authError}=await db.auth.getUser();
+const user=data?.user;
+if(authError||!user || user.email!=="jabirkhanmewati01@gmail.com"){alert("Admin access denied!");return;}
 const dashboard=document.getElementById("adminDashboard");
 dashboard.style.display="block";
 document.body.classList.add("jabzy-admin-open");
@@ -10035,6 +10070,7 @@ document.getElementById("adminReports").innerText="Loading...";
 document.getElementById("adminUsers").innerText="Loading...";
 document.getElementById("adminFeedback").innerText="Loading feedback...";
 dashboard.scrollTop=0;
+await setupAdminFeedbackRealtime();
 await loadAdminReports();await loadAdminUsers();await loadAdminAllChats();await loadAdminAds();await loadAdminFeedback();
 }
 function showAdminSection(section){
@@ -10058,6 +10094,7 @@ function showAdminSection(section){
   document.querySelectorAll("#adminDashboard .admin-nav button").forEach(btn=>btn.classList.toggle("active",btn.dataset.adminSection===section));
   if(!window.__jabzyAdminSubpageOpen){history.pushState({jabzyAdminSubpage:true},"",location.href);window.__jabzyAdminSubpageOpen=true;}
   dashboard.scrollTop=0;
+  if(section==="feedback")loadAdminFeedback();
 }
 function backToAdminDashboard(fromPopState){
   if(window.__jabzyAdminSubpageOpen&&!fromPopState){history.back();return;}
@@ -10070,10 +10107,14 @@ function backToAdminDashboard(fromPopState){
   const profileBox=document.getElementById("adminUserProfile");if(profileBox)profileBox.style.display="none";
   dashboard.scrollTop=0;
 }
-function closeAdminDashboard(){
+async function closeAdminDashboard(){
   window.__jabzyAdminSubpageOpen=false;
   document.getElementById("adminDashboard").style.display="none";
   document.body.classList.remove("jabzy-admin-open");
+  if(adminFeedbackRealtimeChannel){
+    try{await db.removeChannel(adminFeedbackRealtimeChannel);}catch(error){}
+    adminFeedbackRealtimeChannel=null;
+  }
 }
 
 async function createJabzyAd(){
@@ -10192,10 +10233,10 @@ async function loadAdminAds(){
     }
            
 
-async function loadAdminFeedback(){
+async function loadAdminFeedback(silent=false){
   const box=document.getElementById("adminFeedback");
   if(!box)return;
-  box.textContent="Loading feedback...";
+  if(!silent)box.textContent="Loading feedback...";
   const {data:items,error}=await db.from("user_feedback").select("*").order("created_at",{ascending:false});
   if(error){box.textContent="Error: "+error.message;return;}
   if(!items||items.length===0){box.textContent="Abhi koi feedback ya help request nahi hai.";return;}
@@ -10204,13 +10245,13 @@ async function loadAdminFeedback(){
   if(profileError){box.textContent="Profile load error: "+profileError.message;return;}
   const names={};
   (profiles||[]).forEach(profile=>{names[profile.id]=profile.username||"Unknown";});
-  box.innerHTML="";
+  box.replaceChildren();
   items.forEach(item=>{
     const card=document.createElement("div");
     card.className="card";
     card.style.margin="10px 0";
     const heading=document.createElement("h4");
-    heading.textContent=(item.category==="help"?"❓ Help & Support":"💬 Feedback")+" · "+(names[item.user_id]||"Unknown");
+    heading.textContent=(item.category==="help"?"❓ Help & Support":"💬 Feedback")+" · "+(names[item.user_id]||"Unknown")+" · #"+item.id;
     const message=document.createElement("p");
     message.textContent=item.message;
     message.style.whiteSpace="pre-wrap";
