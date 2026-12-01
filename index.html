@@ -6232,11 +6232,25 @@ async function loadMyProfileReels(mode){
     tile.append(video,play,views);box.appendChild(tile);
   }
 }
+async function refreshPublicProfilePostCount(userId){
+  const count=document.getElementById("publicPostCount");
+  if(!count||!userId)return;
+  count.textContent="…";
+  const [postsResult,reelsResult]=await Promise.all([
+    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",userId),
+    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",userId).eq("status","published")
+  ]);
+  if(postsResult.error||reelsResult.error){
+    console.warn("Public profile unified post count:",postsResult.error?.message||reelsResult.error?.message);
+    count.textContent="—";
+    return;
+  }
+  count.textContent=((postsResult.count||0)+(reelsResult.count||0)).toLocaleString("en-IN");
+}
 async function loadPublicProfilePosts(userId){
   const box=document.getElementById("publicProfilePosts");if(!box||!userId)return;
   box.innerHTML='<div class="jabzy-profile-empty">Loading posts...</div>';
   let query=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,audience").eq("user_id",userId).order("created_at",{ascending:false});
-  if(userId!==me?.id)query=query.or("audience.eq.public,audience.is.null");
   const {data:posts,error}=await query;
   if(error){console.warn("Public profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;}
   box.replaceChildren();
@@ -6255,8 +6269,7 @@ async function loadPublicProfilePosts(userId){
     }
     box.appendChild(tile);
   }
-  const count=document.getElementById("publicPostCount");
-  if(count)count.textContent=String(box.querySelectorAll(".jabzy-profile-grid-item").length);
+  await refreshPublicProfilePostCount(userId);
 }
 async function shareMyProfile(){
   const shareData={title:"My JABZY Profile",text:"Connect with me on JABZY",url:location.href};
@@ -6770,8 +6783,6 @@ async function openPublicProfile(userId){
     :(p.bio||"");
   window.currentPublicProfileId=userId;
   await loadPublicProfilePosts(userId);
-  const publicPostCount=document.getElementById("publicPostCount");
-  if(publicPostCount)publicPostCount.textContent=document.querySelectorAll("#publicProfilePosts .jabzy-profile-grid-item").length;
   const followingStat=document.getElementById("publicFollowingStat");
   if(userId===me.id){
     followingStat.style.cursor="pointer";
