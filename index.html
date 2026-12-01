@@ -3017,12 +3017,8 @@ box-sizing:border-box;
     <div id="messageRequestsList">Loading requests...</div>
     <div id="friendRequestsPanel" style="display:none">
       <section class="jabzy-friend-requests-shell" aria-label="Friend requests">
-        <header class="jabzy-friend-requests-heading">
-          <div><h3>Friend Requests</h3><p>Connect with people on JABZY</p></div>
-          <span id="friendRequestsNewBadge">0 New</span>
-        </header>
         <div class="jabzy-friend-requests-tabs" role="tablist" aria-label="Friend request lists">
-          <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Requests <span id="incomingFriendRequestsCount">0</span></button>
+          <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Received <span id="incomingFriendRequestsCount">0</span></button>
           <button type="button" id="sentFriendRequestsTab" role="tab" aria-selected="false" onclick="showFriendRequestList('sent')">Sent <span id="sentFriendRequestsCount">0</span></button>
         </div>
         <div id="friendRequestsList" aria-live="polite">Loading...</div>
@@ -6301,6 +6297,7 @@ async function loadFriendRequests(type="incoming"){
     if(badge)badge.textContent=(incoming?count:(Number(incomingCount?.textContent)||0))+" New";
     const subCount=document.getElementById("friendRequestSubCount");
     if(subCount&&incoming)subCount.textContent=String(count);
+    if(incoming)updateRequestsTabCount();
     const tab=document.getElementById("friendsRequestsTab");
     if(tab&&incoming)tab.textContent=count?"Requests ("+count+")":"Requests";
     box.replaceChildren();
@@ -7440,7 +7437,7 @@ function showChatSection(section){
   if(!chats||!requests||!friends||tabs.some(tab=>!tab))return;
   chats.style.display=section==="messages"?"block":"none";requests.style.display=section==="requests"?"block":"none";friends.style.display=section==="friends"?"block":"none";
   ["messages","requests","friends"].forEach((name,i)=>{tabs[i].classList.toggle("active",name===section);tabs[i].setAttribute("aria-selected",String(name===section));});
-  if(section==="messages")loadChatList();if(section==="requests")showRequestSubsection("messages");if(section==="friends")showFriendsSection("friends");
+  if(section==="messages")loadChatList();if(section==="requests"){showRequestSubsection("messages");loadFriendRequests("incoming");}if(section==="friends")showFriendsSection("friends");
 }
 
 
@@ -7658,6 +7655,14 @@ await loadMessageRequests();
 }
 }
 
+function updateRequestsTabCount(){
+ const messageCount=Number(document.getElementById("messageRequestSubCount")?.textContent)||0;
+ const friendCount=Number(document.getElementById("friendRequestSubCount")?.textContent)||0;
+ const total=messageCount+friendCount;
+ const badge=document.getElementById("messageRequestsCount");
+ if(badge){badge.textContent=String(total);badge.hidden=total===0;}
+}
+
 async function loadMessageRequests(){
  const box=document.getElementById("messageRequestsList");
  if(!me||!box)return;
@@ -7669,10 +7674,9 @@ async function loadMessageRequests(){
    .eq("receiver_id",me.id).eq("status","pending")
    .order("created_at",{ascending:false});
   if(error)throw error;
-  const count=document.getElementById("messageRequestsCount");
-  if(count){count.textContent=String(requests?.length||0);count.hidden=!requests?.length;}
   const subCount=document.getElementById("messageRequestSubCount");
   if(subCount)subCount.textContent=String(requests?.length||0);
+  updateRequestsTabCount();
   box.replaceChildren();
   if(!requests||!requests.length){
    const empty=document.createElement("div");
@@ -15036,31 +15040,36 @@ body.light-theme #friendsScreen .jabzy-friend-delete{background:#e9e9ed!importan
 </style>
 
 <style id="jabzy-friend-requests-exact-design">
-#matchesScreen #chatList #messageRequestsSection #friendRequestsPanel{margin-top:12px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-shell{padding:15px;border:1px solid rgba(164,126,194,.22);border-radius:19px;background:rgba(130,95,160,.055)}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-heading h3{margin:0;color:inherit;font-size:18px;font-weight:850;letter-spacing:-.35px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-heading p{margin:4px 0 0;color:inherit;font-size:12px;opacity:.65}
-#matchesScreen #chatList #messageRequestsSection #friendRequestsNewBadge{flex:0 0 auto;padding:6px 10px;border-radius:20px;background:rgba(190,74,159,.13);color:#d96ab7;font-size:11px;font-weight:800}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin-bottom:13px;border:1px solid rgba(160,120,190,.16);border-radius:13px;background:rgba(120,90,145,.08)}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button{min-height:37px;padding:7px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:12px;font-weight:750;opacity:.68}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button.active{background:linear-gradient(110deg,#a447d5,#e34d9c);color:#fff;opacity:1;box-shadow:0 3px 10px rgba(164,71,213,.2)}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button span{margin-left:4px;opacity:.8}
-#matchesScreen #chatList #messageRequestsSection #friendRequestsList{gap:9px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-card{gap:11px;padding:12px;border-radius:15px;background:rgba(255,255,255,.045);box-shadow:none}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-avatar{width:52px;height:52px;flex-basis:52px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-name{font-size:14px;font-weight:800}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-note{font-size:11px;line-height:1.4}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-actions{align-items:center;grid-template-columns:1fr 1fr;gap:8px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-actions button{min-height:39px;border-radius:10px;font-size:12px}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-confirm{background:linear-gradient(110deg,#a447d5,#df4e9c)!important}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-delete{border:1px solid rgba(150,135,165,.22)!important;background:rgba(145,145,155,.12)!important}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-sent-status{font-size:11px;font-weight:750;opacity:.65;text-align:center}
-#matchesScreen #chatList #messageRequestsSection .jabzy-friend-find-button{width:auto;margin:8px 0 0;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(110deg,#a447d5,#e34d9c);color:#fff;font-size:12px;font-weight:750}
-body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-shell{background:#fff;border-color:#eadff0;box-shadow:0 6px 20px rgba(50,25,70,.045)}
-body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-card{background:#fbf9fd;border-color:#eee5f2}
+#matchesScreen #chatList #messageRequestsSection #friendRequestsPanel{margin-top:8px}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-shell{padding:0;border:0;border-radius:0;background:transparent}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-heading{display:none}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs{display:flex;align-items:center;gap:22px;padding:0;margin:0 0 9px;border:0;border-bottom:1px solid rgba(145,135,155,.2);border-radius:0;background:transparent}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button{position:relative;min-height:40px;padding:7px 2px;border:0;border-radius:0;background:transparent;color:inherit;font-size:13px;font-weight:750;opacity:.62}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button.active{background:transparent;color:#c879ed;opacity:1;box-shadow:none}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#a447d5,#df4e9c)}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-requests-tabs button span{margin-left:4px;opacity:.78}
+#matchesScreen #chatList #messageRequestsSection #friendRequestsList{display:flex;flex-direction:column;gap:5px}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-card{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:9px 7px;border:0;border-bottom:1px solid rgba(145,135,155,.16);border-radius:0;background:transparent;box-shadow:none}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-main{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-avatar{width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;margin:0;border:0;border-radius:50%;overflow:hidden;background:#39313f;object-fit:cover}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-details{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-name{display:block;max-width:100%;overflow:hidden;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:800}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-note{overflow:hidden;color:inherit;font-size:10px;line-height:1.35;opacity:.62;text-overflow:ellipsis;white-space:nowrap}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-actions{display:flex;align-items:center;flex:0 0 auto;gap:5px;margin:0}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-actions button{width:auto;min-width:0;min-height:31px;margin:0;padding:0 10px;border:0;border-radius:9px;font-size:11px;font-weight:750;white-space:nowrap}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-confirm{background:linear-gradient(110deg,#9843ce,#d94b9c)!important;color:#fff!important}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-delete{border:1px solid rgba(145,135,155,.25)!important;background:rgba(145,145,155,.10)!important;color:inherit!important}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-sent-status{font-size:10px;font-weight:750;opacity:.65;text-align:center}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-find-button{width:auto;margin:8px 0 0;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(110deg,#9843ce,#d94b9c);color:#fff;font-size:12px;font-weight:750}
+body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-card{border-bottom-color:rgba(80,60,95,.12);background:transparent}
+body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-avatar{background:#eee8f2}
 body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-note{color:#62556b;opacity:1}
-body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-delete{background:#f0edf2!important;color:#403747!important}
+body.light-theme #matchesScreen #chatList #messageRequestsSection .jabzy-friend-delete{border-color:#e4dce9!important;background:#f4f1f6!important;color:#403747!important}
+@media(max-width:360px){
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-avatar{width:40px;height:40px;min-width:40px;flex-basis:40px}
+#matchesScreen #chatList #messageRequestsSection .jabzy-friend-request-actions button{padding:0 7px;font-size:10px}
+}
 </style>
 
 <style id="jabzy-friends-premium-polish">
