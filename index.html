@@ -2194,7 +2194,7 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
 <div class="card hidden" id="googlePasswordSetup" style="max-width:430px;margin:30px auto;">
   <h3>🔐 Create Your JABZY Password</h3>
   <p style="font-size:13px;line-height:1.5;">Google login ke saath JABZY account ke liye alag password banana zaroori hai. Ye Google password nahi hai.</p>
-  <input id="googleNewPassword" type="password" autocomplete="new-password" placeholder="Create JABZY password (minimum 6 characters)">
+  <input id="googleNewPassword" type="password" autocomplete="new-password" placeholder="Create JABZY password (minimum 8 characters)">
   <input id="googleConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm JABZY password">
   <button type="button" id="googlePasswordSave" onclick="saveGoogleAccountPassword()">Create Password & Continue</button>
   <p id="googlePasswordStatus" style="font-size:13px;"></p>
@@ -4424,7 +4424,7 @@ async function saveGoogleAccountPassword(){
   const confirm=document.getElementById("googleConfirmPassword").value;
   const statusBox=document.getElementById("googlePasswordStatus");
   const button=document.getElementById("googlePasswordSave");
-  if(password.length<6){statusBox.textContent="Password kam se kam 6 characters ka hona chahiye.";return;}
+  if(password.length<8){statusBox.textContent="Password kam se kam 8 characters ka hona chahiye.";return;}
   if(password!==confirm){statusBox.textContent="Dono password match nahi karte.";return;}
   button.disabled=true;
   button.textContent="Saving...";
@@ -4482,7 +4482,7 @@ async function createJabzyAccount(){
   if(signupProvider==="google"){
     const googlePassword=document.getElementById("googleSignupPassword").value;
     const googleConfirm=document.getElementById("googleSignupConfirmPassword").value;
-    if(googlePassword.length<6)throw new Error("JABZY password kam se kam 6 characters ka hona chahiye.");
+    if(googlePassword.length<8)throw new Error("JABZY password kam se kam 8 characters ka hona chahiye.");
     if(googlePassword!==googleConfirm)throw new Error("Dono JABZY password match nahi karte.");
     const {error:metadataError}=await db.auth.updateUser({data:{username:username,bio:bio}});
     if(metadataError)throw new Error("Profile details save nahi hue: "+metadataError.message);
