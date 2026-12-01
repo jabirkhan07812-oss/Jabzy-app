@@ -2248,7 +2248,7 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
     <div id="jabzyStoryFriends" style="display:flex;gap:14px;"></div>
   </div>
 </div>
-<div id="jabzyVideoCategories" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 12px 12px;margin:0 -12px 8px;scrollbar-width:none;box-sizing:border-box;"></div>
+<div id="jabzyVideoCategories" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 14px 10px;margin:0 -14px 8px;scrollbar-width:none;box-sizing:border-box;"></div>
 <div id="storyUploadModal" style="display:none;position:fixed;inset:0;z-index:100001;background:#090711;overflow:hidden;color:white;">
   <div id="storyEditorStage" style="position:absolute;inset:0;overflow:hidden;background:#090711;">
     <img id="storyPreviewImage" alt="Story preview" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;transition:filter .18s,transform .18s;">
@@ -5143,7 +5143,7 @@ function renderJabzyVideoCategories(){
   topics.forEach(topic=>{
     const chip=document.createElement("button");chip.type="button";chip.textContent=topic;
     const active=jabzyActiveHomeTopic===topic;chip.className="jabzy-home-category-chip"+(active?" active":"");chip.setAttribute("aria-pressed",active?"true":"false");
-    chip.style.cssText="display:inline-flex;flex:0 0 auto;flex-shrink:0;align-items:center;justify-content:center;width:auto;max-width:none;min-width:max-content;padding:5px 8px;border-radius:14px;border:1px solid "+(active?"#ff65b5":"#624477")+";background:"+(active?"linear-gradient(110deg,#ff4fa3,#8655e9)":"#21172e")+";color:#fff;font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;";
+    chip.style.cssText="display:inline-flex;flex:0 0 auto;flex-shrink:0;align-items:center;justify-content:center;width:auto;max-width:none;min-width:max-content;padding:8px 16px;border-radius:999px;border:1px solid "+(active?"#9333ea":"#44384f")+";background:"+(active?"linear-gradient(110deg,#9333ea,#7c3aed)":"#292333")+";color:"+(active?"#fff":"#eee7f4")+";font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;";
     chip.onclick=()=>{if(jabzyActiveHomeTopic===topic)return;jabzyActiveHomeTopic=topic;renderJabzyVideoCategories();loadHomePosts();};
     bar.appendChild(chip);
   });
@@ -15218,13 +15218,13 @@ body.light-theme .jabzy-chat-skeleton-row{background:#f5f0f8}
   -webkit-text-fill-color:currentColor!important;
 }
 #jabzyVideoCategories button:not(.active){
-  background:#21172e!important;
-  border-color:#624477!important;
-  color:#eadcf5!important;
+  background:#292333!important;
+  border-color:#44384f!important;
+  color:#eee7f4!important;
 }
 #jabzyVideoCategories button.active{
-  background:linear-gradient(110deg,#ff4fa3,#8655e9)!important;
-  border-color:#ff65b5!important;
+  background:linear-gradient(110deg,#9333ea,#7c3aed)!important;
+  border-color:#9333ea!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
@@ -15242,8 +15242,8 @@ body.light-theme #jabzyVideoCategories button:not(.active){
   -webkit-text-fill-color:#593b6b!important;
 }
 body.light-theme #jabzyVideoCategories button.active{
-  background:linear-gradient(110deg,#d92f86,#8642c4)!important;
-  border-color:#c45baf!important;
+  background:linear-gradient(110deg,#9333ea,#7c3aed)!important;
+  border-color:#9333ea!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
@@ -15251,13 +15251,13 @@ body.light-theme #jabzyVideoCategories button.active{
 /* FORCE SELECTED HOME CATEGORY CHIP STATE */
 #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  opacity:1!important;font-weight:800!important;border-radius:14px!important;
+  opacity:1!important;font-weight:700!important;border-radius:999px!important;
   transition:background .15s ease,color .15s ease,border-color .15s ease!important;
 }
 #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip.active,
 #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip[aria-pressed="true"]{
-  background:linear-gradient(110deg,#ff4fa3 0%,#8655e9 100%)!important;
-  background-color:#a044b5!important;border:1px solid #ff65b5!important;
+  background:linear-gradient(110deg,#9333ea 0%,#7c3aed 100%)!important;
+  background-color:#9333ea!important;border:1px solid #9333ea!important;
   color:#fff!important;-webkit-text-fill-color:#fff!important;
   box-shadow:0 3px 12px rgba(196,63,157,.28)!important;
 }
@@ -15266,8 +15266,8 @@ body.light-theme #homeScreen #jabzyVideoCategories button.jabzy-home-category-ch
   color:#593b6b!important;-webkit-text-fill-color:#593b6b!important;
 }
 body:not(.light-theme) #homeScreen #jabzyVideoCategories button.jabzy-home-category-chip:not(.active){
-  background:#21172e!important;border:1px solid #624477!important;
-  color:#eadcf5!important;-webkit-text-fill-color:#eadcf5!important;
+  background:#292333!important;border:1px solid #44384f!important;
+  color:#eee7f4!important;-webkit-text-fill-color:#eadcf5!important;
 }
 <style id="jabzy-home-category-compact">
 /* Home feed categories: remove oversized chip boxes; keep compact text-sized filters */
