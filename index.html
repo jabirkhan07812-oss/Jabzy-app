@@ -4658,6 +4658,7 @@ const {data:banned,error}=await db
 if(error){
 throw error;
 }
+if(window.jabzyBootTimedOut)return;
 
 if(banned){
 const reason=banned.reason || "Reason not provided";
@@ -10551,8 +10552,10 @@ async function restoreJabzyLoginSession(){
     if(lastError)status("Login session restore nahi ho saki. Internet check karke Continue with Google dobara try karein.");
     return;
   }
+  if(window.jabzyBootTimedOut)return;
   me=session.user;
   for(let attempt=1;attempt<=3;attempt++){
+    if(window.jabzyBootTimedOut)return;
     try{
       await startApp();
       if(!document.getElementById("app").classList.contains("hidden"))return;
@@ -10571,13 +10574,28 @@ async function restoreJabzyLoginSession(){
   }
 }
 document.body.classList.add("jabzy-auth-booting");
-restoreJabzyLoginSession().catch(error=>{
+window.jabzyBootTimedOut=false;
+let jabzyBootFinished=false;
+const jabzyBootTask=restoreJabzyLoginSession().catch(error=>{
   console.error("JABZY auth bootstrap failed:",error);
   me=null;
   document.body.classList.remove("jabzy-authenticated");
   document.getElementById("app")?.classList.add("hidden");
   showAuthScreen("welcome");
-}).finally(()=>{
+});
+const jabzyBootTimeout=new Promise(resolve=>setTimeout(()=>{
+  if(jabzyBootFinished)return;
+  window.jabzyBootTimedOut=true;
+  me=null;
+  document.body.classList.remove("jabzy-authenticated");
+  document.getElementById("app")?.classList.add("hidden");
+  showAuthScreen("welcome");
+  const statusBox=document.getElementById("status");
+  if(statusBox)statusBox.innerText="Connection slow hai. Aap dobara Login ya Continue with Google try kar sakte hain.";
+  resolve();
+},10000));
+Promise.race([jabzyBootTask,jabzyBootTimeout]).finally(()=>{
+  jabzyBootFinished=true;
   document.body.classList.remove("jabzy-auth-booting");
 });
   
@@ -14425,9 +14443,17 @@ body.jabzy-auth-booting:before{
 }
 body.jabzy-auth-booting:after{
  content:"Checking your session…";
- position:fixed;left:0;right:0;top:calc(50% + 34px);z-index:2147483647;
+ position:fixed;left:0;right:0;top:calc(50% + 48px);z-index:2147483647;
  text-align:center;color:#d5c3e3;font-size:12px;letter-spacing:.4px;
 }
+body.jabzy-auth-booting:before{
+ content:"JABZY";
+ font-size:30px;font-weight:900;letter-spacing:4px;
+}
+body.jabzy-auth-booting #app,
+body.jabzy-auth-booting #welcomeScreen,
+body.jabzy-auth-booting #login,
+body.jabzy-auth-booting #signup{display:none!important}
 </style>
 <style id="jabzyAuthGateStyle">
 /* Never render private Home/app content before a verified login flow unlocks it. */
