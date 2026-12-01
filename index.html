@@ -4357,12 +4357,30 @@ function goSignupStep2(){
   status("");
 }
 
+function jabzyCancelGoogleSignup(){
+  // Persist cancellation before async cleanup so a fast refresh cannot reopen the partial signup.
+  try{localStorage.setItem("jabzy_cancelled_google_signup","1");}catch(error){}
+  me=null;
+  signupProvider="email";
+  document.getElementById("app")?.classList.add("hidden");
+  document.getElementById("login")?.classList.add("hidden");
+  document.getElementById("signup")?.classList.add("hidden");
+  document.getElementById("googlePasswordSetup")?.classList.add("hidden");
+  document.getElementById("googleSignupPasswordFields").style.display="none";
+  document.getElementById("signupGoogleEmail").value="";
+  document.getElementById("googleSignupPassword").value="";
+  document.getElementById("googleSignupConfirmPassword").value="";
+  jabzyCleanAbandonedOAuthUrl();
+  showAuthScreen("welcome");
+  jabzyResetGoogleButton();
+  db.auth.signOut({scope:"local"}).catch(error=>console.warn("Google signup local session cleanup:",error));
+}
+
 function backSignupStep1(){
   if(signupProvider==="google"){
-    showAuthScreen("welcome");
+    jabzyCancelGoogleSignup();
     return;
   }
-
   document.getElementById("signupStep2").classList.add("hidden");
   document.getElementById("signupStep1").classList.remove("hidden");
   jabzyUpdateSignupProgress(1);
@@ -10460,6 +10478,18 @@ document.getElementById("app").classList.add("hidden");
 
 async function restoreJabzyLoginSession(){
   const statusBox=document.getElementById("status");
+  // A cancelled Google signup must not be restored after browser refresh.
+  try{
+    if(localStorage.getItem("jabzy_cancelled_google_signup")==="1"){
+      localStorage.removeItem("jabzy_cancelled_google_signup");
+      await db.auth.signOut({scope:"local"});
+      me=null;
+      jabzyCleanAbandonedOAuthUrl();
+      showAuthScreen("welcome");
+      jabzyResetGoogleButton();
+      return;
+    }
+  }catch(error){console.warn("JABZY cancelled Google signup restore:",error);}
   let session=null,lastError=null;
   for(let attempt=1;attempt<=3;attempt++){
     try{
@@ -13947,6 +13977,13 @@ function handleJabzyAndroidBack(){
     const el=document.getElementById(id);
     return !!el && getComputedStyle(el).display!=="none";
   };
+  // Back from the unfinished Google profile step cancels that OAuth signup.
+  if(signupProvider==="google"&&visible("signup")&&visible("signupStep2")){
+    jabzyBackPressAt=0;
+    jabzyCancelGoogleSignup();
+    return true;
+  }
+
   // Close the Create Room modal before navigating away from the current tab.
   const createRoomOverlay=document.getElementById("createLiveRoomOverlay");
   if(createRoomOverlay){jabzyBackPressAt=0;createRoomOverlay.remove();return true;}
