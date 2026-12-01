@@ -9630,7 +9630,6 @@ if(error)appStatus(error.message);
 async function sendChatPhoto(){
   if(window.jabzyMessageRequestMode){appStatus("Pehle message request accept hone ka intezar karein. Abhi sirf 1 text message allowed hai.");return;}
   if(chatSendInProgress)return;
-  if(!jabzyChatSendCooldown())return;
   if(!me){
     appStatus("Login session nahi mili. Dobara login karein.");
     return;
