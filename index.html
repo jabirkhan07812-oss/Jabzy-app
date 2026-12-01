@@ -2105,8 +2105,18 @@ body.light-theme input,body.light-theme textarea,body.light-theme select{
 }
 </style>
 
+<style id="jabzy-first-paint-fix">
+/* Prevent first-paint welcome flash and keep the Google mark at native icon size. */
+#welcomeScreen .jabzy-google-btn{display:flex!important;align-items:center!important;justify-content:center!important;min-height:56px!important;height:56px!important;max-height:56px!important;overflow:hidden!important}
+#welcomeScreen .jabzy-google-btn .jabzy-google-icon{display:block!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
+#welcomeScreen .jabzy-auth-mark{display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
+body.jabzy-auth-booting #welcomeScreen,
+body.jabzy-auth-booting #login,
+body.jabzy-auth-booting #signup,
+body.jabzy-auth-booting #app{visibility:hidden!important}
+</style>
 </head>
-<body>
+<body class="jabzy-auth-booting">
   
   
 <div id="welcomeScreen" class="jabzy-welcome-screen">
