@@ -3015,7 +3015,19 @@ box-sizing:border-box;
   <div id="messageRequestsSection" style="display:none;">
     <div id="requestTypeTabs" class="jabzy-request-type-tabs" role="tablist" aria-label="Request filters"><button id="messageRequestTypeTab" class="active" role="tab" aria-selected="true" onclick="showRequestSubsection('messages')">Message Requests <span id="messageRequestSubCount">0</span></button><button id="friendRequestTypeTab" role="tab" aria-selected="false" onclick="showRequestSubsection('friends')">Friend Requests <span id="friendRequestSubCount">0</span></button></div>
     <div id="messageRequestsList">Loading requests...</div>
-    <div id="friendRequestsPanel" style="display:none"><div id="friendRequestsList">Loading...</div></div>
+    <div id="friendRequestsPanel" style="display:none">
+      <section class="jabzy-friend-requests-shell" aria-label="Friend requests">
+        <header class="jabzy-friend-requests-heading">
+          <div><h3>Friend Requests</h3><p>Connect with people on JABZY</p></div>
+          <span id="friendRequestsNewBadge">0 New</span>
+        </header>
+        <div class="jabzy-friend-requests-tabs" role="tablist" aria-label="Friend request lists">
+          <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Requests <span id="incomingFriendRequestsCount">0</span></button>
+          <button type="button" id="sentFriendRequestsTab" role="tab" aria-selected="false" onclick="showFriendRequestList('sent')">Sent <span id="sentFriendRequestsCount">0</span></button>
+        </div>
+        <div id="friendRequestsList" aria-live="polite">Loading...</div>
+      </section>
+    </div>
   </div>
   <div id="friendsChatSection" style="display:none">
     <div class="jabzy-friends-inner-tabs" role="tablist" aria-label="Friends sections"><button type="button" id="friendsListTab" class="active" role="tab" aria-selected="true" onclick="showFriendsSection('friends')">Friends List</button><button type="button" id="findFriendsTab" role="tab" aria-selected="false" onclick="showFriendsSection('discover')">Find Friends</button></div>
@@ -6258,75 +6270,83 @@ async function shareMyProfile(){
   }
 }
 
-async function loadFriendRequests(){
+function showFriendRequestList(type){
+  const incoming=type!=="sent";
+  const incomingTab=document.getElementById("incomingFriendRequestsTab");
+  const sentTab=document.getElementById("sentFriendRequestsTab");
+  if(incomingTab){incomingTab.classList.toggle("active",incoming);incomingTab.setAttribute("aria-selected",String(incoming));}
+  if(sentTab){sentTab.classList.toggle("active",!incoming);sentTab.setAttribute("aria-selected",String(!incoming));}
+  loadFriendRequests(incoming?"incoming":"sent");
+}
+
+async function loadFriendRequests(type="incoming"){
   const box=document.getElementById("friendRequestsList");
   if(!box||!me)return;
   box.innerHTML=Array.from({length:3},()=>'<article class="jabzy-friend-request-skeleton"><span class="jabzy-friend-request-skeleton-avatar"></span><span class="jabzy-friend-request-skeleton-info"><i></i><i></i></span><span class="jabzy-friend-request-skeleton-actions"><i></i><i></i></span></article>').join("");
   box.setAttribute("aria-busy","true");
   try{
+    const incoming=type!=="sent";
     const {data:requests,error}=await db.from("friend_requests")
-      .select("id,sender_id,created_at")
-      .eq("receiver_id",me.id)
+      .select("id,sender_id,receiver_id,created_at")
+      .eq(incoming?"receiver_id":"sender_id",me.id)
       .eq("status","pending")
       .order("created_at",{ascending:false});
     if(error)throw error;
+    const count=requests?.length||0;
+    const incomingCount=document.getElementById("incomingFriendRequestsCount");
+    const sentCount=document.getElementById("sentFriendRequestsCount");
+    const badge=document.getElementById("friendRequestsNewBadge");
+    if(incomingCount)incomingCount.textContent=String(incoming?count:(incomingCount.textContent||"0"));
+    if(sentCount)sentCount.textContent=String(incoming?(sentCount.textContent||"0"):count);
+    if(badge)badge.textContent=(incoming?count:(Number(incomingCount?.textContent)||0))+" New";
+    const subCount=document.getElementById("friendRequestSubCount");
+    if(subCount&&incoming)subCount.textContent=String(count);
     const tab=document.getElementById("friendsRequestsTab");
-    if(tab)tab.textContent=requests&&requests.length?"Requests ("+requests.length+")":"Requests";
-    const friendSubCount=document.getElementById("friendRequestSubCount");
-    if(friendSubCount)friendSubCount.textContent=String(requests?.length||0);
+    if(tab&&incoming)tab.textContent=count?"Requests ("+count+")":"Requests";
     box.replaceChildren();
-    if(!requests||requests.length===0){
+    if(!count){
       const empty=document.createElement("div");
       empty.className="jabzy-friend-empty";
-      empty.innerHTML='<div class="jabzy-friend-empty-icon">👥</div><strong>No friend requests yet</strong><span>When someone sends you a request, it will appear here.</span><button type="button" onclick="openJabzyDiscover()" style="width:auto;margin:8px 0 0;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(110deg,#a447d5,#e34d9c);color:#fff;font-size:12px;font-weight:750;">Find People</button>';
-      box.appendChild(empty);
-      box.removeAttribute("aria-busy");
-      return;
+      const icon=document.createElement("div");icon.className="jabzy-friend-empty-icon";icon.textContent=incoming?"✦":"↗";
+      const title=document.createElement("strong");title.textContent=incoming?"No friend requests yet":"No sent requests";
+      const note=document.createElement("span");note.textContent=incoming?"When someone sends you a request, it will appear here.":"People you send a friend request to will appear here.";
+      empty.append(icon,title,note);
+      if(incoming){const find=document.createElement("button");find.type="button";find.textContent="Find People";find.onclick=()=>openJabzyDiscover();find.className="jabzy-friend-find-button";empty.appendChild(find);}
+      box.appendChild(empty);box.removeAttribute("aria-busy");return;
     }
-    const ids=[...new Set(requests.map(r=>r.sender_id))];
+    const ids=[...new Set(requests.map(r=>incoming?r.sender_id:r.receiver_id))];
     const {data:profiles,error:profileError}=await db.from("profiles")
       .select("id,username,photo_url,bio")
       .in("id",ids);
     if(profileError)throw profileError;
-    requests.forEach(request=>{
-      const person=(profiles||[]).find(p=>p.id===request.sender_id);
-      if(!person)return;
-      const card=document.createElement("article");
-      card.className="jabzy-friend-request-card";
-      const main=document.createElement("div");
-      main.className="jabzy-friend-request-main";
-      const avatar=document.createElement("button");
-      avatar.type="button";avatar.className="jabzy-friend-request-avatar";
-      if(person.photo_url){
-        const photo=document.createElement("img");photo.src=person.photo_url;photo.alt="";
-        avatar.appendChild(photo);
-      }else avatar.textContent=(person.username||"J").trim().charAt(0).toUpperCase();
+    for(const request of requests){
+      const person=(profiles||[]).find(p=>p.id===(incoming?request.sender_id:request.receiver_id));
+      if(!person)continue;
+      const card=document.createElement("article");card.className="jabzy-friend-request-card";
+      const main=document.createElement("div");main.className="jabzy-friend-request-main";
+      const avatar=document.createElement("button");avatar.type="button";avatar.className="jabzy-friend-request-avatar";avatar.setAttribute("aria-label","Open "+(person.username||"user")+" profile");
+      if(person.photo_url){const photo=document.createElement("img");photo.src=person.photo_url;photo.alt="";photo.loading="lazy";avatar.appendChild(photo);}
+      else avatar.textContent=(person.username||"J").trim().charAt(0).toUpperCase();
       avatar.onclick=()=>openPublicProfile(person.id);
-      const details=document.createElement("div");
-      details.className="jabzy-friend-request-details";
-      const name=document.createElement("button");
-      name.type="button";name.className="jabzy-friend-request-name";
-      name.textContent=person.username||"JABZY User";
-      name.onclick=()=>openPublicProfile(person.id);
-      const note=document.createElement("div");
-      note.className="jabzy-friend-request-note";
-      note.textContent="Wants to be your friend";
-      details.append(name,note);
-      main.append(avatar,details);
-      const actions=document.createElement("div");
-      actions.className="jabzy-friend-request-actions";
-      const confirm=document.createElement("button");
-      confirm.type="button";confirm.className="jabzy-friend-confirm";
-      confirm.textContent="Confirm";
-      confirm.onclick=async()=>{confirm.disabled=true;await respondFriendRequest(request.id,"accepted");};
-      const remove=document.createElement("button");
-      remove.type="button";remove.className="jabzy-friend-delete";
-      remove.textContent="Delete";
-      remove.onclick=async()=>{remove.disabled=true;await respondFriendRequest(request.id,"rejected");};
-      actions.append(confirm,remove);
-      card.append(main,actions);
-      box.appendChild(card);
-    });
+      const details=document.createElement("div");details.className="jabzy-friend-request-details";
+      const name=document.createElement("button");name.type="button";name.className="jabzy-friend-request-name";name.textContent=person.username||"JABZY User";name.onclick=()=>openPublicProfile(person.id);
+      const note=document.createElement("div");note.className="jabzy-friend-request-note";note.textContent=incoming?"Wants to connect with you":"Friend request sent";
+      details.append(name,note);main.append(avatar,details);
+      const actions=document.createElement("div");actions.className="jabzy-friend-request-actions";
+      if(incoming){
+        const accept=document.createElement("button");accept.type="button";accept.className="jabzy-friend-confirm";accept.textContent="Accept";
+        accept.onclick=async()=>{accept.disabled=true;await respondFriendRequest(request.id,"accepted");};
+        const remove=document.createElement("button");remove.type="button";remove.className="jabzy-friend-delete";remove.textContent="Delete";
+        remove.onclick=async()=>{remove.disabled=true;await respondFriendRequest(request.id,"rejected");};
+        actions.append(accept,remove);
+      }else{
+        const sent=document.createElement("span");sent.className="jabzy-friend-sent-status";sent.textContent="Pending";
+        const cancel=document.createElement("button");cancel.type="button";cancel.className="jabzy-friend-delete";cancel.textContent="Cancel request";
+        cancel.onclick=async()=>{cancel.disabled=true;await cancelSentFriendRequest(request.id);};
+        actions.append(sent,cancel);
+      }
+      card.append(main,actions);box.appendChild(card);
+    }
     box.removeAttribute("aria-busy");
   }catch(error){
     console.error("Friend requests load error:",error);
@@ -6335,6 +6355,14 @@ async function loadFriendRequests(){
   }
 }
 
+async function cancelSentFriendRequest(requestId){
+  const {data,error}=await db.from("friend_requests").update({status:"rejected"})
+    .eq("id",requestId).eq("sender_id",me.id).eq("status","pending").select("id").maybeSingle();
+  if(error){appStatus(error.message);return;}
+  if(!data){appStatus("Request cancel nahi hui. Dobara try karo.");return;}
+  appStatus("Friend request cancelled.");
+  await loadFriendRequests("sent");
+}
 async function respondFriendRequest(requestId,status){
   const {data,error}=await db
     .from("friend_requests")
@@ -15005,6 +15033,34 @@ body.light-theme #roomsScreen #roomsActionButtons #privateRoomsTab{
 #friendsScreen .jabzy-friend-loading{padding:20px;text-align:center;opacity:.7}
 body.light-theme #friendsScreen .jabzy-friend-request-card{background:linear-gradient(145deg,#fff,#f7f2fb);border-color:#e6d9ed;box-shadow:0 5px 18px rgba(50,25,70,.07);color:#30233b}
 body.light-theme #friendsScreen .jabzy-friend-delete{background:#e9e9ed!important;color:#303039!important}
+</style>
+
+<style id="jabzy-friend-requests-exact-design">
+#friendsScreen #friendRequestsPanel{margin-top:12px}
+#friendsScreen .jabzy-friend-requests-shell{padding:15px;border:1px solid rgba(164,126,194,.22);border-radius:19px;background:rgba(130,95,160,.055)}
+#friendsScreen .jabzy-friend-requests-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+#friendsScreen .jabzy-friend-requests-heading h3{margin:0;color:inherit;font-size:18px;font-weight:850;letter-spacing:-.35px}
+#friendsScreen .jabzy-friend-requests-heading p{margin:4px 0 0;color:inherit;font-size:12px;opacity:.65}
+#friendsScreen #friendRequestsNewBadge{flex:0 0 auto;padding:6px 10px;border-radius:20px;background:rgba(190,74,159,.13);color:#d96ab7;font-size:11px;font-weight:800}
+#friendsScreen .jabzy-friend-requests-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin-bottom:13px;border:1px solid rgba(160,120,190,.16);border-radius:13px;background:rgba(120,90,145,.08)}
+#friendsScreen .jabzy-friend-requests-tabs button{min-height:37px;padding:7px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:12px;font-weight:750;opacity:.68}
+#friendsScreen .jabzy-friend-requests-tabs button.active{background:linear-gradient(110deg,#a447d5,#e34d9c);color:#fff;opacity:1;box-shadow:0 3px 10px rgba(164,71,213,.2)}
+#friendsScreen .jabzy-friend-requests-tabs button span{margin-left:4px;opacity:.8}
+#friendsScreen #friendRequestsList{gap:9px}
+#friendsScreen .jabzy-friend-request-card{gap:11px;padding:12px;border-radius:15px;background:rgba(255,255,255,.045);box-shadow:none}
+#friendsScreen .jabzy-friend-request-avatar{width:52px;height:52px;flex-basis:52px}
+#friendsScreen .jabzy-friend-request-name{font-size:14px;font-weight:800}
+#friendsScreen .jabzy-friend-request-note{font-size:11px;line-height:1.4}
+#friendsScreen .jabzy-friend-request-actions{align-items:center;grid-template-columns:1fr 1fr;gap:8px}
+#friendsScreen .jabzy-friend-request-actions button{min-height:39px;border-radius:10px;font-size:12px}
+#friendsScreen .jabzy-friend-confirm{background:linear-gradient(110deg,#a447d5,#df4e9c)!important}
+#friendsScreen .jabzy-friend-delete{border:1px solid rgba(150,135,165,.22)!important;background:rgba(145,145,155,.12)!important}
+#friendsScreen .jabzy-friend-sent-status{font-size:11px;font-weight:750;opacity:.65;text-align:center}
+#friendsScreen .jabzy-friend-find-button{width:auto;margin:8px 0 0;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(110deg,#a447d5,#e34d9c);color:#fff;font-size:12px;font-weight:750}
+body.light-theme #friendsScreen .jabzy-friend-requests-shell{background:#fff;border-color:#eadff0;box-shadow:0 6px 20px rgba(50,25,70,.045)}
+body.light-theme #friendsScreen .jabzy-friend-request-card{background:#fbf9fd;border-color:#eee5f2}
+body.light-theme #friendsScreen .jabzy-friend-request-note{color:#62556b;opacity:1}
+body.light-theme #friendsScreen .jabzy-friend-delete{background:#f0edf2!important;color:#403747!important}
 </style>
 
 <style id="jabzy-friends-premium-polish">
