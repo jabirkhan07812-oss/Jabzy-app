@@ -4147,13 +4147,13 @@ function goSignupStep2(){
   const email=document.getElementById("signupEmail").value.trim();
   const password=document.getElementById("signupPassword").value;
 
-  if(!email || !email.includes("@")){
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     status("Valid Gmail / Email enter karo.");
     return;
   }
 
-  if(password.length<6){
-    status("Password kam se kam 6 characters ka hona chahiye.");
+  if(password.length<8){
+    status("Password kam se kam 8 characters ka hona chahiye.");
     return;
   }
 
@@ -4219,88 +4219,89 @@ async function saveGoogleAccountPassword(){
 }
 
 async function createJabzyAccount(){
+ const button=document.querySelector("#signupStep2 button[onclick='createJabzyAccount()']");
+ if(button&&button.disabled)return;
  try{
   const username=document.getElementById("signupName").value.trim();
   const dob=document.getElementById("signupDob").value;
   const bio=document.getElementById("signupBio").value.trim();
-  if(bio.length>100){status("Bio 100 characters se zyada nahi ho sakti.");return;}
   const accepted=document.getElementById("privacyConsent").checked;
-
-  if(!username || !dob){
-    status("Name aur Date of Birth zaroori hai.");
-    return;
-  }
-
-  if(!accepted){
-    status("Please accept the Privacy Notice first.");
-    return;
-  }
+  if(!username){status("Name zaroori hai.");return;}
+  if(username.length>50){status("Name 50 characters se chhota rakhein.");return;}
+  if(!dob){status("Date of Birth zaroori hai.");return;}
+  if(bio.length>100){status("Bio 100 characters se zyada nahi ho sakti.");return;}
+  if(!accepted){status("Please accept the Privacy Notice first.");return;}
 
   const birthDate=new Date(dob+"T00:00:00");
   const today=new Date();
   let age=today.getFullYear()-birthDate.getFullYear();
   const month=today.getMonth()-birthDate.getMonth();
-
-  if(month<0 || (month===0 && today.getDate()<birthDate.getDate())){
-    age--;
+  if(month<0||(month===0&&today.getDate()<birthDate.getDate()))age--;
+  if(isNaN(birthDate.getTime())||birthDate>today||age<18){
+    status("JABZY par account banane ke liye 18+ hona zaroori hai.");return;
   }
 
-  if(isNaN(birthDate.getTime()) || birthDate>today || age<18){
-    status("JABZY par account banane ke liye 18+ hona zaroori hai.");
-    return;
+  if(signupProvider!=="google"){
+    const email=document.getElementById("signupEmail").value.trim().toLowerCase();
+    const password=document.getElementById("signupPassword").value;
+    if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Valid email address enter karein.");
+    if(password.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
   }
 
-  status("Please wait...");
+  if(button){button.disabled=true;button.textContent="Creating Account…";}
+  status("Account create ho raha hai…");
 
   if(signupProvider==="google"){
     const googlePassword=document.getElementById("googleSignupPassword").value;
     const googleConfirm=document.getElementById("googleSignupConfirmPassword").value;
-    if(googlePassword.length<6){status("JABZY password kam se kam 6 characters ka hona chahiye.");return;}
-    if(googlePassword!==googleConfirm){status("Dono JABZY password match nahi karte.");return;}
-
-    const {error:metadataError}=await db.auth.updateUser({
-      data:{username:username,bio:bio}
-    });
-    if(metadataError){status("Date of Birth save nahi hua: "+metadataError.message);return;}
-
+    if(googlePassword.length<6)throw new Error("JABZY password kam se kam 6 characters ka hona chahiye.");
+    if(googlePassword!==googleConfirm)throw new Error("Dono JABZY password match nahi karte.");
+    const {error:metadataError}=await db.auth.updateUser({data:{username:username,bio:bio}});
+    if(metadataError)throw new Error("Profile details save nahi hue: "+metadataError.message);
     const {error:profileError}=await db.rpc("complete_google_profile",{
-      p_username:username,
-      p_dob:dob,
-      p_bio:bio,
-      p_privacy_accepted:true
+      p_username:username,p_dob:dob,p_bio:bio,p_privacy_accepted:true
     });
-    if(profileError){status(profileError.message);return;}
-
+    if(profileError)throw profileError;
     const {error:passwordError}=await db.auth.updateUser({
-      password:googlePassword,
-      data:{jabzy_password_set:true}
+      password:googlePassword,data:{jabzy_password_set:true}
     });
-    if(passwordError){status("Profile ban gaya, lekin JABZY password set nahi hua: "+passwordError.message);return;}
-
-    me=(await db.auth.getUser()).data.user;
+    if(passwordError)throw new Error("Profile ban gaya, lekin JABZY password set nahi hua: "+passwordError.message);
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError||!userData?.user)throw new Error("Profile ban gaya, lekin login session nahi mili. Dobara login karein.");
+    me=userData.user;
     await startApp();
     return;
   }
 
-  const email=document.getElementById("signupEmail").value.trim();
+  const email=document.getElementById("signupEmail").value.trim().toLowerCase();
   const password=document.getElementById("signupPassword").value;
-
-  const {error}=await db.auth.signUp({
-    email,
-    password,
+  const {data,error}=await db.auth.signUp({
+    email,password,
     options:{
       data:{
-        username:username,
-        date_of_birth:dob,
-        bio:bio
+        username:username,date_of_birth:dob,bio:bio,
+        privacy_accepted:true,privacy_accepted_at:new Date().toISOString()
       },
       emailRedirectTo:"https://jabirkhan07812-oss.github.io/Jabzy-app/"
     }
   });
+  if(error)throw error;
 
-  status(error ? error.message : "Account created. Check your email for confirmation.");
-  
- }catch(error){console.error('JABZY Create Account Error:',error);status('Account create nahi hua: '+(error.message||'Please try again.'));}
+  if(data?.session&&data?.user){
+    me=data.user;
+    status("Account ban gaya! JABZY khul raha hai…");
+    await startApp();
+    return;
+  }
+
+  status("Account ban gaya! Apne email inbox mein Supabase confirmation link kholein. Confirm hone ke baad JABZY mein Login karein.");
+  document.getElementById("signupPassword").value="";
+ }catch(error){
+  console.error("JABZY Create Account Error:",error);
+  status("Account create nahi hua: "+(error.message||"Please dobara try karein."));
+ }finally{
+  if(button){button.disabled=false;button.textContent="Create Account";}
+ }
 }
 async function signin(){
  const email=document.getElementById("loginEmail").value.trim();
