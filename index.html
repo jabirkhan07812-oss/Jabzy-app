@@ -3752,8 +3752,10 @@ table:"messages"
     (m.sender_id===me.id && m.receiver_id===selected) ||
     (m.sender_id===selected && m.receiver_id===me.id);
 
-  // Refresh the open conversation when its message changes.
-  if(isCurrentChat){
+  // A locally sent message is refreshed by sendMessage() after the
+  // database confirms it. Skip the realtime echo during that send so the
+  // same bubble is not rendered twice for a moment.
+  if(isCurrentChat && !chatSendInProgress){
     loadMessages(true);
   }
 
