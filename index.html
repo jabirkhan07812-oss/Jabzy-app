@@ -4781,16 +4781,17 @@ async function initHomePostComposer(){
   const trigger=document.getElementById("homePostTrigger");
   if(trigger)trigger.style.display="flex";
   const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",me.id).maybeSingle();
-  const username=profile?.username||me.user_metadata?.username||me.user_metadata?.full_name||me.email?.split("@")[0]||"JABZY User";
+  const username=jabzyOfficialAdminSession?"JABZY OFFICIAL":(profile?.username||me.user_metadata?.username||me.user_metadata?.full_name||me.email?.split("@")[0]||"JABZY User");
   const authorName=document.getElementById("homePostAuthorName");
   if(authorName){
     authorName.textContent=username;
-    if(jabzyOfficialAdminSession){const tick=document.createElement("span");tick.textContent=" ✓";tick.style.color="#55aaff";authorName.appendChild(tick);}
+    if(jabzyOfficialAdminSession)addOfficialAdminMark(authorName);
   }
   [avatar,document.getElementById("homePostModalAvatar")].forEach(node=>{
     if(!node)return;
     node.replaceChildren();
-    if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt=username;img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";node.appendChild(img);}
+    if(jabzyOfficialAdminSession){const img=document.createElement("img");img.src="./jabzy-app-icon.svg";img.alt="JABZY official logo";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#160d2c;";node.appendChild(img);}
+    else if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt=username;img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";node.appendChild(img);}
     else node.textContent=jabzyInitial(username);
   });
   await loadHomePosts();
@@ -5297,10 +5298,11 @@ async function loadHomePosts(){
     const card=document.createElement("article");card.className="jabzy-post-card";card.style.cssText="padding:14px 12px;margin:0 0 12px;border-bottom:1px solid #49315d;";
     const header=document.createElement("div");header.style.cssText="display:flex;align-items:center;gap:9px;margin-bottom:10px;";
     const avatar=document.createElement("div");avatar.style.cssText="width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#168cff,#8b55e9);display:flex;align-items:center;justify-content:center;";
-    if(profile.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent="👤";
-    const name=document.createElement("div");name.style.cssText="display:flex;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;";
-    name.textContent=profile.username||"JABZY Official";
     const isAdminPost=adminMap.get(post.user_id)===true;
+    if(isAdminPost){const img=document.createElement("img");img.src="./jabzy-app-icon.svg";img.alt="JABZY official logo";img.style.cssText="width:100%;height:100%;object-fit:contain;background:#160d2c;";avatar.appendChild(img);}
+    else if(profile.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent="👤";
+    const name=document.createElement("div");name.style.cssText="display:flex;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;";
+    name.textContent=isAdminPost?"JABZY OFFICIAL":(profile.username||"JABZY User");
     if(isAdminPost)addOfficialAdminMark(name);
     const date=document.createElement("small");const audienceLabels={public:"🌐 Public",friends:"👥 Friends",private:"🔒 Private"};date.textContent=new Date(post.created_at).toLocaleString()+" · "+(audienceLabels[post.audience||"public"]||"🌐 Public");date.className="jabzy-post-date";date.style.cssText="display:block;font-size:10px;font-weight:400;margin-top:3px;";
     const nameWrap=document.createElement("div");nameWrap.append(name,date);header.append(avatar,nameWrap);
@@ -6140,17 +6142,25 @@ return;
 }
 
 if(data){
+const isOwnOfficialAdmin=await isOfficialAdminUser(me.id);
 document.getElementById("username").value=data.username||"";
 document.getElementById("age").value=data.age||"";
 document.getElementById("bio").value=data.bio||"";
 
-document.getElementById("viewUsername").innerText=data.username||"Your Name";
-document.getElementById("viewAge").innerText=(data.age||"")+" years";
-document.getElementById("viewBio").innerText=data.bio||"";
+document.getElementById("viewUsername").innerText=isOwnOfficialAdmin?"JABZY OFFICIAL":(data.username||"Your Name");
+document.getElementById("viewAge").innerText=isOwnOfficialAdmin?"":((data.age||"")+" years");
+document.getElementById("viewBio").innerText=isOwnOfficialAdmin?"Official account of JABZY 🚀\nApp updates, community announcements & support.":(data.bio||"");
 
 const img=document.getElementById("myPhoto");
 const oldAvatar=document.getElementById("myDefaultAvatar");
-if(data.photo_url){
+if(isOwnOfficialAdmin){
+  if(oldAvatar)oldAvatar.remove();
+  img.src="./jabzy-app-icon.svg";
+  img.alt="JABZY official logo";
+  img.style.objectFit="contain";
+  img.style.background="#160d2c";
+  img.classList.remove("hidden");
+}else if(data.photo_url){
   if(oldAvatar)oldAvatar.remove();
   img.style.cursor="zoom-in";
   img.onclick=()=>openJabzyPhotoViewer(img.src,"Profile photo");
@@ -6751,7 +6761,7 @@ async function openPublicProfile(userId){
     else oldPublicAvatar.textContent=jabzyInitial(p.username);
   }
 
-  const officialProfileName=(!officialAdminError&&isOfficialAdmin===true)?"JABZY Official":(p.username||"User");
+  const officialProfileName=(!officialAdminError&&isOfficialAdmin===true)?"JABZY OFFICIAL":(p.username||"User");
   document.getElementById("publicUsername").innerText=officialProfileName;
   document.getElementById("publicProfileTopName").innerText=(!officialAdminError&&isOfficialAdmin===true)?"JABZY Official":(p.username||"Profile");
   document.getElementById("publicProfileMenu").classList.remove("open");
@@ -7056,6 +7066,8 @@ async function showSwipeCard(){
   }
   card.innerHTML='<div class="discover-loading">Loading profile…</div>';
   if(friendBtn){friendBtn.disabled=true;friendBtn.textContent="Loading…";}
+  const isAdminDiscover=await isOfficialAdminUser(p.id);
+  const discoverName=isAdminDiscover?"JABZY OFFICIAL":(p.username||"User");
   const [followResult,requestResult,settingsResult,interestResult]=await Promise.all([
     db.from("follows").select("id").eq("follower_id",me.id).eq("following_id",p.id).maybeSingle(),
     db.from("friend_requests").select("id,status,sender_id,receiver_id").or(`and(sender_id.eq.${me.id},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${me.id})`),
@@ -7069,9 +7081,12 @@ async function showSwipeCard(){
   card.innerHTML="";
   const visual=document.createElement("div");
   visual.className="discover-card-visual";
-  visual.style.backgroundImage=p.photo_url
-    ? "linear-gradient(180deg,rgba(10,7,18,.12) 25%,rgba(10,7,18,.35) 55%,rgba(10,7,18,.94) 100%),url("+JSON.stringify(p.photo_url)+")"
-    : "linear-gradient(145deg,#58316f,#34234e 55%,#171323)";
+  visual.style.backgroundImage=isAdminDiscover
+    ? "linear-gradient(180deg,rgba(10,7,18,.08) 25%,rgba(10,7,18,.25) 55%,rgba(10,7,18,.94) 100%),url('./jabzy-app-icon.svg')"
+    : (p.photo_url
+      ? "linear-gradient(180deg,rgba(10,7,18,.12) 25%,rgba(10,7,18,.35) 55%,rgba(10,7,18,.94) 100%),url("+JSON.stringify(p.photo_url)+")"
+      : "linear-gradient(145deg,#58316f,#34234e 55%,#171323)");
+  if(isAdminDiscover){visual.style.backgroundSize="cover";visual.style.backgroundPosition="center";}
   visual.setAttribute("role","button");
   visual.setAttribute("tabindex","0");
   visual.setAttribute("aria-label","Open "+(p.username||"user")+" profile");
@@ -7096,8 +7111,8 @@ async function showSwipeCard(){
   const details=document.createElement("div");
   details.className="discover-card-details";
   const name=document.createElement("h2");
-  name.textContent=(p.username||"User")+(p.age?", "+p.age:"");
-  if(await isOfficialAdminUser(p.id))addOfficialAdminMark(name);
+  name.textContent=isAdminDiscover?discoverName:(discoverName+(p.age?", "+p.age:""));
+  if(isAdminDiscover)addOfficialAdminMark(name);
   const bio=document.createElement("p");
   bio.textContent=p.bio||"";
   details.append(name,bio);
@@ -7116,7 +7131,7 @@ async function showSwipeCard(){
     details.appendChild(chips);
   }
   visual.appendChild(details);
-  if(!p.photo_url){
+  if(!p.photo_url&&!isAdminDiscover){
     const initials=document.createElement("div");
     initials.className="discover-initial-avatar";
     initials.textContent=jabzyInitial(p.username);initials.style.background="linear-gradient(145deg,#ff58ad 0%,#7651e8 55%,#13b7c8 100%)";
@@ -7597,7 +7612,9 @@ const {data:profiles,error:profileError}=await db.from("profiles")
 
 if(loadToken!==Number(box.dataset.loadToken))return;
 if(profileError){box.innerText=profileError.message;return}
-
+const chatAdminFlags=await Promise.all(ids.map(id=>isOfficialAdminUser(id)));
+if(loadToken!==Number(box.dataset.loadToken))return;
+const chatAdminMap=new Map(ids.map((id,index)=>[id,chatAdminFlags[index]===true]));
 if(loadToken!==Number(box.dataset.loadToken))return;
 box.innerHTML="";
 
@@ -7606,6 +7623,8 @@ new Date(latest.get(b.id).created_at)-
 new Date(latest.get(a.id).created_at)
 ).forEach(p=>{
 
+const isAdminChat=chatAdminMap.get(p.id)===true;
+const displayName=isAdminChat?"JABZY OFFICIAL":(p.username||"User");
 const m=latest.get(p.id);
 const btn=document.createElement("button");
 
@@ -7619,13 +7638,14 @@ btn.style.textAlign="left";
 btn.style.background="#292940";
 btn.style.borderRadius="14px";
 
-if(p.photo_url){
+if(isAdminChat||p.photo_url){
 const img=document.createElement("img");
-img.src=p.photo_url;
-img.alt="Profile photo";
+img.src=isAdminChat?"./jabzy-app-icon.svg":p.photo_url;
+img.alt=isAdminChat?"JABZY official logo":"Profile photo";
 img.style.width="52px";
 img.style.height="52px";
-img.style.objectFit="cover";
+img.style.objectFit=isAdminChat?"contain":"cover";
+img.style.background=isAdminChat?"#160d2c":"transparent";
 img.style.borderRadius="50%";
 img.style.cursor="pointer";
 
@@ -7664,8 +7684,9 @@ info.style.flex="1";
 info.style.minWidth="0";
 
 const name=document.createElement("div");
-name.textContent=p.username||"User";
+name.textContent=displayName;
 name.style.fontWeight="bold";
+if(isAdminChat)addOfficialAdminMark(name);
 
 const last=document.createElement("div");
 last.textContent=m.message.startsWith("PHOTO:")
@@ -7699,7 +7720,7 @@ time.style.whiteSpace="nowrap";
 
 btn.append(info,time);
 
-btn.onclick=()=>chooseUser(p.id,p.username||"User");
+btn.onclick=()=>chooseUser(p.id,displayName);
 
 box.appendChild(btn);
 });
