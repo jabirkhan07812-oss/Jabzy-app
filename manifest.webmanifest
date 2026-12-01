@@ -1,13 +1,23 @@
 {
-  "name":"JABZY",
-  "short_name":"JABZY",
-  "description":"Connect with friends on JABZY",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#10101c",
-  "theme_color":"#21152f",
-  "icons":[
-    {"src":"./jabzy-app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  "name": "JABZY – Friends, Gaming and Creators",
+  "short_name": "JABZY",
+  "description": "Connect with friends, gaming communities and creators on JABZY.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10101c",
+  "theme_color": "#21152f",
+  "categories": [
+    "social",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./jabzy-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
