@@ -17207,4 +17207,23 @@ body.light-theme #welcomeScreen .jabzy-auth-divider{color:#887b91}
 body.light-theme #welcomeScreen .jabzy-auth-divider span{background:#e7ddea}
 body.light-theme #welcomeScreen .jabzy-text-action{color:#766481!important}
 body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481;background:rgba(145,65,190,.06);border-color:rgba(145,65,190,.14)}
+
+/* JABZY welcome screen: final visual polish */
+#welcomeScreen .jabzy-auth-mark{display:none!important}
+#welcomeScreen .jabzy-auth-brand{display:flex;align-items:center;justify-content:center;gap:0;margin:3px auto 5px;font-size:32px;font-weight:900;letter-spacing:1.5px;line-height:1.1}
+#welcomeScreen .jabzy-auth-divider{display:flex;align-items:center;gap:14px}
+#welcomeScreen .jabzy-auth-divider span{display:block;height:1px;flex:1;background:rgba(190,178,202,.42)}
+#welcomeScreen .jabzy-legal-copy{border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 4px!important;color:#bdb2c9!important}
+#welcomeScreen .jabzy-legal-copy button{color:#ff62d5!important;text-decoration:none!important;font-weight:800}
+#welcomeScreen .jabzy-welcome-art{width:calc(100% + 44px);margin:0 -22px 12px;padding:0!important;border-radius:0 0 28px 28px;overflow:hidden}
+#welcomeScreen .jabzy-google-btn,
+#welcomeScreen .jabzy-welcome-create{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;transform:translateZ(0);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#welcomeScreen .jabzy-google-btn:active,
+#welcomeScreen .jabzy-welcome-create:active{transform:scale(.98);filter:brightness(.97)}
+@media(hover:hover){
+#welcomeScreen .jabzy-google-btn:hover,
+#welcomeScreen .jabzy-welcome-create:hover{filter:brightness(1.035)}
+}
+body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481!important;background:transparent!important;border:0!important}
+
 </style>
