@@ -3612,8 +3612,8 @@ let me=null;
 let selected=null;
 let replyingTo=null;
 let chatSendInProgress=false;
-let jabzyLastChatSendStartedAt=0;
-function jabzyChatSendCooldown(){const now=Date.now();if(now-jabzyLastChatSendStartedAt<1200)return false;jabzyLastChatSendStartedAt=now;return true;}
+let jabzyPendingSend=null;
+function jabzyCreateMessageId(){return (globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);});}
 let chatChannel=null;
 let globalRoomRealtimeChannel = null;
 let globalRoomRealtimeUserId = null;
@@ -9042,12 +9042,13 @@ messageTime.style.marginTop="3px";
 messageTime.style.fontWeight="400";
 if(own){
   const ticks=document.createElement("span");
-  ticks.textContent="  ✓✓";
+  const isRead=recipientReadAt>=new Date(m.created_at).getTime();
+  ticks.textContent=isRead?"  ✓✓":"  ✓";
   ticks.style.fontSize="11px";
   ticks.style.fontWeight="700";
   ticks.style.letterSpacing="-1px";
-  ticks.style.color=recipientReadAt>=new Date(m.created_at).getTime()
-    ? "#53bdeb" : "#c7c7c7";
+  ticks.style.color=isRead?"#53bdeb":"#c7c7c7";
+  ticks.setAttribute("aria-label",isRead?"Read":"Sent");
   messageTime.appendChild(ticks);
 }
 row.appendChild(messageTime);
@@ -9800,7 +9801,6 @@ function previewChatPhotos(input){
 
 async function sendMessage(){
 if(chatSendInProgress)return;
-if(!jabzyChatSendCooldown())return;
 const photoInput=document.getElementById("chatPhotoFile");
 
 if(photoInput && photoInput.files.length>0){
@@ -9884,36 +9884,31 @@ try{
     return;
   }
 
-  // Retry-safe guard: a mobile network can time out after the database
-  // accepted the insert, so verify recent identical sends before inserting.
-  const duplicateSince=new Date(Date.now()-15000).toISOString();
-  const {data:recentDuplicate,error:duplicateCheckError}=await db.from("messages")
-    .select("id")
-    .eq("sender_id",me.id)
-    .eq("receiver_id",recipientId)
-    .eq("message",message)
-    .gte("created_at",duplicateSince)
-    .order("created_at",{ascending:false})
-    .limit(1);
-  if(duplicateCheckError){
-    appStatus("Message send verify nahi ho paya. Internet stable karke dobara try karein.");
-    return;
+  // A unique ID belongs to this deliberate send action. Rapid taps share
+  // the same in-flight lock; a retry reuses the ID, while a newly typed
+  // message (even identical text) receives a fresh ID.
+  if(!jabzyPendingSend || jabzyPendingSend.recipientId!==recipientId || jabzyPendingSend.message!==message){
+    jabzyPendingSend={id:jabzyCreateMessageId(),recipientId,message};
   }
-  if(recentDuplicate&&recentDuplicate.length){
-    if(input.value.trim()===message)input.value="";
-    if(input)jabzyUpdateComposerMode();
-    cancelChatReply();
-    appStatus("Ye message pehle hi send ho chuka hai ❤️ Duplicate send rok diya.");
-    await loadMessages();
-    return;
-  }
-
-  const {error}=await db.from("messages").insert({
+  const clientMessageId=jabzyPendingSend.id;
+  const {error}=await db.from("messages").upsert({
     sender_id:me.id,
     receiver_id:recipientId,
     message,
-    reply_to:replyingTo ? replyingTo.id : null
-  });
+    reply_to:replyingTo ? replyingTo.id : null,
+    client_message_id:clientMessageId
+  },{onConflict:"sender_id,client_message_id",ignoreDuplicates:true});
+
+  if(error){
+    // The server may have committed even if the response was lost.
+    const {data:confirmed,error:verifyError}=await db.from("messages")
+      .select("id").eq("sender_id",me.id).eq("client_message_id",clientMessageId).maybeSingle();
+    if(verifyError || !confirmed){
+      appStatus("Message pending hai. Internet aate hi Send dobara dabayein.");
+      return;
+    }
+  }
+  jabzyPendingSend=null;
 
   if(error){
     appStatus(error.message);
