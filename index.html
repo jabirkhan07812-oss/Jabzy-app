@@ -2109,19 +2109,23 @@ body.light-theme input,body.light-theme textarea,body.light-theme select{
 <body>
   
   
-<div id="welcomeScreen" style="text-align:center;padding:15px;background:linear-gradient(145deg,#08051d,#24104a,#08051d);border-radius:22px;margin-top:15px;">
-
-  <img src="JABZY_final_welcome_artwork-1.png"
-       alt="JABZY Friends Gaming and Creators"
-       style="width:100%;height:auto;display:block;border-radius:18px;">
-
+<div id="welcomeScreen" class="jabzy-welcome-screen">
+  <div class="jabzy-welcome-art" aria-hidden="true">
+    <svg viewBox="0 0 720 390" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="jwBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25113f"/><stop offset=".55" stop-color="#55216f"/><stop offset="1" stop-color="#e42d91"/></linearGradient><linearGradient id="jwGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff83c3"/><stop offset="1" stop-color="#8d66ff"/></linearGradient></defs>
+      <rect width="720" height="390" fill="url(#jwBg)"/><circle cx="590" cy="55" r="145" fill="#ff70b8" opacity=".13"/><circle cx="105" cy="340" r="180" fill="#8c66ff" opacity=".18"/><path d="M0 300Q160 205 310 300T720 270V390H0Z" fill="#160d2b" opacity=".55"/><g stroke="#fff" stroke-opacity=".14" fill="none"><circle cx="360" cy="180" r="145"/><circle cx="360" cy="180" r="112"/></g>
+      <g transform="translate(245 82)"><rect width="230" height="190" rx="38" fill="#fff" fill-opacity=".11" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M63 70h104a33 33 0 0 1 31 44l-15 43a22 22 0 0 1-36 9l-25-24h-16l-25 24a22 22 0 0 1-36-9l-15-43a33 33 0 0 1 33-44Z" fill="#fff"/><path d="M70 111h35m-17-17v34" stroke="#7d3caa" stroke-width="9" stroke-linecap="round"/><circle cx="158" cy="105" r="7" fill="#e83c9a"/><circle cx="178" cy="124" r="7" fill="#4e9eff"/></g>
+      <g><circle cx="190" cy="152" r="42" fill="#ffcfb0"/><path d="M149 150q2-58 50-51 38 7 32 47-23-20-44-18-18 2-38 22Z" fill="#241431"/><path d="M126 282q4-82 64-82t66 82Z" fill="url(#jwGlow)"/><circle cx="530" cy="151" r="42" fill="#d99a78"/><path d="M488 147q0-54 47-53 40 2 39 48-23-16-42-16-24 0-44 21Z" fill="#21152f"/><path d="M464 282q4-82 66-82t66 82Z" fill="#7b69ed"/></g>
+      <g fill="#fff" opacity=".85"><path d="m110 73 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/><path d="m598 246 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/><circle cx="610" cy="105" r="5"/><circle cx="105" cy="235" r="4"/></g>
+    </svg>
+  </div>
   <div class="jabzy-auth-brand"><span class="jabzy-auth-mark">J</span><span>JABZY</span></div>
   <p class="jabzy-auth-tagline">Friends, Gaming and Creators</p>
-  <button class="jabzy-google-btn" type="button" onclick="signinWithGoogle()"><span class="jabzy-google-g">G</span> Continue with Google</button>
+  <button class="jabzy-google-btn" type="button" onclick="signinWithGoogle()"><svg class="jabzy-google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg>Continue with Google</button>
+  <div class="jabzy-auth-divider"><span></span><small>OR</small><span></span></div>
   <button class="jabzy-primary-btn jabzy-welcome-create" type="button" onclick="showAuthScreen('signup')">Create Account <span aria-hidden="true">→</span></button>
   <button class="jabzy-text-action" type="button" onclick="showAuthScreen('login')">Already have an account? <strong>Login</strong></button>
-
-  <p style="font-size:12px;color:#d9c5ff;margin-top:18px;">JABZY is for users aged 18 years and above.</p>
+  <p class="jabzy-legal-copy">By continuing, you confirm that you are 18+ and agree to our <button type="button" onclick="openTermsConditions()">Terms of Service</button> and <button type="button" onclick="openPrivacyPolicy()">Privacy Policy</button>.</p>
 </div>
 
 <div class="card hidden jabzy-auth-card" id="login">
@@ -17141,4 +17145,32 @@ body.light-theme .post-comment-area > div[style*="position:absolute"][style*="bo
 body.light-theme .post-comment-area > div[style*="position:absolute"][style*="bottom:0"] button{
   color:#ffffff!important;
 }
+
+<style id="jabzy-welcome-fullscreen-v2">
+body:has(#welcomeScreen:not(.hidden)){padding:0!important;padding-bottom:0!important;background:#160d25!important}
+#welcomeScreen.jabzy-welcome-screen{width:100%;min-height:100vh;min-height:100svh;margin:0!important;padding:0 22px 28px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#21102f 0%,#171020 58%,#100d18 100%)!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+#welcomeScreen .jabzy-welcome-art{width:calc(100% + 44px);margin:0 -22px 20px;height:clamp(205px,43vh,330px);position:relative;overflow:hidden;border-radius:0 0 30px 30px}
+#welcomeScreen .jabzy-welcome-art:after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,rgba(23,16,32,.72))}
+#welcomeScreen .jabzy-welcome-art svg{width:100%;height:100%;display:block;object-fit:cover}
+#welcomeScreen .jabzy-auth-brand{margin:2px auto 7px;color:#fff;font-size:25px}
+#welcomeScreen .jabzy-auth-mark{width:40px;height:40px}
+#welcomeScreen .jabzy-auth-tagline{color:#cdbbd9;margin-bottom:20px}
+#welcomeScreen .jabzy-google-btn{max-width:440px;min-height:54px;margin:0;border-color:#e7e0e9;background:#fff!important}
+#welcomeScreen .jabzy-google-icon{width:21px;height:21px;flex:0 0 21px}
+#welcomeScreen .jabzy-auth-divider{width:100%;max-width:440px;display:flex;align-items:center;gap:13px;margin:15px 0 5px;color:#b9a9c7}
+#welcomeScreen .jabzy-auth-divider span{height:1px;flex:1;background:rgba(220,200,235,.25)}
+#welcomeScreen .jabzy-auth-divider small{font-size:11px;font-weight:800;letter-spacing:1.5px}
+#welcomeScreen .jabzy-welcome-create{max-width:440px;margin:5px 0 4px}
+#welcomeScreen .jabzy-text-action{max-width:440px;color:#cdbbd9!important}
+#welcomeScreen .jabzy-legal-copy{max-width:390px;margin:22px auto 0;color:#b9a9c7;font-size:11px;line-height:1.7;text-align:center}
+#welcomeScreen .jabzy-legal-copy button{display:inline;width:auto;padding:0;margin:0;background:transparent!important;border:0!important;color:#ff83bd!important;font-size:11px;font-weight:700;text-decoration:underline}
+body.light-theme:has(#welcomeScreen:not(.hidden)){background:#fff!important}
+body.light-theme #welcomeScreen.jabzy-welcome-screen{background:linear-gradient(180deg,#fff 0%,#faf5fc 100%)!important;color:#30213b!important}
+body.light-theme #welcomeScreen .jabzy-auth-brand{color:#30213b}
+body.light-theme #welcomeScreen .jabzy-auth-tagline{color:#766481}
+body.light-theme #welcomeScreen .jabzy-auth-divider{color:#887b91}
+body.light-theme #welcomeScreen .jabzy-auth-divider span{background:#e7ddea}
+body.light-theme #welcomeScreen .jabzy-text-action{color:#766481!important}
+body.light-theme #welcomeScreen .jabzy-legal-copy{color:#766481}
+@media(max-height:650px){#welcomeScreen .jabzy-welcome-art{height:190px;margin-bottom:14px}#welcomeScreen .jabzy-legal-copy{margin-top:12px}}
 </style>
