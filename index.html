@@ -16998,12 +16998,8 @@ async function loadJabzyReels(force=false){
     (likes||[]).forEach(x=>{likeCounts[x.reel_id]=(likeCounts[x.reel_id]||0)+1;if(x.user_id===me?.id)liked.add(x.reel_id);});
     (comments||[]).forEach(x=>commentCounts[x.reel_id]=(commentCounts[x.reel_id]||0)+1);
     (views||[]).forEach(x=>{viewCounts[x.reel_id]={count:Number(x.view_count)||0,seconds:0};});
-    const reelInterests=(interestRows||[]).map(row=>row.interest).filter(Boolean);
-    const interestedIds=jabzySafeIdSet("jabzy_interested_reels_"+(me?.id||"guest"));
-    const notInterestedIds=jabzySafeIdSet("jabzy_not_interested_reels_"+(me?.id||"guest"));
-    const reelSignals={followedIds:followingIds,interests:reelInterests,likes:likeCounts,comments:commentCounts,views:viewCounts,interestedIds,notInterestedIds};
-    rows.forEach(reel=>reel.__jabzyScore=jabzyRecommendationScore(reel,reelSignals));
-    rows.splice(0,rows.length,...jabzyDiversifyFeed(rows,2));
+    // Keep Reels in the exact newest-first order returned by created_at.
+    // Do not personalize/re-rank this feed; it can pin the same Reel first repeatedly.
     const signedRows=await Promise.all(rows.map(async reel=>{
       const mediaUrl=await getJabzyPrivateMediaUrl("reels",reel.media_url);
       const thumbnailUrl=reel.thumbnail_url?await getJabzyPrivateMediaUrl("reels",reel.thumbnail_url):null;
