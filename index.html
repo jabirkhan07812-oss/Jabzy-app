@@ -3261,7 +3261,7 @@ style="display:none;padding:15px 12px 100px;">
       <div class="jabzy-group-post-controls">
         <button id="communityGroupPostMediaButton" type="button" onclick="document.getElementById('communityGroupPostFile').click()" aria-label="Attach photo, video or file" title="Attach photo, video or file"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
         <input id="communityGroupPostFile" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none" onchange="previewCommunityGroupPostFile(event)">
-        <input id="communityGroupChatInput" type="text" placeholder="Write a post or message..." style="flex:1;min-width:0;height:40px;box-sizing:border-box;background:#160f20;color:#fff;border:1px solid #65477c;border-radius:22px;padding:0 14px;font-size:13px;">
+        <input id="communityGroupChatInput" type="text" placeholder="Message..." style="flex:1;min-width:0;height:40px;box-sizing:border-box;background:#160f20;color:#fff;border:1px solid #65477c;border-radius:22px;padding:0 14px;font-size:13px;">
         <button id="communityGroupSendButton" type="button" onclick="sendCommunityGroupComposer()" aria-label="Send message or post" style="width:39px;height:39px;min-height:39px;flex:0 0 39px;margin:0;padding:0;border-radius:50%;background:linear-gradient(135deg,#8b45d5,#b34de0);font-size:16px;">➤</button>
         <button id="communityGroupPostButton" type="button" onclick="sendCommunityGroupPost()" style="display:none!important;">Share Post</button>
       </div>
@@ -16418,6 +16418,19 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 #communityGroupOpenScreen #communityGroupSendButton svg{width:18px!important;height:18px!important;stroke:currentColor!important}
 #communityGroupOpenScreen #communityGroupPostComposer #communityGroupPostMediaPreview{padding:4px 10px!important}
 @media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-avatar{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{min-width:110px!important;max-width:min(80%,430px)!important}#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-theirs.jgc-grouped-message{width:calc(100% - 42px)!important;max-width:calc(100% - 42px)!important}}
+</style>
+
+<style id="jabzy-group-chat-theme-and-spacing-correction">
+/* Group Chat only: correct the username button's inherited full-width sizing. */
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-username{display:inline-block!important;width:auto!important;max-width:fit-content!important;min-width:0!important;align-self:flex-start!important;line-height:1.25!important;margin:0 0 2px!important;padding:0!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{width:fit-content!important;max-width:min(78%,430px)!important;min-width:0!important;padding:8px 12px!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-body{display:inline!important;margin:0!important;line-height:1.4!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-time{display:inline-block!important;margin-left:7px!important;vertical-align:baseline!important;white-space:nowrap!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-theirs.jgc-grouped-message{width:calc(100% - 42px)!important;max-width:calc(100% - 42px)!important;margin-left:42px!important}
+#communityGroupOpenScreen #communityGroupPostMediaButton:before{content:none!important;display:none!important}
+#communityGroupOpenScreen #communityGroupPostMediaButton svg{display:block!important}
+#communityGroupOpenScreen #communityGroupChatInput{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{max-width:min(80%,430px)!important}}
 </style>
 </body>
   </html>
