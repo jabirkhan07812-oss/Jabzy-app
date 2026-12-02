@@ -13222,9 +13222,10 @@ async function loadOpenedCommunityGroup(){
         if(item.user_id){let hue=0;for(const ch of String(item.user_id))hue=(hue*31+ch.charCodeAt(0))%360;authorName.style.setProperty("--jgc-name-hue",String(hue));}if(canOpenAuthorProfile&&item.user_id){authorName.type="button";authorName.onclick=(event)=>{event.stopPropagation();openPublicProfile(item.user_id);};}
         bubble.appendChild(authorName);
       }
-      const body=document.createElement("span");body.className="jgc-message-body";body.textContent=item._text;body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:13px;line-height:1.45;";
-      if(item._text)bubble.appendChild(body);
-      const meta=document.createElement("small");meta.className="jgc-message-time";meta.textContent=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(isMine?"  ✓✓":"");meta.style.cssText="display:inline-block;vertical-align:bottom;margin-left:8px;white-space:nowrap;color:var(--jgc-time-text);font-size:10px;line-height:12px;text-align:right;";bubble.appendChild(meta);
+      const contentRow=document.createElement("div");contentRow.className="jgc-message-content-row";contentRow.style.cssText="display:flex;align-items:flex-end;gap:8px;width:fit-content;max-width:100%;min-width:0;";
+      const body=document.createElement("span");body.className="jgc-message-body";body.textContent=item._text;body.style.cssText="display:block;flex:0 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:13px;line-height:1.4;";
+      if(item._text)contentRow.appendChild(body);
+      const meta=document.createElement("small");meta.className="jgc-message-time";meta.textContent=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(isMine?"  ✓✓":"");meta.style.cssText="display:block;flex:0 0 auto;white-space:nowrap;color:var(--jgc-time-text);font-size:10px;line-height:12px;text-align:right;";contentRow.appendChild(meta);bubble.appendChild(contentRow);
       line.appendChild(bubble);
     }else{
       const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:7px;";
@@ -16431,6 +16432,17 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 #communityGroupOpenScreen #communityGroupPostMediaButton svg{display:block!important}
 #communityGroupOpenScreen #communityGroupChatInput{background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{max-width:min(80%,430px)!important}}
+</style>
+
+<style id="jabzy-group-chat-three-final-fixes">
+/* Username is its own compact line; text and timestamp share the next row. */
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;padding:8px 12px!important;min-height:0!important;height:auto!important;}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-username{display:block!important;position:static!important;width:fit-content!important;max-width:100%!important;min-height:0!important;height:auto!important;line-height:1.2!important;margin:0 0 4px!important;padding:0!important;}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-content-row{display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-body{display:block!important;flex:0 1 auto!important;min-width:0!important;margin:0!important;line-height:1.4!important;}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-time{display:block!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;}
+#communityGroupOpenScreen .jabzy-community-group-header{margin-bottom:0!important;padding-bottom:8px!important;}
+#communityGroupOpenScreen #communityGroupChatMessages{margin-top:0!important;}
 </style>
 </body>
   </html>
