@@ -8854,7 +8854,7 @@ async function toggleChatReaction(messageId,emoji){
       if(error) throw error;
     }
 
-    await loadMessages();
+    await loadMessages(false,false,false,true);
 
   }catch(e){
     appStatus("Reaction error: "+e.message);
@@ -9015,7 +9015,7 @@ async function forwardChatMessage(message){
   }
                   
 
-async function loadMessages(incremental=false,olderBatch=false,bypassCache=false){
+async function loadMessages(incremental=false,olderBatch=false,bypassCache=false,forceReplace=false){
 const chatUserId=selected;
 if(!chatUserId)return;
 
@@ -9040,6 +9040,11 @@ const {data:clearData,error:clearError}=clearResult;
 if(clearError){appStatus(clearError.message);return}
 
 const box=document.getElementById("messages");
+// Keep an already-rendered conversation mounted during ordinary refreshes.
+// New rows are appended in place; only explicit mutation refreshes rebuild it.
+if(!incremental && !olderBatch && !forceReplace && box.dataset.chatUserId===chatUserId && box.children.length){
+  incremental=true;
+}
 let messageQuery=db.from("messages").select("*")
 .or("and(sender_id.eq."+me.id+",receiver_id.eq."+chatUserId+"),and(sender_id.eq."+chatUserId+",receiver_id.eq."+me.id+")");
 
@@ -9850,7 +9855,7 @@ async function toggleChatPin(messageId){
     appStatus("Message pinned 📌");
   }
 
-  await loadMessages();
+  await loadMessages(false,false,false,true);
   }
   
 async function unsendMessage(id,message){
@@ -9880,7 +9885,7 @@ return;
 }
 
 appStatus("Message Unsend ho gaya!");
-await loadMessages();
+await loadMessages(false,false,false,true);
 }
   
   
