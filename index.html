@@ -9564,6 +9564,16 @@ fragment.replaceChildren(...timelineItems);
   if(incremental){
 
   for(const item of timelineItems){
+    // Multiple realtime callbacks and the post-send refresh can finish together.
+    // Re-check the live DOM at the exact insertion point (not only when the
+    // fragment is first built), so one database message can create only one bubble.
+    if(item.dataset.messageId){
+      const alreadyRendered=Array.from(box.children).some(existing=>
+        existing.dataset.messageId===item.dataset.messageId
+      );
+      if(alreadyRendered)continue;
+    }
+
     const nextItem=Array.from(box.children).find(existing=>
       new Date(existing.dataset.createdAt).getTime() >
       new Date(item.dataset.createdAt).getTime()
