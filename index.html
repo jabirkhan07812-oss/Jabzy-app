@@ -13038,9 +13038,9 @@ async function openCommunityGroup(group){
   const isGroupOwner=group.created_by===me.id;
   const isGroupAdmin=member?.role==="admin";
   const isApprovedGroupMember=member?.status==="approved";
+  const canChat=isGroupOwner||isGroupAdmin||(isApprovedGroupMember&&group.chat_access_mode!=="admins"&&member?.can_chat===true);
   const canPost=isGroupOwner||isGroupAdmin||(isApprovedGroupMember&&group.post_access_mode!=="admins"&&member?.can_post===true);
   const postComposer=document.getElementById("communityGroupPostComposer");if(postComposer)postComposer.style.display=(canPost||canChat)?"flex":"none";
-  const canChat=isGroupOwner||isGroupAdmin||(isApprovedGroupMember&&group.chat_access_mode!=="admins"&&member?.can_chat===true);
   input.disabled=!canChat;
   input.placeholder=canChat?"Message...":(group.chat_access_mode==="admins"?"Only Owner & Admins can send messages":"Only Owner can send messages");
   input.setAttribute("aria-label",input.placeholder);
