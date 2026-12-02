@@ -3251,7 +3251,7 @@ style="display:none;padding:15px 12px 100px;">
         <b id="openedCommunityGroupName" style="display:block;font-size:16px;line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">JABZY GROUP</b>
         <div id="openedCommunityGroupInfo" style="font-size:11px;color:#c7b5d2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔒 Private · 1 Member ›</div>
       </div>
-      <button id="openedCommunityGroupSettingsButton" onclick="openCommunityGroupSettings()" aria-label="Group settings" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">⚙</button>
+      <button id="openedCommunityGroupSettingsButton" onclick="event.preventDefault();event.stopPropagation();openCommunityGroupSettings()" aria-label="Group settings" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">⚙</button>
     </div>
     <div id="communityGroupMembers" style="display:none!important;"></div>
     <div id="communityGroupPosts" style="display:none;"></div>
@@ -12903,6 +12903,7 @@ function openCommunityGroupInfo(){
 }
 function openCommunityGroupSettings(){
   const g=currentOpenedCommunityGroup;if(!g)return;
+  document.getElementById("jabzyCommunityGroupModal")?.remove();
   const isOwner=g.created_by===me.id;
   const isAdmin=isOwner||g.membership?.role==="admin";
   const isOwnerOrAdmin=isAdmin;
@@ -13016,6 +13017,7 @@ function openCommunityGroupSettings(){
   if(!isOwnerOrAdmin){[name,description,membersVisibility,hide,approval,invitePermission,posts,chats,slow,media,save].forEach(el=>{if(el)el.disabled=true;});privacyTabs.buttons.forEach(b=>b.disabled=true);camera.disabled=true;picker.disabled=true;getLink.disabled=g.invite_permission!=="all_members";resetLink.disabled=true;}
   if(isOwnerOrAdmin)box.appendChild(saveFooter);
   showCommunityGroupModal("Group Settings",box);
+  const settingsModal=document.getElementById("jabzyCommunityGroupModal");if(settingsModal){settingsModal.style.display="flex";settingsModal.style.visibility="visible";settingsModal.style.opacity="1";settingsModal.setAttribute("role","dialog");settingsModal.setAttribute("aria-modal","true");settingsModal.setAttribute("aria-label","Group Settings");}
 }
 async function openCommunityGroup(group){
   if(!me||!group?.id)return;
@@ -14530,6 +14532,8 @@ if(tab==="rooms"){
 
 /* JABZY browser / Android WebView Back button handling */
 function handleJabzyAndroidBack(){
+  const groupModal=document.getElementById("jabzyCommunityGroupModal");
+  if(groupModal){jabzyBackPressAt=0;groupModal.remove();return true;}
   const visible=(id)=>{
     const el=document.getElementById(id);
     return !!el && getComputedStyle(el).display!=="none";
