@@ -16955,13 +16955,14 @@ async function loadJabzyReels(force=false){
     const visibleIds=visibleRows.map(x=>x.id);
     const {data:likes}=visibleIds.length?await db.from("reel_likes").select("reel_id,user_id").in("reel_id",visibleIds):{data:[]};
     const {data:comments}=visibleIds.length?await db.from("reel_comments").select("reel_id").in("reel_id",visibleIds):{data:[]};
-    const {data:views}=visibleIds.length?await db.from("reel_views").select("reel_id,watch_seconds").in("reel_id",visibleIds):{data:[]};
+    const {data:views,error:viewsError}=visibleIds.length?await db.rpc("get_reel_view_counts",{p_reel_ids:visibleIds}):{data:[],error:null};
+    if(viewsError)console.warn("Reel aggregate view counts:",viewsError.message);
     const {data:interestRows}=me?await db.from("user_interests").select("interest").eq("user_id",me.id):{data:[]};
     rows.splice(0,rows.length,...visibleRows);
     const likeCounts={},commentCounts={},viewCounts={},liked=new Set();
     (likes||[]).forEach(x=>{likeCounts[x.reel_id]=(likeCounts[x.reel_id]||0)+1;if(x.user_id===me?.id)liked.add(x.reel_id);});
     (comments||[]).forEach(x=>commentCounts[x.reel_id]=(commentCounts[x.reel_id]||0)+1);
-    (views||[]).forEach(x=>{if(!viewCounts[x.reel_id])viewCounts[x.reel_id]={count:0,seconds:0};viewCounts[x.reel_id].count++;viewCounts[x.reel_id].seconds+=Number(x.watch_seconds||0);});
+    (views||[]).forEach(x=>{viewCounts[x.reel_id]={count:Number(x.view_count)||0,seconds:0};});
     const reelInterests=(interestRows||[]).map(row=>row.interest).filter(Boolean);
     const interestedIds=jabzySafeIdSet("jabzy_interested_reels_"+(me?.id||"guest"));
     const notInterestedIds=jabzySafeIdSet("jabzy_not_interested_reels_"+(me?.id||"guest"));
@@ -17064,12 +17065,9 @@ function jabzySetupReelAutoplay(){
 }
 async function recordJabzyReelView(reelId,watchSeconds=0){
   if(!me||!reelId)return;
-  const now=new Date().toISOString();
   try{
-    const {data:existing,error:readError}=await db.from("reel_views").select("watch_seconds,first_viewed_at").eq("reel_id",reelId).eq("viewer_id",me.id).maybeSingle();
-    if(readError)throw readError;
-    const payload={reel_id:reelId,viewer_id:me.id,watch_seconds:Math.min(180,Math.max(0,Number(existing?.watch_seconds||0)+Number(watchSeconds||0))),first_viewed_at:existing?.first_viewed_at||now,last_viewed_at:now};
-    const {error}=await db.from("reel_views").upsert(payload,{onConflict:"reel_id,viewer_id"});
+    const seconds=Math.min(180,Math.max(0,Math.floor(Number(watchSeconds)||0)));
+    const {error}=await db.rpc("record_reel_view",{p_reel_id:reelId,p_watch_seconds:seconds});
     if(error)throw error;
   }catch(error){console.warn("Reel view/watch tracking:",error.message||error);}
 }
