@@ -3246,12 +3246,12 @@ style="display:none;padding:15px 12px 100px;">
 
   <div id="communityGroupOpenScreen" class="jabzy-community-group-screen" style="display:none;position:fixed;inset:0;z-index:10002;background:#100b1c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;flex-direction:column;">
     <div class="jabzy-community-group-header" style="display:flex;align-items:center;gap:10px;flex:0 0 auto;margin:0 0 10px;padding:4px 0 12px;border-bottom:1px solid rgba(180,140,205,.18);">
-      <button onclick="closeCommunityGroup()" aria-label="Back" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">←</button>
+      <button type="button" onclick="closeCommunityGroup();return false;" aria-label="Back" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">←</button>
       <div style="flex:1;min-width:0;cursor:pointer;" onclick="openCommunityGroupInfo()">
         <b id="openedCommunityGroupName" style="display:block;font-size:16px;line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">JABZY GROUP</b>
         <div id="openedCommunityGroupInfo" style="font-size:11px;color:#c7b5d2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔒 Private · 1 Member ›</div>
       </div>
-      <button id="openedCommunityGroupSettingsButton" onclick="event.preventDefault();event.stopPropagation();openCommunityGroupSettings()" aria-label="Group settings" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">⚙</button>
+      <button type="button" id="openedCommunityGroupSettingsButton" onclick="openCommunityGroupSettings();return false;" aria-label="Group settings" style="width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:50%;background:rgba(150,105,180,.18);">⚙</button>
     </div>
     <div id="communityGroupMembers" style="display:none!important;"></div>
     <div id="communityGroupPosts" style="display:none;"></div>
