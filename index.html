@@ -8537,27 +8537,17 @@ if(typeof id!=="string" ||
   return;
   }
   
-let blocked;
-
-try{
-blocked=await getBlockedIds();
-}catch(e){
-appStatus(e.message);
-return;
-}
-
-if(blocked.has(id)){
-appStatus("Yeh user block hai. Chat nahi kar sakte.");
-return;
-}
-
+// loadMessages() performs the authoritative blocked-user check.
+ // Avoid a second network request before opening the chat window.
 selected=id;
 startChatRealtime();
   
 showTab("chats");
 document.getElementById("chatList").style.display="none";
 document.getElementById("chatWindow").style.display="flex";
-document.getElementById("messages").style.visibility="hidden";
+const messagesBox=document.getElementById("messages");
+const hasCachedMessages=messagesBox.dataset.chatUserId===id && messagesBox.children.length>0;
+messagesBox.style.visibility=hasCachedMessages?"visible":"hidden";
 const nav=document.querySelector(".bottom-nav");
 if(nav) nav.style.setProperty("display","none","important");
 document.getElementById("chatTitle").innerText=name;
@@ -9605,6 +9595,7 @@ fragment.replaceChildren(...timelineItems);
 
 }
 
+box.dataset.chatUserId=chatUserId;
 box.style.visibility="visible";
 
 // Mark incoming messages read only when this conversation is visible.
