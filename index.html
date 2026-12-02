@@ -14288,6 +14288,60 @@ if(tab==="rooms"){
 }  
   
 
+/* JABZY DOUBLE-TAP REFRESH: refresh only the selected tab/section. */
+(function(){
+  if(window.__jabzyDoubleTapRefreshReady)return;
+  window.__jabzyDoubleTapRefreshReady=true;
+  const lastTap={nav:{key:"",time:0},rooms:{key:"",time:0}};
+  const doubleTapWindow=450;
+
+  async function refreshSelectedTab(tab){
+    try{
+      if(tab==="home"){
+        await Promise.all([loadHomePosts(),loadJabzyStories(),loadJabzyAds("home")]);
+        requestAnimationFrame(()=>requestAnimationFrame(updateHomeFeedVideoPlayback));
+      }else if(tab==="reels"){
+        await loadJabzyReels(true);
+      }else if(tab==="chats"){
+        await loadChatList();
+      }else if(tab==="rooms"){
+        const groups=document.getElementById("communityGroupsSection");
+        const priv=document.getElementById("privateRoomsSection");
+        if(groups&&groups.style.display!=="none")await loadCommunityGroups();
+        else if(priv&&priv.style.display!=="none")await loadMyPrivateRooms();
+        else await loadActiveRooms();
+      }else if(tab==="profile"){
+        await loadProfile();
+        if(jabzyMyProfileActiveTab==="posts")await loadMyProfilePosts();
+        else await loadMyProfileReels(jabzyMyProfileActiveTab);
+      }
+    }catch(error){console.warn("JABZY tab refresh:",error);}
+  }
+
+  function handleDoubleTap(event,kind){
+    const button=event.target.closest(kind==="nav"?".bottom-nav button[data-tab]":"#roomsActionButtons button");
+    if(!button)return;
+    const key=kind==="nav"?(button.dataset.tab||""):(button.id||"");
+    const active=button.classList.contains("active");
+    const now=Date.now();
+    const previous=lastTap[kind];
+    if(!active){lastTap[kind]={key,time:now};return;}
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
+    if(previous.key===key&&now-previous.time<=doubleTapWindow){
+      lastTap[kind]={key:"",time:0};
+      if(kind==="nav")refreshSelectedTab(key);
+      else if(key==="groupsRoomsTab")loadCommunityGroups();
+      else if(key==="privateRoomsTab")loadMyPrivateRooms();
+      else loadActiveRooms();
+    }else lastTap[kind]={key,time:now};
+  }
+
+  document.addEventListener("click",event=>handleDoubleTap(event,"nav"),true);
+  document.addEventListener("click",event=>handleDoubleTap(event,"rooms"),true);
+})();
+
 /* JABZY browser / Android WebView Back button handling */
 function handleJabzyAndroidBack(){
   const visible=(id)=>{
