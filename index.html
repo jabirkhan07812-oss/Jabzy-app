@@ -6263,8 +6263,8 @@ async function refreshPublicProfilePostCount(userId){
   if(!count||!userId)return;
   count.textContent="…";
   const [postsResult,reelsResult]=await Promise.all([
-    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",userId),
-    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",userId).eq("status","published")
+    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",userId).eq("audience","public"),
+    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",userId).eq("status","published").eq("audience","everyone")
   ]);
   if(postsResult.error||reelsResult.error){
     console.warn("Public profile unified post count:",postsResult.error?.message||reelsResult.error?.message);
@@ -6276,7 +6276,7 @@ async function refreshPublicProfilePostCount(userId){
 async function loadPublicProfilePosts(userId){
   const box=document.getElementById("publicProfilePosts");if(!box||!userId)return;
   box.innerHTML='<div class="jabzy-profile-empty">Loading posts...</div>';
-  let query=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,audience").eq("user_id",userId).order("created_at",{ascending:false});
+  let query=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,audience").eq("user_id",userId).eq("audience","public").order("created_at",{ascending:false});
   const {data:posts,error}=await query;
   if(error){console.warn("Public profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;}
   box.replaceChildren();
