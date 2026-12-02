@@ -13199,12 +13199,13 @@ async function loadOpenedCommunityGroup(){
   timeline.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.textContent="Abhi group chat khaali hai.";empty.style.cssText="padding:14px;text-align:center;opacity:.7;";timeline.appendChild(empty);}
   timeline.style.display="flex";timeline.style.flexDirection="column";timeline.style.alignItems="stretch";
-  let previousMessageUserId=null,previousWasMessage=false;
+  let previousMessageUserId=null,previousWasMessage=false,previousDateKey=null;
   for(const item of items){
+    const messageDate=new Date(item.created_at),dateKey=messageDate.toLocaleDateString();if(dateKey!==previousDateKey){const divider=document.createElement("div");divider.className="jgc-date-divider";const today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);divider.textContent=messageDate.toDateString()===today.toDateString()?"Today":messageDate.toDateString()===yesterday.toDateString()?"Yesterday":messageDate.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});divider.style.cssText="align-self:center;margin:12px 0 9px;padding:4px 11px;border-radius:20px;font-size:10px;font-weight:700;";timeline.appendChild(divider);previousDateKey=dateKey;}
     const author=authorMap.get(item.user_id)||{},isOwner=item.user_id===group.created_by,isMine=item.user_id===me.id,isPost=item._kind==="post";
     const grouped=!isPost&&previousWasMessage&&previousMessageUserId===item.user_id;
     const line=document.createElement("div");line.className="jgc-message "+(isMine?"jgc-mine":"jgc-theirs")+(isPost?" jgc-post-card":" jgc-chat-bubble")+(grouped?" jgc-grouped-message":"");
-    line.style.cssText=isPost?"align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:11px 12px;margin:9px 0;border-radius:14px;background:#211a30;color:#fff;border:1px solid rgba(180,140,205,.17);box-shadow:0 3px 12px rgba(0,0,0,.10);":"display:flex;align-items:flex-end;align-self:"+(isMine?"flex-end":"flex-start")+";gap:5px;width:100%;max-width:100%;box-sizing:border-box;justify-content:"+(isMine?"flex-end":"flex-start")+";margin:"+(grouped?"1px":"5px")+" 0;";
+    line.style.cssText=isPost?"align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:11px 12px;margin:9px 0;border-radius:14px;background:#211a30;color:#fff;border:1px solid rgba(180,140,205,.17);box-shadow:0 3px 12px rgba(0,0,0,.10);":"display:flex;flex-direction:column;align-items:"+(isMine?"flex-end":"flex-start")+";align-self:"+(isMine?"flex-end":"flex-start")+";gap:3px;width:fit-content;max-width:75%;min-width:0;box-sizing:border-box;justify-content:"+(isMine?"flex-end":"flex-start")+";margin:"+(grouped?"1px":"6px")+" 0;";
     let bubble=line;
     if(!isPost){
       if(!isMine&&!grouped){
@@ -13213,23 +13214,22 @@ async function loadOpenedCommunityGroup(){
         line.appendChild(avatar);
       }
       bubble=document.createElement("div");bubble.className="jgc-bubble-content";
-      bubble.style.cssText="width:fit-content;max-width:min(80%,340px);min-width:0;box-sizing:border-box;padding:8px 11px;border-radius:15px;background:"+(isMine?"linear-gradient(135deg,#7139a5,#8548bd)":"#302d37")+";color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.10);";
+      bubble.style.cssText="display:block;width:fit-content;max-width:100%;min-width:0;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:"+(isMine?"linear-gradient(135deg,#7139a5,#8548bd)":"#302d37")+";color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.09);";
       if(!isMine&&!grouped){
         const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:4px;";
-        const authorName=document.createElement(canOpenAuthorProfile?"button":"span");authorName.textContent=isOwner?"OWNER":(author.username?"@"+author.username:"JABZY member");
-        authorName.style.cssText="display:block;min-width:0;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:0;border:0;background:transparent;color:"+(isOwner?"#f4c56f":"#e8baff")+";font-size:11px;font-weight:800;text-align:left;"+(canOpenAuthorProfile?"cursor:pointer;":"");
+        const authorName=document.createElement(canOpenAuthorProfile?"button":"span");authorName.textContent=author.username?"@"+author.username:"JABZY member";
+        authorName.style.cssText="display:block;min-width:0;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:0;border:0;background:transparent;color:"+(isOwner?"#f4c56f":"#e8baff")+";font-size:12px;font-weight:700;text-align:left;"+(canOpenAuthorProfile?"cursor:pointer;":"");
         if(canOpenAuthorProfile&&item.user_id){authorName.type="button";authorName.onclick=(event)=>{event.stopPropagation();openPublicProfile(item.user_id);};}
         head.appendChild(authorName);bubble.appendChild(head);
       }
       const body=document.createElement("span");body.textContent=item._text;body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45;vertical-align:baseline;";
       if(item._text)bubble.appendChild(body);
-      const meta=document.createElement("small");meta.textContent=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(isMine?"  ✓✓":"");meta.style.cssText="display:inline-block;margin-left:9px;white-space:nowrap;vertical-align:baseline;color:"+(isMine?"#d9c8f1":"#bcb5c6")+";font-size:9px;opacity:.9;";
-      bubble.appendChild(meta);line.appendChild(bubble);
+      line.appendChild(bubble);const meta=document.createElement("small");meta.className="jgc-message-time";meta.textContent=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(isMine?"  ✓✓":"");meta.style.cssText="display:block;align-self:"+(isMine?"flex-end":"flex-start")+";margin:1px 4px 0;white-space:nowrap;color:#8f8498;font-size:10px;line-height:13px;";line.appendChild(meta);
     }else{
       const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:7px;";
       const avatar=document.createElement("span");avatar.style.cssText="width:27px;height:27px;flex:0 0 27px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#ff55a8,#7651e8);color:#fff;font-size:10px;font-weight:800;";
       if(author.photo_url){const img=document.createElement("img");img.src=author.photo_url;img.alt="";img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent=(author.username||"J").slice(0,1).toUpperCase();head.appendChild(avatar);
-      const authorName=document.createElement(canOpenAuthorProfile?"button":"span");authorName.textContent=isOwner?"OWNER":(author.username?"@"+author.username:"JABZY member");authorName.style.cssText="display:block;min-width:0;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:0;border:0;background:transparent;color:"+(isOwner?"#f4c56f":"#E9B8FF")+";font-size:11px;font-weight:800;text-align:left;"+(canOpenAuthorProfile?"cursor:pointer;":"");if(canOpenAuthorProfile&&item.user_id){authorName.type="button";authorName.onclick=(event)=>{event.stopPropagation();openPublicProfile(item.user_id);};}head.appendChild(authorName);
+      const authorName=document.createElement(canOpenAuthorProfile?"button":"span");authorName.textContent=author.username?"@"+author.username:"JABZY member";authorName.style.cssText="display:block;min-width:0;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:0;border:0;background:transparent;color:"+(isOwner?"#f4c56f":"#E9B8FF")+";font-size:12px;font-weight:700;text-align:left;"+(canOpenAuthorProfile?"cursor:pointer;":"");if(canOpenAuthorProfile&&item.user_id){authorName.type="button";authorName.onclick=(event)=>{event.stopPropagation();openPublicProfile(item.user_id);};}head.appendChild(authorName);
       const time=document.createElement("small");time.textContent=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});time.style.cssText="margin-left:auto;white-space:nowrap;color:#c6b4d4;font-size:9px;opacity:.8;";head.appendChild(time);line.appendChild(head);
       const body=document.createElement("div");body.textContent=item._text;body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45;";if(item._text)line.appendChild(body);
     }
@@ -16364,7 +16364,31 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mine
 body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content small{color:#8b7b96!important}
 @media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{max-width:90%!important}#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{padding:7px 10px!important}}
 </style>
-</body>
+<style id="jabzy-group-chat-premium-both-themes-v2">
+#communityGroupOpenScreen #communityGroupChatMessages{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{width:fit-content!important;max-width:75%!important;min-width:0!important;align-self:flex-start!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-mine{align-self:flex-end!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{width:fit-content!important;max-width:100%!important;min-width:0!important;padding:8px 12px!important;border-radius:12px!important;overflow-wrap:anywhere!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-theirs .jgc-bubble-content{background:#302d37!important;color:#fff!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-mine .jgc-bubble-content{background:linear-gradient(135deg,#7139a5,#8548bd)!important;color:#fff!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-message-time{font-size:10px!important;line-height:13px!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-date-divider{background:#30263b;color:#e8d9f3;border:1px solid rgba(190,145,220,.15)}
+#communityGroupOpenScreen #communityGroupChatComposer .jabzy-group-post-controls{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;padding:5px 8px!important;border:1px solid rgba(160,130,180,.18)!important;border-radius:26px!important;background:#181421!important;box-sizing:border-box!important}
+#communityGroupOpenScreen #communityGroupChatInput{flex:1 1 auto!important;width:0!important;min-width:0!important;height:42px!important;padding:0 12px!important;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:#fff!important}
+#communityGroupOpenScreen #communityGroupSendButton{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#8b45d5,#b34de0)!important;color:#fff!important;font-size:18px!important}
+#communityGroupOpenScreen #communityGroupPostMediaButton{flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;border:0!important;border-radius:50%!important;background:#292033!important;color:#d8b4fe!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages{background:#f2edf6!important;color:#30233b!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{background:transparent!important;border:0!important;box-shadow:none!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-theirs .jgc-bubble-content{background:#fff!important;color:#34283d!important;border:1px solid #e9dfef!important;box-shadow:0 2px 8px rgba(73,43,91,.06)!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mine .jgc-bubble-content{background:linear-gradient(135deg,#7542ad,#9256c5)!important;color:#fff!important;border:1px solid rgba(117,66,173,.12)!important;box-shadow:0 3px 9px rgba(117,66,173,.16)!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-message-time{color:#8b7d93!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-date-divider{background:#e9e0f0!important;color:#705583!important;border-color:#dfd2e8!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatComposer .jabzy-group-post-controls{background:#fff!important;border:1px solid #e3d8eb!important;box-shadow:0 3px 12px rgba(70,35,90,.07)!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatInput{background:transparent!important;color:#30233b!important;border:0!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatInput::placeholder{color:#91849a!important}
+body.light-theme #communityGroupOpenScreen #communityGroupPostMediaButton{background:#f0eaf6!important;color:#75449b!important}
+@media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{max-width:80%!important}}
+</style></body>
   </html>
   
 
