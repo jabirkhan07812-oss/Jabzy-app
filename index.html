@@ -7556,12 +7556,25 @@ if(loadToken!==Number(box.dataset.loadToken))return;
 if(clearError){box.innerText=clearError.message;return}
 
 const {data:messages,error}=await db.from("messages")
-.select("sender_id,receiver_id,message,created_at")
+.select("*")
 .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
 .order("created_at",{ascending:false});
 
 if(loadToken!==Number(box.dataset.loadToken))return;
 if(error){box.innerText=error.message;return}
+
+// Preload the latest 20 messages for every conversation while the chat list
+// is being prepared, so opening any listed chat can render from memory first.
+const preloadCache=new Map();
+(messages||[]).forEach(message=>{
+  const other=message.sender_id===me.id?message.receiver_id:message.sender_id;
+  if(!other)return;
+  if(!preloadCache.has(other))preloadCache.set(other,[]);
+  const rows=preloadCache.get(other);
+  if(rows.length<20)rows.push(message);
+});
+preloadCache.forEach(rows=>rows.reverse());
+window.jabzyChatMessageCache=preloadCache;
 
 const clearMap=new Map(
   (clearRows||[]).map(x=>[x.other_user_id,x.cleared_at])
@@ -8895,7 +8908,7 @@ async function forwardChatMessage(message){
   }
                   
 
-async function loadMessages(incremental=false,olderBatch=false){
+async function loadMessages(incremental=false,olderBatch=false,bypassCache=false){
 const chatUserId=selected;
 if(!chatUserId)return;
 
@@ -8935,11 +8948,20 @@ if(olderBatch){
   messageQuery=messageQuery.lt("created_at",oldestRow.dataset.createdAt);
 }
 
-const {data,error}=await messageQuery
-.order("created_at",{ascending:false})
-.limit(olderBatch?100:20);
-
-if(data)data.reverse();
+let data=null,error=null;
+const cachedRows=!bypassCache&&!olderBatch
+  ?window.jabzyChatMessageCache?.get(chatUserId)
+  :null;
+if(cachedRows?.length){
+  data=cachedRows.slice();
+}else{
+  const result=await messageQuery
+    .order("created_at",{ascending:false})
+    .limit(olderBatch?100:20);
+  data=result.data;
+  error=result.error;
+  if(data)data.reverse();
+}
 
 const fragment=document.createDocumentFragment();
 const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -9622,6 +9644,8 @@ if(!document.hidden && document.getElementById("chatWindow")?.style.display!=="n
 
 if(!incremental && !olderBatch){
   const chatUserId=selected;
+  // Refresh from the server after cached bubbles have rendered.
+  Promise.resolve().then(()=>loadMessages(true,false,true));
   Promise.resolve().then(()=>loadOlderChatHistory(chatUserId));
 }
 return (data||[]).length;
