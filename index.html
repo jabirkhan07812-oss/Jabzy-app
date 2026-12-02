@@ -9136,47 +9136,11 @@ row.dataset.messageId = String(m.id);
 row.dataset.ownMessage=own?"true":"false";
 row.style.position="relative";
 row.style.display="flex";
-row.style.flexDirection="row";
-row.style.alignItems="flex-end";
-row.style.gap="8px";
-row.style.width="100%";
-row.style.maxWidth="100%";
+row.style.flexDirection="column";
+row.style.width="fit-content";
+row.style.maxWidth="75%";
 row.style.boxSizing="border-box";
-row.style.padding="0";
-row.style.background="transparent";
-row.style.border="0";
-row.style.boxShadow="none";
-row.style.margin=own?"8px 0 8px auto":"8px auto 8px 0";
-row.style.justifyContent=own?"flex-end":"flex-start";
-const bubble=document.createElement("div");
-bubble.className="jabzy-private-message-bubble";
-bubble.style.display="flex";
-bubble.style.flexDirection="column";
-bubble.style.width="fit-content";
-bubble.style.minWidth=own?"76px":"110px";
-bubble.style.maxWidth="min(78%,380px)";
-bubble.style.boxSizing="border-box";
-bubble.style.padding="8px 11px 6px";
-bubble.style.borderRadius=own?"17px 5px 17px 17px":"5px 17px 17px 17px";
-bubble.style.background=own?"linear-gradient(135deg,#7655d9,#5b70d8)":"#30283d";
-bubble.style.color="#fff";
-bubble.style.overflowWrap="anywhere";
-if(!own){
- const avatar=document.createElement("img");
- const sourceAvatar=document.getElementById("chatProfilePhoto");
- avatar.src=sourceAvatar?.src||"";
- avatar.alt="";
- avatar.className="jabzy-private-message-avatar";
- row.appendChild(avatar);
- const stack=document.createElement("div");
- stack.className="jabzy-private-message-stack";
- stack.style.display="flex";stack.style.flexDirection="column";stack.style.alignItems="flex-start";stack.style.minWidth="0";stack.style.maxWidth="78%";
- const username=document.createElement("span");
- username.className="jabzy-private-message-username";
- const chatName=(document.getElementById("chatTitle")?.textContent||"").trim();
- username.textContent=chatName.startsWith("@")?chatName:"@"+chatName.replace(/^@/,"");
- stack.append(username,bubble);row.appendChild(stack);
-}else{row.appendChild(bubble);}
+row.style.padding="9px 12px";
 
 row.style.background=own?"#075e54":"#29283d";
 row.style.borderRadius=own?"16px 4px 16px 16px":"4px 16px 16px 16px";
@@ -9214,7 +9178,7 @@ if(m.reply_to){
       ? "📷 Photo"
       : original.message.startsWith("VOICE:") ? "🎙️ Voice message" : original.message;
 
-    bubble.appendChild(quote);
+    row.appendChild(quote);
   }
 }
 
@@ -9250,8 +9214,8 @@ if(m.message.startsWith("GIFT:")){
   };
   giftCard.addEventListener("click",e=>{e.stopPropagation();reveal();});
   giftCard.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reveal();}});
-  bubble.appendChild(giftCard);
- }else{p.textContent="🎁 Gift";bubble.appendChild(p);}
+  row.appendChild(giftCard);
+ }else{p.textContent="🎁 Gift";row.appendChild(p);}
 }else if(m.message.startsWith("VOICE:")){
  const voiceParts=m.message.slice(6).split("|");
  const voicePath=voiceParts[0];
@@ -9265,7 +9229,7 @@ if(m.message.startsWith("GIFT:")){
  for(let i=0;i<22;i++){const bar=document.createElement("i");bar.style.height=(7+((i*13)%17))+"px";bars.appendChild(bar);}
  const progress=document.createElement("div");progress.className="jabzy-audio-progress";progress.appendChild(bars);
  const time=document.createElement("small");time.className="jabzy-audio-time";time.textContent="0:00 / "+Math.floor(voiceDuration/60)+":"+String(Math.floor(voiceDuration%60)).padStart(2,"0");
- visual.append(progress,time);voiceWrap.append(play,visual,voiceAudio);bubble.appendChild(voiceWrap);
+ visual.append(progress,time);voiceWrap.append(play,visual,voiceAudio);row.appendChild(voiceWrap);
  const {data:voiceData,error:voiceError}=await db.storage.from("chat-photos").createSignedUrl(voicePath,3600);
  if(voiceError){time.textContent="Voice message unavailable";play.disabled=true;}else{
   voiceAudio.src=voiceData.signedUrl;
@@ -9275,7 +9239,7 @@ if(m.message.startsWith("GIFT:")){
  }
 }else if(m.message.startsWith("PHOTO:")){
 p.textContent+="📷 Photo";
-bubble.appendChild(p);
+row.appendChild(p);
 
 const path=m.message.slice(6);
 const {data:imageData,error:imageError}=await db.storage
@@ -9295,7 +9259,7 @@ img.style.maxHeight="250px";
 img.style.objectFit="contain";
 img.style.borderRadius="10px";
 img.style.display="block";
-bubble.appendChild(img);
+row.appendChild(img);
 }
 }else{
  const rawText=String(m.message||"");
@@ -9312,10 +9276,10 @@ bubble.appendChild(img);
    const domain=document.createElement("strong");try{domain.textContent=new URL(cleanUrl).hostname.replace(/^www\./,"");}catch(e){domain.textContent="Shared link";}
    const detail=document.createElement("span");detail.textContent="Open shared link ↗";link.append(domain,detail);preview.appendChild(link);
   }
-  bubble.appendChild(preview);
+  row.appendChild(preview);
  }else{
   p.textContent+=rawText;
-  bubble.appendChild(p);
+  row.appendChild(p);
  }
 }
 
@@ -9343,14 +9307,14 @@ if(own){
   ticks.setAttribute("aria-label",isRead?"Read":"Sent");
   messageTime.appendChild(ticks);
 }
-bubble.appendChild(messageTime);
+row.appendChild(messageTime);
 
   if(starredIds.has(String(m.id))){
   const star=document.createElement("div");
   star.textContent="⭐ Starred";
   star.style.fontSize="11px";
   star.style.marginBottom="5px";
-  bubble.appendChild(star);
+  row.appendChild(star);
 }
 
 if(pinnedIds.has(String(m.id))){
@@ -9358,7 +9322,7 @@ if(pinnedIds.has(String(m.id))){
   pin.textContent="📌 Pinned";
   pin.style.fontSize="11px";
   pin.style.marginBottom="5px";
-  bubble.appendChild(pin);
+  row.appendChild(pin);
   }
 
   const messageReactions=allReactions.filter(
@@ -9399,7 +9363,7 @@ if(messageReactions.length){
     reactionBar.appendChild(pill);
   });
 
-  bubble.appendChild(reactionBar);
+  row.appendChild(reactionBar);
   }
 
 const actionMenu=document.createElement("div");
@@ -16426,28 +16390,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatInput::placeholder
 body.light-theme #communityGroupOpenScreen #communityGroupPostMediaButton{background:#f0eaf6!important;color:#75449b!important}
 @media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{max-width:80%!important}}
 </style>
-<style id="jabzy-private-chat-message-layout-fix">
-#chatWindow #messages>div[data-message-id]{display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:100%!important;max-width:100%!important;padding:0!important;margin:9px 0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-#chatWindow #messages>div[data-message-id][data-own-message="true"]{justify-content:flex-end!important}
-#chatWindow #messages>div[data-message-id][data-own-message="false"]{justify-content:flex-start!important}
-#chatWindow .jabzy-private-message-avatar{display:block!important;width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;align-self:flex-end!important;margin:0 0 2px!important;border-radius:50%!important;object-fit:cover!important;background:#8a70a4!important;border:1px solid rgba(190,150,220,.45)!important}
-#chatWindow .jabzy-private-message-stack{min-width:0!important;max-width:78%!important}
-#chatWindow .jabzy-private-message-username{display:block!important;max-width:100%!important;margin:0 0 4px 3px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important;font-weight:750!important;line-height:1.2!important;color:#cbb8dc!important}
-#chatWindow .jabzy-private-message-bubble{min-width:110px!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:normal!important}
-#chatWindow .jabzy-private-message-bubble p{white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0!important}
-#chatWindow .jabzy-private-message-bubble small{display:block!important;align-self:flex-end!important;margin-top:4px!important;font-size:10px!important;line-height:1.1!important;text-align:right!important;white-space:nowrap!important;opacity:.78!important}
-#chatWindow #messages>div[data-message-id][data-own-message="true"] .jabzy-private-message-bubble{background:linear-gradient(135deg,#7655d9,#5b70d8)!important;color:#fff!important;border:1px solid rgba(190,180,255,.25)!important;border-radius:17px 5px 17px 17px!important}
-#chatWindow #messages>div[data-message-id][data-own-message="false"] .jabzy-private-message-bubble{background:#30283d!important;color:#fff!important;border:1px solid rgba(190,157,220,.16)!important;border-radius:5px 17px 17px 17px!important}
-body.light-theme #chatWindow .jabzy-private-message-username{color:#766482!important}
-body.light-theme #chatWindow .jabzy-private-message-bubble{background:#fff!important;color:#30233b!important;border-color:#e5d9ec!important;box-shadow:0 3px 12px rgba(55,30,75,.06)!important}
-body.light-theme #chatWindow #messages>div[data-message-id][data-own-message="true"] .jabzy-private-message-bubble{background:linear-gradient(135deg,#e4d8ff,#d8e4ff)!important;color:#302b50!important;border-color:#cfc4f2!important}
-body.light-theme #chatWindow #messages>div[data-message-id][data-own-message="false"] .jabzy-private-message-bubble{background:#fff!important;color:#30233b!important;border-color:#e5d9ec!important}
-body.light-theme #chatWindow .jabzy-private-message-bubble small{color:#776482!important}
-#chatWindow #chatComposer{border:1px solid rgba(185,139,215,.3)!important;box-shadow:none!important}
-#chatWindow #chatComposer #message{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;min-width:0!important}
-#chatWindow .jabzy-chat-send-btn{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important}
-@media(max-width:380px){#chatWindow .jabzy-private-message-avatar{width:29px!important;height:29px!important;min-width:29px!important;flex-basis:29px!important}#chatWindow .jabzy-private-message-stack{max-width:80%!important}#chatWindow .jabzy-private-message-bubble{min-width:110px!important}}
-</style>
+
 </body>
   </html>
   
