@@ -9061,7 +9061,7 @@ if(olderBatch){
 }
 
 let data=null,error=null;
-const cachedRows=!bypassCache&&!olderBatch
+const cachedRows=!bypassCache&&!olderBatch&&!incremental
   ?window.jabzyChatMessageCache?.get(chatUserId)
   :null;
 if(cachedRows?.length){
