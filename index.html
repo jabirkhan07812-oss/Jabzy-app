@@ -14302,15 +14302,54 @@ if(tab==="rooms"){
 }  
   
 
-/* JABZY DOUBLE-TAP REFRESH: refresh only the selected tab/section. */
+/* JABZY DOUBLE-TAP REFRESH: premium indicator; refresh only the selected tab/section. */
 (function(){
   if(window.__jabzyDoubleTapRefreshReady)return;
   window.__jabzyDoubleTapRefreshReady=true;
   const lastTap={nav:{key:"",time:0},rooms:{key:"",time:0}};
   const doubleTapWindow=450;
+  let refreshIndicator=null,refreshHideTimer=null;
 
-  async function refreshSelectedTab(tab){
-    try{
+  function showRefreshIndicator(){
+    if(refreshHideTimer){clearTimeout(refreshHideTimer);refreshHideTimer=null;}
+    if(!refreshIndicator){
+      const style=document.createElement("style");
+      style.id="jabzy-refresh-indicator-style";
+      style.textContent=`
+        @keyframes jabzyRefreshSpin{to{transform:rotate(360deg)}}
+        @keyframes jabzyRefreshAppear{from{opacity:0;transform:translate(-50%,-10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+        #jabzyRefreshIndicator{position:fixed;z-index:100500;top:calc(env(safe-area-inset-top,0px) + 13px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;animation:jabzyRefreshAppear .2s ease-out}
+        #jabzyRefreshIndicator .jabzy-refresh-orbit{width:42px;height:42px;padding:3px;border-radius:50%;background:conic-gradient(from 0deg,#d45bff,#8c3cff,#ed83ff,#d45bff);box-shadow:0 0 18px #a348ff66;animation:jabzyRefreshSpin .85s linear infinite}
+        #jabzyRefreshIndicator .jabzy-refresh-core{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--jabzy-bg,#100b1c);color:var(--jabzy-accent,#c77aff)}
+        #jabzyRefreshIndicator .jabzy-refresh-label{padding:5px 13px;border:1px solid #b65aff66;border-radius:20px;background:rgba(22,13,36,.94);color:#fff;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 5px 18px #0004;backdrop-filter:blur(12px)}
+        body.light-mode #jabzyRefreshIndicator .jabzy-refresh-core{background:#fff;color:#8d35d8}
+        body.light-mode #jabzyRefreshIndicator .jabzy-refresh-label{background:rgba(255,255,255,.96);color:#39234d;border-color:#a64be866}
+      `;
+      document.head.appendChild(style);
+      refreshIndicator=document.createElement("div");
+      refreshIndicator.id="jabzyRefreshIndicator";
+      refreshIndicator.setAttribute("role","status");
+      refreshIndicator.setAttribute("aria-live","polite");
+      refreshIndicator.innerHTML='<div class="jabzy-refresh-orbit"><div class="jabzy-refresh-core"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg></div></div><div class="jabzy-refresh-label">Refreshing…</div>';
+      document.body.appendChild(refreshIndicator);
+    }else if(!refreshIndicator.isConnected)document.body.appendChild(refreshIndicator);
+    refreshIndicator.style.display="flex";
+  }
+
+  function hideRefreshIndicator(){
+    if(refreshHideTimer)clearTimeout(refreshHideTimer);
+    refreshHideTimer=setTimeout(()=>{if(refreshIndicator)refreshIndicator.style.display="none";refreshHideTimer=null;},220);
+  }
+
+  async function runRefresh(task){
+    showRefreshIndicator();
+    try{await task();}
+    catch(error){console.warn("JABZY tab refresh:",error);}
+    finally{hideRefreshIndicator();}
+  }
+
+  function refreshSelectedTab(tab){
+    return runRefresh(async()=>{
       if(tab==="home"){
         await Promise.all([loadHomePosts(),loadJabzyStories(),loadJabzyAds("home")]);
         requestAnimationFrame(()=>requestAnimationFrame(updateHomeFeedVideoPlayback));
@@ -14321,35 +14360,39 @@ if(tab==="rooms"){
       }else if(tab==="rooms"){
         const groups=document.getElementById("communityGroupsSection");
         const priv=document.getElementById("privateRoomsSection");
-        if(groups&&groups.style.display!=="none")await loadCommunityGroups();
-        else if(priv&&priv.style.display!=="none")await loadMyPrivateRooms();
+        if(groups&&getComputedStyle(groups).display!=="none")await loadCommunityGroups();
+        else if(priv&&getComputedStyle(priv).display!=="none")await loadMyPrivateRooms();
         else await loadActiveRooms();
       }else if(tab==="profile"){
         await loadProfile();
         if(jabzyMyProfileActiveTab==="posts")await loadMyProfilePosts();
         else await loadMyProfileReels(jabzyMyProfileActiveTab);
       }
-    }catch(error){console.warn("JABZY tab refresh:",error);}
+    });
   }
 
   function handleDoubleTap(event,kind){
-    const button=event.target.closest(kind==="nav"?".bottom-nav button[data-tab]":"#roomsActionButtons button");
+    const target=event.target;
+    if(!target||typeof target.closest!=="function")return;
+    const button=target.closest(kind==="nav"?".bottom-nav button[data-tab]":"#roomsActionButtons button");
     if(!button)return;
     const key=kind==="nav"?(button.dataset.tab||""):(button.id||"");
-    const active=button.classList.contains("active");
     const now=Date.now();
     const previous=lastTap[kind];
-    if(!active){lastTap[kind]={key,time:now};return;}
-    event.preventDefault();
-    event.stopPropagation();
-    if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
     if(previous.key===key&&now-previous.time<=doubleTapWindow){
       lastTap[kind]={key:"",time:0};
+      event.preventDefault();
+      event.stopPropagation();
+      if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
       if(kind==="nav")refreshSelectedTab(key);
-      else if(key==="groupsRoomsTab")loadCommunityGroups();
-      else if(key==="privateRoomsTab")loadMyPrivateRooms();
-      else loadActiveRooms();
-    }else lastTap[kind]={key,time:now};
+      else runRefresh(async()=>{
+        if(key==="groupsRoomsTab")await loadCommunityGroups();
+        else if(key==="privateRoomsTab")await loadMyPrivateRooms();
+        else await loadActiveRooms();
+      });
+    }else{
+      lastTap[kind]={key,time:now};
+    }
   }
 
   document.addEventListener("click",event=>handleDoubleTap(event,"nav"),true);
