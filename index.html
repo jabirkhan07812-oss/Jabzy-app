@@ -16348,6 +16348,22 @@ body.light-theme #publicProfileView.official-admin-profile .jabzy-official-role{
 body.light-theme #publicProfileView.official-admin-profile #publicBio{color:#594866!important}
 @media(max-width:360px){#publicProfileView.official-admin-profile .public-profile-actions{gap:5px!important;padding-left:8px!important;padding-right:8px!important}#publicProfileView.official-admin-profile .public-profile-actions button{font-size:9px!important;padding:5px 2px!important}}
 </style>
+
+<style id="jabzy-group-chat-compact-premium-light">
+/* Compact, content-sized chat rows: prevent each message row stretching across the timeline. */
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{
+  display:flex!important;align-items:flex-end!important;width:fit-content!important;max-width:min(88%,380px)!important;box-sizing:border-box!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-mine{align-self:flex-end!important;justify-content:flex-end!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble.jgc-theirs{align-self:flex-start!important;justify-content:flex-start!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{width:fit-content!important;max-width:min(100%,340px)!important;min-width:0!important;padding:8px 11px!important;border-radius:16px!important;line-height:1.4!important;box-shadow:0 2px 7px rgba(45,25,65,.07)!important}
+#communityGroupOpenScreen #communityGroupChatMessages .jgc-grouped-message{margin-top:1px!important;margin-bottom:1px!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-theirs .jgc-bubble-content{background:#fff!important;color:#34283d!important;border:1px solid #e9dfef!important;box-shadow:0 2px 8px rgba(73,43,91,.055)!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mine .jgc-bubble-content{background:linear-gradient(135deg,#7542ad,#9256c5)!important;color:#fff!important;border:1px solid rgba(117,66,173,.12)!important;box-shadow:0 3px 9px rgba(117,66,173,.16)!important}
+body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content small{color:#8b7b96!important}
+@media(max-width:380px){#communityGroupOpenScreen #communityGroupChatMessages .jgc-chat-bubble{max-width:90%!important}#communityGroupOpenScreen #communityGroupChatMessages .jgc-bubble-content{padding:7px 10px!important}}
+</style>
 </body>
   </html>
   
