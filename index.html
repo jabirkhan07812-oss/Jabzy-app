@@ -10072,6 +10072,30 @@ function previewChatPhotos(input){
   document.getElementById("chatPhotoCount").innerText="";
     }
 
+function jabzyShowOptimisticChatMessage(message,recipientId){
+  const box=document.getElementById("messages");
+  if(!box||selected!==recipientId)return null;
+  const row=document.createElement("div");
+  row.dataset.optimisticMessage="true";
+  row.dataset.ownMessage="true";
+  row.style.cssText="position:relative;display:flex;flex-direction:column;width:fit-content;max-width:75%;box-sizing:border-box;padding:9px 12px;margin:8px 0 8px auto;border-radius:16px 4px 16px 16px;color:#fff;background:linear-gradient(135deg,#9850c5 0%,#7443ad 58%,#59358f 100%);border:1px solid rgba(210,175,235,.22);box-shadow:0 5px 17px rgba(0,0,0,.18);";
+  if(document.body.classList.contains("light-theme")){
+    row.style.background="#7443ad";
+    row.style.border="1px solid rgba(116,67,173,.2)";
+  }
+  const body=document.createElement("p");
+  body.style.cssText="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;";
+  body.textContent=message;
+  const status=document.createElement("small");
+  status.dataset.optimisticStatus="true";
+  status.textContent="Sending…";
+  status.style.cssText="display:block;text-align:right;font-size:10px;opacity:.72;margin-top:4px;";
+  row.append(body,status);
+  box.appendChild(row);
+  box.scrollTop=box.scrollHeight;
+  return row;
+}
+
 async function sendMessage(){
 if(chatSendInProgress)return;
 const photoInput=document.getElementById("chatPhotoFile");
@@ -10161,9 +10185,11 @@ if(sendButton)sendButton.disabled=true;
 
 try{
   const recipientId=selected;
+  const optimisticRow=jabzyShowOptimisticChatMessage(message,recipientId);
   const blocked=await getBlockedIds();
 
   if(blocked.has(recipientId)){
+    optimisticRow?.remove();
     appStatus("Blocked user ko message nahi bhej sakte.");
     return;
   }
@@ -10175,21 +10201,37 @@ try{
     jabzyPendingSend={id:jabzyCreateMessageId(),recipientId,message};
   }
   const clientMessageId=jabzyPendingSend.id;
-  const {error}=await db.from("messages").upsert({
+  const {data:savedMessage,error}=await db.from("messages").upsert({
     sender_id:me.id,
     receiver_id:recipientId,
     message,
     reply_to:replyingTo ? replyingTo.id : null,
     client_message_id:clientMessageId
-  },{onConflict:"sender_id,client_message_id",ignoreDuplicates:true});
+  },{onConflict:"sender_id,client_message_id",ignoreDuplicates:true}).select("*").maybeSingle();
 
-  if(error){
-    // The server may have committed even if the response was lost.
+  let confirmedMessage=savedMessage;
+  if(error || !confirmedMessage){
+    // A duplicate-safe retry may return no row; verify the original send.
     const {data:confirmed,error:verifyError}=await db.from("messages")
-      .select("id").eq("sender_id",me.id).eq("client_message_id",clientMessageId).maybeSingle();
+      .select("*").eq("sender_id",me.id).eq("client_message_id",clientMessageId).maybeSingle();
     if(verifyError || !confirmed){
+      if(optimisticRow){
+        const status=optimisticRow.querySelector("[data-optimistic-status]");
+        if(status)status.textContent="Not sent";
+      }
       appStatus("Message pending hai. Internet aate hi Send dobara dabayein.");
       return;
+    }
+    confirmedMessage=confirmed;
+  }
+  if(optimisticRow && confirmedMessage){
+    optimisticRow.dataset.optimisticMessage="";
+    optimisticRow.dataset.messageId=String(confirmedMessage.id);
+    optimisticRow.dataset.createdAt=confirmedMessage.created_at||new Date().toISOString();
+    const status=optimisticRow.querySelector("[data-optimistic-status]");
+    if(status){
+      status.textContent=new Date(confirmedMessage.created_at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      status.dataset.optimisticStatus="";
     }
   }
   jabzyPendingSend=null;
@@ -10205,6 +10247,7 @@ try{
   appStatus("ERROR: "+e.message);
   console.error(e);
 }finally{
+  document.querySelectorAll('#messages [data-optimistic-message="true"]').forEach(row=>row.remove());
   chatSendInProgress=false;
   if(sendButton)sendButton.disabled=false;
   jabzyUpdateComposerMode();
