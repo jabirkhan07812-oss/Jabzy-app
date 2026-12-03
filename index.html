@@ -12953,7 +12953,7 @@ function showCommunityGroupNotice(title,message,kind="success"){
 function showCommunityGroupToast(message){
   document.getElementById("jabzyCommunityGroupToast")?.remove();
   const toast=document.createElement("div");toast.id="jabzyCommunityGroupToast";toast.setAttribute("role","status");toast.textContent=message;
-  toast.style.cssText="position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 36px);padding:12px 18px;border:1px solid var(--jabzy-border,rgba(190,145,220,.28));border-radius:999px;background:var(--jabzy-panel,#21152f);color:var(--jabzy-text,#fff);box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:13px;font-weight:750;text-align:center;white-space:nowrap;pointer-events:none;";
+  toast.style.cssText="position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 36px);padding:12px 18px;border:1px solid var(--jabzy-border,rgba(190,145,220,.28));border-radius:999px;background:var(--jabzy-panel,#21152f);color:var(--jabzy-text,#fff);box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:13px;font-weight:750;text-align:center;white-space:nowrap;pointer-events:none;";
   document.body.appendChild(toast);setTimeout(()=>toast.remove(),2000);
 }
 
