@@ -12915,6 +12915,7 @@ let communityGroupRealtimeChannel = null;
 let communityGroupMembersCache = [];
 
 function closeCommunityGroup(){
+  document.getElementById("jabzyCommunityGroupModal")?.remove();
   if(window.jabzyGroupCountTimer){clearInterval(window.jabzyGroupCountTimer);window.jabzyGroupCountTimer=null;}
   if(communityGroupRealtimeChannel){db.removeChannel(communityGroupRealtimeChannel);communityGroupRealtimeChannel=null;}
   const screen=document.getElementById("communityGroupOpenScreen");
