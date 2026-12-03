@@ -12915,13 +12915,16 @@ let communityGroupRealtimeChannel = null;
 let communityGroupMembersCache = [];
 
 function closeCommunityGroup(){
+  document.getElementById("jabzyGroupInfoScreen")?.remove();
   document.getElementById("jabzyCommunityGroupModal")?.remove();
   if(window.jabzyGroupCountTimer){clearInterval(window.jabzyGroupCountTimer);window.jabzyGroupCountTimer=null;}
   if(communityGroupRealtimeChannel){db.removeChannel(communityGroupRealtimeChannel);communityGroupRealtimeChannel=null;}
   const screen=document.getElementById("communityGroupOpenScreen");
-  if(screen)screen.style.display="none";
-  document.querySelectorAll(".bottom-nav").forEach(nav=>{if(nav.dataset.groupPrevDisplay!==undefined){nav.style.removeProperty("display");nav.style.setProperty("display",nav.dataset.groupPrevDisplay);delete nav.dataset.groupPrevDisplay;}});
+  if(screen){screen.style.setProperty("display","none","important");screen.setAttribute("aria-hidden","true");}
   currentOpenedCommunityGroup=null;
+  document.querySelectorAll(".bottom-nav").forEach(nav=>{if(nav.dataset.groupPrevDisplay!==undefined){nav.style.removeProperty("display");nav.style.setProperty("display",nav.dataset.groupPrevDisplay);delete nav.dataset.groupPrevDisplay;}});
+  showTab("rooms",true);
+  showRoomsSection("groups");
 }
 function showCommunityGroupModal(title,contentNode){
   document.getElementById("jabzyCommunityGroupModal")?.remove();
@@ -14772,6 +14775,8 @@ if(tab==="rooms"){
 function handleJabzyAndroidBack(){
   const groupInfoScreen=document.getElementById("jabzyGroupInfoScreen");
   if(groupInfoScreen){jabzyBackPressAt=0;groupInfoScreen.remove();return true;}
+  const groupChatScreen=document.getElementById("communityGroupOpenScreen");
+  if(groupChatScreen&&getComputedStyle(groupChatScreen).display!=="none"){jabzyBackPressAt=0;closeCommunityGroup();return true;}
   const groupModal=document.getElementById("jabzyCommunityGroupModal");
   if(groupModal){jabzyBackPressAt=0;groupModal.remove();return true;}
   const visible=(id)=>{
