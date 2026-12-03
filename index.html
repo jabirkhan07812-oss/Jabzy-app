@@ -12959,17 +12959,116 @@ function showCommunityGroupToast(message){
 
 function openCommunityGroupInfo(){
   const g=currentOpenedCommunityGroup;if(!g)return;
-  const isAdmin=g.created_by===me.id||g.membership?.role==="admin";
-  const box=document.createElement("div");box.style.cssText="display:flex;flex-direction:column;gap:12px;";
-  const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;gap:12px;";
-  const avatar=document.createElement("div");avatar.style.cssText="width:58px;height:58px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:#7542A8;color:white;font-size:22px;font-weight:800;";
-  if(g.icon_url){const img=document.createElement("img");img.src=g.icon_url;img.alt="";img.style.cssText="width:100%;height:100%;object-fit:cover;";avatar.appendChild(img);}else avatar.textContent=(g.name||"G").charAt(0).toUpperCase();
-  const copy=document.createElement("div");const name=document.createElement("b");name.textContent=g.name||"Group";name.style.display="block";const bio=document.createElement("small");bio.textContent=g.description||"No group description";bio.style.cssText="display:block;margin-top:4px;opacity:.72;";copy.append(name,bio);head.append(avatar,copy);box.appendChild(head);
-  const counts=document.createElement("div");counts.style.cssText="padding:13px;border-radius:13px;background:rgba(140,100,170,.12);font-weight:700;";counts.textContent="Loading member count…";box.appendChild(counts);
-  const refresh=async()=>{const {data,error}=await db.rpc("get_community_group_member_counts",{p_group_id:g.id});if(error){counts.textContent="Member count unavailable";return;}const c=Array.isArray(data)?data[0]:data;counts.textContent=Number(c?.total_members||0)+" Members · "+Number(c?.online_members||0)+" Online";};refresh();
-  if(isAdmin){const members=document.createElement("button");members.type="button";members.className="jgs-btn jgs-primary";members.textContent="View Members";members.onclick=()=>openCommunityGroupMembers();box.appendChild(members);}
-  if(!isAdmin){const leave=document.createElement("button");leave.type="button";leave.className="jgs-btn jgs-danger";leave.textContent="Leave Group";leave.onclick=async()=>{leave.disabled=true;leave.textContent="Leaving...";const {error}=await db.rpc("leave_community_group",{p_group_id:g.id});if(error){leave.disabled=false;leave.textContent="Leave Group";alert("Group leave nahi hua: "+error.message);return;}document.getElementById("jabzyCommunityGroupModal")?.remove();closeCommunityGroup();await loadCommunityGroups();showCommunityGroupToast("You left the group");};box.appendChild(leave);}
-  showCommunityGroupModal("Group Info",box);
+  const isOwner=g.created_by===me.id;
+  const isAdmin=isOwner||g.membership?.role==="admin";
+  document.getElementById("jabzyCommunityGroupModal")?.remove();
+  document.getElementById("jabzyGroupInfoScreen")?.remove();
+  if(!document.getElementById("jabzy-group-info-screen-style")){
+    const style=document.createElement("style");style.id="jabzy-group-info-screen-style";
+    style.textContent=`
+      #jabzyGroupInfoScreen{position:fixed;inset:0;z-index:2147483646;background:#121218;color:#f5f4fa;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
+      #jabzyGroupInfoScreen *{box-sizing:border-box}
+      #jabzyGroupInfoScreen .jgi-top{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+      #jabzyGroupInfoScreen .jgi-iconbtn{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;font-size:21px;padding:0}
+      #jabzyGroupInfoScreen .jgi-topspace{flex:1}
+      #jabzyGroupInfoScreen .jgi-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 16px calc(30px + env(safe-area-inset-bottom))}
+      #jabzyGroupInfoScreen .jgi-hero{text-align:center;display:flex;align-items:center;flex-direction:column;padding:8px 0 20px}
+      #jabzyGroupInfoScreen .jgi-avatar{width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#30213e;color:#d8b9fa;font-size:38px;font-weight:800;border:1px solid rgba(181,132,225,.3);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+      #jabzyGroupInfoScreen .jgi-avatar img{width:100%;height:100%;object-fit:cover}
+      #jabzyGroupInfoScreen .jgi-name{font-size:21px;font-weight:800;margin-top:14px;line-height:1.3;overflow-wrap:anywhere}
+      #jabzyGroupInfoScreen .jgi-sub{font-size:12px;color:#9b98a8;margin-top:5px}
+      #jabzyGroupInfoScreen .jgi-desc{font-size:13px;color:#c1bdca;line-height:1.5;max-width:340px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+      #jabzyGroupInfoScreen .jgi-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 20px}
+      #jabzyGroupInfoScreen .jgi-action{min-width:0;min-height:76px;border:1px solid rgba(255,255,255,.07);border-radius:15px;background:#1e1e26;color:#eeeaf5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:700;padding:10px 4px}
+      #jabzyGroupInfoScreen .jgi-action span:first-child{font-size:19px;color:#b995e8}
+      #jabzyGroupInfoScreen .jgi-card{background:#1e1e26;border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;margin-bottom:18px}
+      #jabzyGroupInfoScreen .jgi-row{width:100%;min-height:56px;border:0;border-bottom:1px solid rgba(255,255,255,.065);background:transparent;color:#f0edf5;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;font:inherit}
+      #jabzyGroupInfoScreen .jgi-row:last-child{border-bottom:0}
+      #jabzyGroupInfoScreen .jgi-row:active,#jabzyGroupInfoScreen .jgi-action:active{background:#292433}
+      #jabzyGroupInfoScreen .jgi-rowicon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(151,105,199,.13);color:#bd9ae8;display:grid;place-items:center;font-size:17px}
+      #jabzyGroupInfoScreen .jgi-rowcopy{flex:1;min-width:0;font-size:13px;font-weight:650}
+      #jabzyGroupInfoScreen .jgi-rowcopy small{display:block;color:#9692a2;font-size:11px;font-weight:400;margin-top:3px}
+      #jabzyGroupInfoScreen .jgi-count{color:#bd9ae8;font-size:12px;font-weight:750}
+      #jabzyGroupInfoScreen .jgi-section-title{font-size:11px;color:#9995a5;font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin:4px 2px 10px}
+      #jabzyGroupInfoScreen .jgi-tabs{display:flex;gap:7px;margin:0 0 12px}
+      #jabzyGroupInfoScreen .jgi-tab{border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:8px 16px;background:#1e1e26;color:#aaa5b5;font-size:12px;font-weight:700}
+      #jabzyGroupInfoScreen .jgi-tab.active{background:rgba(151,105,199,.2);border-color:rgba(177,133,220,.45);color:#d8bafa}
+      #jabzyGroupInfoScreen .jgi-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+      #jabzyGroupInfoScreen .jgi-media{position:relative;aspect-ratio:1;min-width:0;background:#24232d;overflow:hidden;border-radius:5px}
+      #jabzyGroupInfoScreen .jgi-media img{width:100%;height:100%;object-fit:cover}
+      #jabzyGroupInfoScreen .jgi-duration{position:absolute;right:5px;bottom:5px;padding:3px 5px;border-radius:5px;background:rgba(0,0,0,.72);color:#fff;font-size:10px}
+      #jabzyGroupInfoScreen .jgi-empty{padding:24px 12px;text-align:center;color:#9692a2;font-size:12px;background:#1e1e26;border-radius:14px}
+      #jabzyGroupInfoScreen .jgi-menu{position:fixed;right:12px;top:54px;z-index:2;background:#26232f;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:6px;box-shadow:0 12px 35px rgba(0,0,0,.4)}
+      #jabzyGroupInfoScreen .jgi-menu button{display:block;width:100%;padding:11px 18px;border:0;background:transparent;color:#f3edf7;text-align:left;font-size:13px}
+      body.light-theme #jabzyGroupInfoScreen{background:#f7f5fa;color:#30283a}
+      body.light-theme #jabzyGroupInfoScreen .jgi-top{border-color:#e9e3ef}
+      body.light-theme #jabzyGroupInfoScreen .jgi-sub,body.light-theme #jabzyGroupInfoScreen .jgi-rowcopy small,body.light-theme #jabzyGroupInfoScreen .jgi-section-title{color:#80768a}
+      body.light-theme #jabzyGroupInfoScreen .jgi-desc{color:#61576b}
+      body.light-theme #jabzyGroupInfoScreen .jgi-action,body.light-theme #jabzyGroupInfoScreen .jgi-card,body.light-theme #jabzyGroupInfoScreen .jgi-tab,body.light-theme #jabzyGroupInfoScreen .jgi-empty{background:#fff;color:#382e43;border-color:#e9e1ef}
+      body.light-theme #jabzyGroupInfoScreen .jgi-row{color:#382e43;border-color:#eee8f2}
+      body.light-theme #jabzyGroupInfoScreen .jgi-tab.active{background:#f0e7fa;color:#7543a8;border-color:#d9c4ed}
+      body.light-theme #jabzyGroupInfoScreen .jgi-menu{background:#fff;border-color:#e8dfef}
+      body.light-theme #jabzyGroupInfoScreen .jgi-menu button{color:#382e43}
+      @media(max-width:360px){#jabzyGroupInfoScreen .jgi-scroll{padding-left:12px;padding-right:12px}#jabzyGroupInfoScreen .jgi-avatar{width:92px;height:92px}}
+    `;
+    document.head.appendChild(style);
+  }
+  const screen=document.createElement("section");screen.id="jabzyGroupInfoScreen";screen.setAttribute("role","dialog");screen.setAttribute("aria-label","Group Info");
+  const top=document.createElement("div");top.className="jgi-top";
+  const back=document.createElement("button");back.className="jgi-iconbtn";back.type="button";back.textContent="‹";back.setAttribute("aria-label","Back");back.onclick=()=>screen.remove();
+  const title=document.createElement("b");title.textContent="Group Info";title.style.cssText="font-size:15px;font-weight:750";
+  const spacer=document.createElement("div");spacer.className="jgi-topspace";
+  if(isAdmin){const edit=document.createElement("button");edit.className="jgi-iconbtn";edit.type="button";edit.textContent="✎";edit.title="Edit group";edit.setAttribute("aria-label","Edit group");edit.onclick=()=>{screen.remove();openCommunityGroupSettings();};top.append(back,title,spacer,edit);}
+  else top.append(back,title,spacer);
+  const more=document.createElement("button");more.className="jgi-iconbtn";more.type="button";more.textContent="⋮";more.setAttribute("aria-label","More options");more.onclick=()=>{const old=screen.querySelector(".jgi-menu");if(old){old.remove();return;}const menu=document.createElement("div");menu.className="jgi-menu";const leave=document.createElement("button");leave.type="button";leave.textContent="Leave Group";leave.onclick=async()=>{leave.disabled=true;leave.textContent="Leaving…";const {error}=await db.rpc("leave_community_group",{p_group_id:g.id});if(error){leave.disabled=false;leave.textContent="Leave Group";alert("Group leave nahi hua: "+error.message);return;}screen.remove();closeCommunityGroup();await loadCommunityGroups();showCommunityGroupToast("You left the group");};menu.appendChild(leave);screen.appendChild(menu);};
+  top.appendChild(more);screen.appendChild(top);
+  const scroll=document.createElement("div");scroll.className="jgi-scroll";
+  const hero=document.createElement("div");hero.className="jgi-hero";
+  const avatar=document.createElement("div");avatar.className="jgi-avatar";
+  if(g.icon_url){const img=document.createElement("img");img.src=g.icon_url;img.alt="Group photo";avatar.appendChild(img);}else avatar.textContent=(g.name||"G").trim().charAt(0).toUpperCase();
+  const name=document.createElement("div");name.className="jgi-name";name.textContent=g.name||"Group";
+  const sub=document.createElement("div");sub.className="jgi-sub";sub.textContent=(g.visibility==="private"?"Private group":"Public group")+" · Loading members…";
+  hero.append(avatar,name,sub);
+  if(g.description){const desc=document.createElement("div");desc.className="jgi-desc";desc.textContent=g.description;hero.appendChild(desc);}
+  scroll.appendChild(hero);
+  const actions=document.createElement("div");actions.className="jgi-actions";
+  const action=(symbol,label,fn)=>{const b=document.createElement("button");b.type="button";b.className="jgi-action";const ico=document.createElement("span");ico.textContent=symbol;const txt=document.createElement("span");txt.textContent=label;b.append(ico,txt);b.onclick=fn;actions.appendChild(b);};
+  action("◉","Voice Chat",()=>showCommunityGroupToast("Voice Chat coming soon"));
+  action("⌕","Search",()=>{screen.remove();const input=document.getElementById("communityGroupChatInput");if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}});
+  action("♙","Members",()=>{screen.remove();openCommunityGroupMembers();});
+  scroll.appendChild(actions);
+  const managementTitle=document.createElement("div");managementTitle.className="jgi-section-title";managementTitle.textContent="Group management";scroll.appendChild(managementTitle);
+  const card=document.createElement("div");card.className="jgi-card";
+  const makeRow=(symbol,label,detail,count,fn)=>{const row=document.createElement("button");row.type="button";row.className="jgi-row";const icon=document.createElement("span");icon.className="jgi-rowicon";icon.textContent=symbol;const copy=document.createElement("span");copy.className="jgi-rowcopy";copy.textContent=label;const small=document.createElement("small");small.textContent=detail;copy.appendChild(small);const number=document.createElement("span");number.className="jgi-count";number.textContent=count||"›";row.append(icon,copy,number);row.onclick=fn;card.appendChild(row);return {row,number,small};};
+  const membersRow=makeRow("♙","Members","View group members","…",()=>{screen.remove();openCommunityGroupMembers();});
+  const adminsRow=makeRow("♜","Administrators","Group admins","…",()=>{screen.remove();openCommunityGroupMembers();});
+  const settingsRow=makeRow("⚙","Group Settings","Permissions and group details","›",()=>{if(!isAdmin){showCommunityGroupToast("Only admins can edit group settings");return;}screen.remove();openCommunityGroupSettings();});
+  if(!isAdmin)settingsRow.row.style.opacity=".72";
+  scroll.appendChild(card);
+  const sharedTitle=document.createElement("div");sharedTitle.className="jgi-section-title";sharedTitle.textContent="Shared content";scroll.appendChild(sharedTitle);
+  const tabs=document.createElement("div");tabs.className="jgi-tabs";
+  const grid=document.createElement("div");grid.className="jgi-media-grid";
+  const empty=document.createElement("div");empty.className="jgi-empty";empty.textContent="No shared media yet";
+  let activeTab="Media",sharedPosts=[];
+  const renderTab=()=>{tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.textContent===activeTab));grid.replaceChildren();const rows=sharedPosts.filter(p=>activeTab==="Media"?(p.photo_url&&["image","video"].includes(String(p.media_type||"image").toLowerCase())):activeTab==="Files"?(p.media_name||"").trim()&&!p.photo_url:/(https?:\/\/|www\.)/i.test(p.content||""));if(!rows.length){grid.replaceWith;empty.textContent=activeTab==="Media"?"No shared media yet":activeTab==="Files"?"No shared files yet":"No shared links yet";if(!empty.isConnected)grid.after(empty);return;}if(empty.isConnected)empty.remove();rows.forEach(p=>{const tile=document.createElement("div");tile.className="jgi-media";if(p.photo_url){const img=document.createElement("img");img.loading="lazy";img.src=p.photo_url;img.alt=p.media_name||"Shared media";tile.appendChild(img);}else{tile.textContent=p.media_name||"↗";tile.style.cssText+="display:grid;place-items:center;color:#c6a5e9;font-size:12px;padding:8px;text-align:center";}if(String(p.media_type||"").toLowerCase()==="video"){const duration=document.createElement("span");duration.className="jgi-duration";duration.textContent="Video";tile.appendChild(duration);}tile.onclick=()=>{if(p.photo_url)window.open(p.photo_url,"_blank","noopener");else if(p.content){const url=(p.content.match(/https?:\/\/[^\s]+/)||[])[0];if(url)window.open(url,"_blank","noopener");}};grid.appendChild(tile);});if(empty.isConnected)empty.remove();};
+  ["Media","Files","Links"].forEach(label=>{const b=document.createElement("button");b.type="button";b.className="jgi-tab"+(label==="Media"?" active":"");b.textContent=label;b.onclick=()=>{activeTab=label;renderTab();};tabs.appendChild(b);});
+  scroll.append(tabs,grid,empty);renderTab();screen.appendChild(scroll);document.body.appendChild(screen);
+  (async()=>{
+    const [countsRes,membersRes,postsRes]=await Promise.all([
+      db.rpc("get_community_group_member_counts",{p_group_id:g.id}),
+      db.from("community_group_members").select("user_id,role,status").eq("group_id",g.id).eq("status","approved"),
+      db.from("community_group_posts").select("id,user_id,content,photo_url,media_type,media_name,created_at").eq("group_id",g.id).order("created_at",{ascending:false}).limit(100)
+    ]);
+    if(!screen.isConnected)return;
+    const counts=Array.isArray(countsRes.data)?countsRes.data[0]:countsRes.data;
+    const total=Number(counts?.total_members??membersRes.data?.length??0);
+    const admins=(membersRes.data||[]).filter(m=>m.role==="admin"||m.user_id===g.created_by).length;
+    sub.textContent=(g.visibility==="private"?"Private group":"Public group")+" · "+total+" members";
+    membersRow.number.textContent=String(total);adminsRow.number.textContent=String(admins);
+    membersRow.small.textContent="View all group members";adminsRow.small.textContent="Group administrators";
+    if(postsRes.error){empty.textContent="Shared content could not be loaded";return;}
+    sharedPosts=postsRes.data||[];renderTab();
+  })();
 }
 function openCommunityGroupSettings(){
   const g=currentOpenedCommunityGroup;if(!g)return;
